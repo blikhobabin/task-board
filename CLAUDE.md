@@ -1,0 +1,37 @@
+# My tasks — instructions for Claude
+
+Boris's personal task board. Site: https://blikhobabin.github.io/task-board/ (GitHub Pages from `main`, root).
+Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live in `img/`.
+
+## How to work on it
+- Change `index.html`, run `node --check` on the extracted `<script>` JS, then check the page in headless Chrome (Playwright) with a mocked `window.supabase` (see "Testing"). Commit and push to `main`; Pages redeploys in 1–2 minutes.
+- Data lives in Supabase, not in the repo. Project ref `jxcrjejwsbdmbievuyee` (use the Supabase connector: `execute_sql`). Never put data, passwords or the secret key in the repo; only the publishable key is in the code.
+- Make the smallest change asked. Don't redesign things the user didn't mention. Reply to the user in Russian; the board UI is in English, task content in Russian.
+
+## Storage
+- Table `public.docs(owner uuid, path text, col text generated, data jsonb, updated_at)`, PK `(owner, path)`, RLS: only the signed-in owner. Realtime publication on `docs`. One user in `auth.users` (Boris). Sign-up is off.
+- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `vacancies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `hhsync/state`.
+- To write data via SQL: `insert into public.docs(owner,path,data) values ((select id from auth.users limit 1),'tasks/92','{...}'::jsonb) on conflict (owner,path) do update set data=excluded.data, updated_at=now();` The open board updates by realtime.
+- Images: public bucket `images` (random names). Legacy image ids map to `img/<id>.<ext>` via `LEGACY_IMG`.
+- In code, `makeStore()` gives the old API (`db.doc(p).set/get/delete/onSnapshot`, `db.collection(c).onSnapshot`), so the rest of the code is unchanged from the claude.ai version.
+
+## Data model (key fields)
+- Task: `id` (number), `title`, `desc`, `descImgs`, `area`, `who` ("Я" = Boris, also "Настя"), `status` todo/doing/review/done, `pri` highest/high/medium/low, `due` YYYY-MM-DD, `tags`, `blockedBy` [ids], `epic` bool, `parent` (epic id or 0), `space` work/personal/job, `forder`, `doneAt`. New id = max id + 1.
+- Vacancy: `id`, `company`, `role`, `url`, `cat` A/B/C, `channel` hh/site/recruiter/hunter/referral/linkedin/habr/getmatch/tg/other, `applied`, `status` found/applied/replied/hr/interview/final/offer/rejected/declined/noanswer, `statusAt`, `maxStage`, `contact`, `salary`, `salType` gross/net, `next`, `next_date`, `notes`, `created`.
+- `finance/schedule`: `loans` [{k, bank, name, term, rate, color, ink, short, logo, total}], `rows` [{d, pay:{k:amount}, mark:{k:"Х"}, inc, xl}] sorted by date (currently to 2027-03-31). `finance/params`: `daily` spend, `ov` {date, amount} = balance today, `hide`.
+- Balance forecast: start at `ov`, each next day minus `daily`, minus payments, plus `inc`. To extend the schedule, append rows (one per day is not required; missing days are filled).
+
+## Tabs (order)
+Focus, Daily, Work, Calendar | Personal, Job Search (Tasks / Vacancy tracker), Shopping, Financial, Achievements. A thin separator between work and personal tabs.
+
+## Design the user likes
+- Apple-like "liquid glass": translucent blurred panels, rounded corners (header 26px, inner blocks concentric), soft gradients blue→purple (#0a84ff → #bf5af2) on primary buttons and accents.
+- Light tabs: Focus, Work, Calendar, morning Daily. Dark (`body.mood-evening`): evening Daily, Personal, Job Search, Shopping, Financial, Achievements. Use `light-dark()` so colors work in both.
+- Small, muted secondary text; numbers with thin spaces (70 000), `₽`, thousands on the chart as "−42,8к".
+- Subtle controls: barely visible ×/+ for Daily goals; destructive actions need a second click ("Delete?"). Save/Cancel/Delete in the sticky top-right of cards.
+- Clock block in the header: same height as the header text, Inter 300; white on dark tabs, shimmering blue→purple text on light tabs.
+- The user checks details closely (alignment, centering, spacing): verify visually with a screenshot before saying it's done.
+- Desktop first (~90% of use); mobile works but isn't polished yet.
+
+## Testing
+Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a mock that implements `createClient` → `auth.getSession/signInWithPassword/onAuthStateChange`, `from('docs').select().order().range()`, `upsert`, `delete().eq()`, `channel().on().subscribe()`, `storage.from().upload/remove`, keeping rows in `window.__rows`.
