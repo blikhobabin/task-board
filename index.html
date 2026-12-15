@@ -1128,7 +1128,9 @@ const cNow=()=>isoOf(new Date());
 const cAge=c=>c.checked?Math.round((new Date(cNow()+'T00:00')-new Date(c.checked+'T00:00'))/864e5):null;
 const cSt=c=>{const a=cAge(c);return a===null?'none':a<=7?'ok':'due'};
 const CSTO={due:0,none:1,ok:2};
-const CSTT={none:'Never checked. Click to mark as checked today',ok:'Checked in the last 7 days. Click to check again today',due:'Checked over 7 days ago. Time to look again. Click to mark as checked today'};
+const CSTT={none:'Never checked. Click to mark as checked today',ok:'Checked in the last 7 days. Click to check again today',due:'Checked over 7 days ago. Time to look again. Click to mark as checked today',today:'Checked today. Click again to undo'};
+const cTip=c=>CSTT[c.checked&&c.checked===cNow()?'today':cSt(c)];
+const cToggle=c=>c.checked&&c.checked===cNow()?{...c,checked:c.prevChecked||'',prevChecked:''}:{...c,prevChecked:c.checked||'',checked:cNow()};
 const cIcon=st=>st==='ok'?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
   :st==='due'?'':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="1.8"/></svg>';
 const cAgo=a=>a===0?'today':a===1?'yesterday':a+' days ago';
@@ -1137,7 +1139,7 @@ function cKey(c,k){switch(k){case'st':return CSTO[cSt(c)]*1e5+(cSt(c)==='due'?-c
 function cRow(c){const st=cSt(c),a=cAge(c);
   const host=c.url?c.url.replace(/^https?:\/\//i,'').replace(/\/$/,''):'';
   return `<tr data-cid="${esc(c.id)}">
-    <td class="cst"><button type="button" class="cico ${st}" data-cchk="${esc(c.id)}" title="${CSTT[st]}" aria-label="${CSTT[st]}">${cIcon(st)}</button></td>
+    <td class="cst"><button type="button" class="cico ${st}" data-cchk="${esc(c.id)}" title="${cTip(c)}" aria-label="${cTip(c)}">${cIcon(st)}</button></td>
     <td class="cnm" data-cedit="${esc(c.id)}">${esc(c.name)}</td>
     <td>${c.type?`<span class="ctype t-${esc(c.type)}">${esc(CTYN[c.type]||c.type)}</span>`:'<span class="vmut">—</span>'}</td>
     <td>${c.url?`<a class="clink" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.url)}">${esc(host)} ↗</a>`:'<span class="vmut">—</span>'}</td>
@@ -1146,7 +1148,7 @@ function cRow(c){const st=cSt(c),a=cAge(c);
     <td class="cact"><button type="button" class="cmore" data-cmore="${esc(c.id)}" aria-label="Row menu" aria-expanded="${cMenu===c.id}">⋯</button></td></tr>`}
 function cMenuClick(e){const mi=e.target.closest('[data-cmenu]');if(!mi)return;const c=cos.find(x=>x.id===cMenu);if(!c)return;const a=mi.dataset.cmenu;
   if(a==='edit'){cMenu='';openCo(c)}
-  else if(a==='reset'){cMenu='';cSave({...c,checked:''})}
+  else if(a==='reset'){cMenu='';cSave({...c,checked:'',prevChecked:''})}
   else if(a==='del'){if(mi.dataset.sure!=='1'){mi.dataset.sure='1';mi.textContent='Delete?';return}cMenu='';delCo(c.id)}}
 function renderCo(){
   if(!(tab==='job'&&jobSub==='co')){cMenu='';document.querySelectorAll('.cmenu').forEach(x=>x.remove());return}
@@ -1192,7 +1194,7 @@ async function delCo(id){cos=cos.filter(x=>x.id!==id);render();
   if(!db)return;try{await db.doc('companies/'+id).delete()}catch(err){toast('Couldn’t delete the company')}}
 $('#coView').addEventListener('click',e=>{
   if(e.target.closest('a'))return;
-  const k=e.target.closest('[data-cchk]');if(k){const c=cos.find(x=>x.id===k.dataset.cchk);if(c){cMenu='';cSave({...c,checked:cNow()})}return}
+  const k=e.target.closest('[data-cchk]');if(k){const c=cos.find(x=>x.id===k.dataset.cchk);if(c){cMenu='';cSave(cToggle(c))}return}
   const t=e.target.closest('[data-cty]');if(t){cf=t.dataset.cty;render();return}
   const s=e.target.closest('[data-cs]');if(s){const k2=s.dataset.cs;if(csort.k===k2)csort.dir*=-1;else csort={k:k2,dir:1};render();return}
   if(e.target.closest('#cAdd')){openCo(null);return}
