@@ -499,6 +499,49 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .s-rejected{--sb:rgba(255,69,58,.18);--sc:light-dark(#c4352b,#ff8a80)}
 .s-declined{--sb:rgba(255,159,10,.18);--sc:light-dark(#b25d00,#ffb340)}
 .s-noanswer{--sb:rgba(142,142,147,.14);--sc:light-dark(#6e6e76,#a1a1aa)}
+/* ===== Company tracker ===== */
+#coView{display:none;max-width:1400px;margin:auto;padding:14px max(4vw,16px) 48px}
+.ckpis{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.ckpi{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 22px rgba(0,0,0,.06)}
+.ckpi b{font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.ckpi b small{font-size:13px;font-weight:500;color:var(--muted)}
+.ckpi span{display:block;font-size:12px;color:var(--muted)}
+@media(max-width:760px){.ckpis{grid-template-columns:1fr}}
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px}.cbar #cAdd{margin-left:auto}
+.ctab{width:100%;border-collapse:collapse;font-size:12.5px;min-width:900px}
+.ctab th{padding:0;border-bottom:1px solid var(--line);text-align:left;position:sticky;top:0;z-index:1;background:light-dark(rgba(247,248,251,.72),rgba(30,31,41,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+.ctab th button{border:0;background:none;width:100%;text-align:left;padding:9px 10px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.ctab th button.on{color:var(--ink)}
+.ctab th.cst button,.ctab td.cst{text-align:center;width:56px}
+.ctab td{height:46px;box-sizing:border-box;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.ctab tbody tr{transition:background .12s}
+.ctab tbody tr:hover{background:light-dark(rgba(10,132,255,.06),rgba(255,255,255,.05))}
+.ctab tbody tr:last-child td{border-bottom:0}
+.ctab td.cnm{font-weight:700;cursor:pointer}
+.ctab td.cnote{white-space:normal;min-width:220px;color:var(--muted);line-height:1.35;cursor:pointer}
+.ctab td.cact{width:40px;text-align:right;position:relative}
+.cico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:transform .15s}
+.cico:hover{transform:scale(1.12)}.cico:active{transform:scale(.92)}
+.cico svg{display:block}
+.cico.none svg circle{stroke:light-dark(rgba(60,60,67,.35),rgba(235,235,245,.35))}
+.cico.ok{background:linear-gradient(135deg,#34c759,#30d158 55%,#64d2ff);box-shadow:0 3px 10px rgba(52,199,89,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.cico.due{background:radial-gradient(circle at 35% 30%,#ffe066,#ffcc00 55%,#ff9f0a);box-shadow:0 3px 10px rgba(255,190,10,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.ckpi .cico{cursor:default;flex:none}.ckpi .cico:hover{transform:none}
+.ctype{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--tb);color:var(--tc);box-shadow:inset 0 0 0 1px var(--tl,transparent)}
+.t-mp{--tb:linear-gradient(135deg,rgba(191,90,242,.26),rgba(94,92,230,.14));--tc:light-dark(#8a2bbf,#d7a6ff);--tl:rgba(191,90,242,.25)}
+.t-ecom{--tb:linear-gradient(135deg,rgba(10,132,255,.24),rgba(100,210,255,.12));--tc:light-dark(#0a6fd6,#6cb8ff);--tl:rgba(10,132,255,.22)}
+.t-retail{--tb:linear-gradient(135deg,rgba(255,159,10,.26),rgba(255,214,10,.12));--tc:light-dark(#b25d00,#ffb340);--tl:rgba(255,159,10,.25)}
+.t-deliv{--tb:linear-gradient(135deg,rgba(52,199,89,.24),rgba(100,210,255,.1));--tc:light-dark(#1f8f43,#5ed886);--tl:rgba(52,199,89,.22)}
+.t-fin{--tb:linear-gradient(135deg,rgba(255,55,95,.22),rgba(255,159,10,.1));--tc:light-dark(#c4174c,#ff8fab);--tl:rgba(255,55,95,.22)}
+.clink{display:inline-flex;align-items:center;gap:5px;max-width:240px;overflow:hidden;text-overflow:ellipsis;color:var(--em-ink);text-decoration:none;font-weight:600}
+.clink:hover{text-decoration:underline}
+.cdate{font-variant-numeric:tabular-nums}.cdate small{margin-left:6px;font-size:11.5px;color:var(--muted)}
+.cdate.due small{color:light-dark(#8a5a00,#ffd60a);font-weight:600}
+.cmore{width:28px;height:28px;border:0;border-radius:9px;background:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;opacity:.6}
+tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
+.cmenu{position:fixed;z-index:20;display:flex;flex-direction:column;min-width:150px;padding:5px;border-radius:14px;background:light-dark(rgba(255,255,255,.86),rgba(40,41,54,.86));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--edge);box-shadow:0 14px 36px rgba(0,0,0,.22)}
+.cmenu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:9px;font-size:12.5px;color:var(--ink);cursor:pointer}
+.cmenu button:hover{background:var(--line)}
+.cmenu button.dz{color:var(--red)}
 .vdate{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-variant-numeric:tabular-nums}
 .vdate.over{background:rgba(255,69,58,.18);color:light-dark(#c4352b,#ff8a80);font-weight:700}
 .vdate.soon{background:rgba(255,214,10,.2);color:light-dark(#8a5a00,#ffd60a);font-weight:700}
@@ -529,6 +572,7 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 <section id="achView" aria-label="Achievements"></section>
 <section id="finView" aria-label="Financial"></section>
 <section id="vacView" aria-label="Vacancy tracker"></section>
+<section id="coView" aria-label="Company tracker"></section>
 <section id="shopView" aria-label="Shopping list">
   <form id="shopAdd" class="shopadd"><input id="shopIn" placeholder="Add an item and press Enter" aria-label="New item" autocomplete="off"><button class="btn" type="submit">Add</button></form>
   <div id="shopList"></div>
@@ -586,6 +630,17 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
   <div class="two"><label class="f">Next step date<input id="vNd" type="date"></label></div>
   <label class="f">Notes<textarea id="vNotes"></textarea></label>
   <p class="cmmsg" id="vMsg" style="color:var(--red);margin:0 0 6px"></p>
+</form></div>
+<div class="veil" id="cveil"><form class="dlg" id="cform">
+  <div class="dhead"><h2 id="cTitle">Company</h2><div class="dhb"><button type="button" class="btn danger" id="cDel">Delete</button><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
+  <div class="two">
+    <label class="f">Company<input id="cNm" autocomplete="off"></label>
+    <label class="f">Type<select id="cTy"></select></label>
+  </div>
+  <label class="f">Careers site<input id="cUrl" type="url" inputmode="url" placeholder="https://"></label>
+  <div class="two"><label class="f">Last check<input id="cChk" type="date"></label></div>
+  <label class="f">Notes<textarea id="cNotes"></textarea></label>
+  <p class="cmmsg" id="cMsg" style="color:var(--red);margin:0 0 6px"></p>
 </form></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="tagpop" id="tagpop" role="dialog" aria-label="Add tag"><input id="tagIn" placeholder="Find or create a tag" autocomplete="off"><div id="tagOpts"></div></div>
@@ -938,7 +993,7 @@ const VCH=[['hh','hh.ru'],['site','Company site'],['recruiter','Recruiter direct
 const VCHN=Object.fromEntries(VCH);
 const VCAT={A:'A · dream: tailored resume, cover letter, referral',B:'B · solid: generic resume, short cover letter',C:'C · backup: one-click apply'};
 let vacs=[],vacReady=false,vf={cat:'',st:'',ch:''},vsort={k:'next',dir:1},vClosedOpen=false,vEdit=null;
-let jobSub=(()=>{try{return localStorage.getItem('jobSub')==='vac'?'vac':'tasks'}catch(e){return'tasks'}})();
+let jobSub=(()=>{try{const j=localStorage.getItem('jobSub');return j==='vac'||j==='co'?j:'tasks'}catch(e){return'tasks'}})();
 const vIso=n=>isoOf(new Date(today.getTime()+n*864e5));
 const vD=iso=>iso?new Date(iso+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
 const vSal=v=>{const s=String(v.salary||'').trim();if(!s)return'<span class="vmut">—</span>';const num=/^[\d\s]+$/.test(s)?rub(+s.replace(/\s/g,''))+' ₽':esc(s);return num+(v.salType?` <span class="vmut">${v.salType==='net'?'net':'gross'}</span>`:'')};
@@ -1048,7 +1103,7 @@ async function delVac(){const b=$('#vDel');if(!vEdit)return;
   if(!db)return;try{await db.doc('vacancies/'+id).delete()}catch(err){toast('Couldn’t delete the vacancy')}}
 function renderJobSub(){const el=$('#jobSub');if(!el)return;el.style.display=tab==='job'?'':'none';if(tab!=='job')return;
   const nT=tasks.filter(t=>!t.epic&&t.status!=='done'&&spaceOf(t)==='job').length,nA=vacs.filter(v=>!VCLOSED.has(v.status)).length;
-  el.innerHTML=`<div class="seg jseg" role="tablist"><button type="button" data-jsub="tasks" aria-pressed="${jobSub==='tasks'}">Tasks <span>${nT||''}</span></button><button type="button" data-jsub="vac" aria-pressed="${jobSub==='vac'}">Vacancy tracker <span id="nVac">${nA||''}</span></button></div>`}
+  el.innerHTML=`<div class="seg jseg" role="tablist"><button type="button" data-jsub="tasks" aria-pressed="${jobSub==='tasks'}">Tasks <span>${nT||''}</span></button><button type="button" data-jsub="vac" aria-pressed="${jobSub==='vac'}">Vacancy tracker <span id="nVac">${nA||''}</span></button><button type="button" data-jsub="co" aria-pressed="${jobSub==='co'}">Company tracker <span>${cos.filter(c=>cSt(c)!=='ok').length||''}</span></button></div>`}
 $('#jobSub').addEventListener('click',e=>{const b=e.target.closest('[data-jsub]');if(!b)return;jobSub=b.dataset.jsub;try{localStorage.setItem('jobSub',jobSub)}catch(err){}render()});
 $('#vacView').addEventListener('click',e=>{
   if(e.target.closest('a'))return;
@@ -1065,6 +1120,91 @@ $('#vDel').addEventListener('click',delVac);
 $('#vveil').addEventListener('click',e=>{if(e.target.id==='vveil')closeVac()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#vveil').classList.contains('open')){e.stopImmediatePropagation();closeVac()}},true);
 
+/* ===== Company tracker (Job Search → Company tracker) ===== */
+const CTY=[['mp','Marketplace'],['ecom','E-com'],['retail','Retail'],['deliv','Delivery'],['fin','Fintech']];
+const CTYN=Object.fromEntries(CTY);
+let cos=[],coReady=false,cf='',csort={k:'st',dir:1},cEdit=null,cMenu='';
+const cNow=()=>isoOf(new Date());
+const cAge=c=>c.checked?Math.round((new Date(cNow()+'T00:00')-new Date(c.checked+'T00:00'))/864e5):null;
+const cSt=c=>{const a=cAge(c);return a===null?'none':a<=7?'ok':'due'};
+const CSTO={due:0,none:1,ok:2};
+const CSTT={none:'Never checked. Click to mark as checked today',ok:'Checked in the last 7 days. Click to check again today',due:'Checked over 7 days ago. Time to look again. Click to mark as checked today'};
+const cIcon=st=>st==='ok'?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+  :st==='due'?'':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="1.8"/></svg>';
+const cAgo=a=>a===0?'today':a===1?'yesterday':a+' days ago';
+function cKey(c,k){switch(k){case'st':return CSTO[cSt(c)]*1e5+(cSt(c)==='due'?-cAge(c):0);case'type':return CTY.findIndex(x=>x[0]===c.type);
+  case'checked':return c.checked||'0000';case'url':return(c.url||'~').toLowerCase();default:return String(c[k]||'').toLowerCase()}}
+function cRow(c){const st=cSt(c),a=cAge(c);
+  const host=c.url?c.url.replace(/^https?:\/\//i,'').replace(/\/$/,''):'';
+  return `<tr data-cid="${esc(c.id)}">
+    <td class="cst"><button type="button" class="cico ${st}" data-cchk="${esc(c.id)}" title="${CSTT[st]}" aria-label="${CSTT[st]}">${cIcon(st)}</button></td>
+    <td class="cnm" data-cedit="${esc(c.id)}">${esc(c.name)}</td>
+    <td>${c.type?`<span class="ctype t-${esc(c.type)}">${esc(CTYN[c.type]||c.type)}</span>`:'<span class="vmut">—</span>'}</td>
+    <td>${c.url?`<a class="clink" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.url)}">${esc(host)} ↗</a>`:'<span class="vmut">—</span>'}</td>
+    <td>${c.checked?`<span class="cdate ${st}">${vD(c.checked)}<small>${cAgo(a)}</small></span>`:'<span class="vmut">—</span>'}</td>
+    <td class="cnote" data-cedit="${esc(c.id)}">${esc(c.notes)||''}</td>
+    <td class="cact"><button type="button" class="cmore" data-cmore="${esc(c.id)}" aria-label="Row menu" aria-expanded="${cMenu===c.id}">⋯</button></td></tr>`}
+function cMenuClick(e){const mi=e.target.closest('[data-cmenu]');if(!mi)return;const c=cos.find(x=>x.id===cMenu);if(!c)return;const a=mi.dataset.cmenu;
+  if(a==='edit'){cMenu='';openCo(c)}
+  else if(a==='reset'){cMenu='';cSave({...c,checked:''})}
+  else if(a==='del'){if(mi.dataset.sure!=='1'){mi.dataset.sure='1';mi.textContent='Delete?';return}cMenu='';delCo(c.id)}}
+function renderCo(){
+  if(!(tab==='job'&&jobSub==='co')){cMenu='';document.querySelectorAll('.cmenu').forEach(x=>x.remove());return}
+  const n=cos.length,by=k=>cos.filter(c=>cSt(c)===k).length;
+  const kp=`<section class="ckpis">
+    <div class="ckpi"><span class="cico ok">${cIcon('ok')}</span><div><b>${by('ok')} <small>of ${n}</small></b><span>Checked in the last 7 days</span></div></div>
+    <div class="ckpi"><span class="cico due"></span><div><b>${by('due')}</b><span>Time to recheck</span></div></div>
+    <div class="ckpi"><span class="cico none">${cIcon('none')}</span><div><b>${by('none')}</b><span>Not checked yet</span></div></div></section>`;
+  const bar=`<div class="cbar"><div class="seg" role="group" aria-label="Type">${[['','All'],...CTY].map(([k,nm])=>`<button type="button" data-cty="${k}" aria-pressed="${cf===k}">${nm}</button>`).join('')}</div>
+    <button class="btn" type="button" id="cAdd">+ New company</button></div>`;
+  const L=cos.filter(c=>!cf||c.type===cf).sort((a,b)=>{const x=cKey(a,csort.k),y=cKey(b,csort.k);return (x<y?-1:x>y?1:0)*csort.dir||(a.ord||999)-(b.ord||999)||String(a.name).localeCompare(String(b.name),'ru')});
+  const H=[['st','Status','cst'],['name','Company'],['type','Type'],['url','Careers site'],['checked','Last check'],['notes','Notes']];
+  const tbl=L.length?`<div class="ftable"><table class="ctab"><thead><tr>${H.map(([k,nm,cl])=>`<th${cl?` class="${cl}"`:''}><button type="button" data-cs="${k}" class="${csort.k===k?'on':''}">${nm}${csort.k===k?(csort.dir>0?' ↑':' ↓'):''}</button></th>`).join('')}<th></th></tr></thead><tbody>${L.map(cRow).join('')}</tbody></table></div>`
+    :`<p class="fempty">${!coReady?'Loading companies…':n?'No companies of this type.':'No companies yet. Add the first one.'}</p>`;
+  $('#coView').innerHTML=kp+bar+tbl;
+  document.querySelectorAll('.cmenu').forEach(x=>x.remove());
+  const mb=cMenu&&$('#coView').querySelector(`[data-cmore="${CSS.escape(cMenu)}"]`);
+  if(mb){const m=document.createElement('div');m.className='cmenu';m.setAttribute('role','menu');m.addEventListener('click',cMenuClick);
+    m.innerHTML='<button type="button" data-cmenu="edit">Edit</button><button type="button" data-cmenu="reset">Reset</button><button type="button" class="dz" data-cmenu="del">Delete</button>';
+    m.style.visibility='hidden';document.body.appendChild(m);
+    requestAnimationFrame(()=>{if(!mb.isConnected)return;const r=mb.getBoundingClientRect(),h=m.offsetHeight,up=r.bottom+h+8>innerHeight;
+      m.style.top=(up?r.top-h-4:r.bottom+4)+'px';m.style.left=Math.max(8,r.right-m.offsetWidth)+'px';m.style.visibility=''})}
+}
+addEventListener('scroll',()=>{if(cMenu){cMenu='';render()}},{passive:true});
+async function cSave(d){cos=[...cos.filter(x=>x.id!==d.id),d];render();
+  if(!db){toast('Storage unavailable: this change won’t be saved');return}
+  try{await db.doc('companies/'+d.id).set(d)}catch(err){toast('Couldn’t save the company')}}
+function openCo(c){
+  cEdit=c||null;const d=c||{name:'',type:'mp',url:'',checked:'',notes:''};
+  $('#cTitle').textContent=c?(c.name||'Company'):'New company';
+  $('#cTy').innerHTML=CTY.map(([k,nm])=>`<option value="${k}">${nm}</option>`).join('');
+  $('#cNm').value=d.name||'';$('#cTy').value=d.type||'mp';$('#cUrl').value=d.url||'';$('#cChk').value=d.checked||'';$('#cNotes').value=d.notes||'';
+  const del=$('#cDel');del.style.display=c?'':'none';del.dataset.sure='';del.textContent='Delete';
+  $('#cMsg').textContent='';$('#cveil').classList.add('open');$('#cNm').focus()}
+function closeCo(){$('#cveil').classList.remove('open');cEdit=null;render()}
+function saveCo(e){e.preventDefault();const g=id=>$('#'+id).value.trim();
+  if(!g('cNm')){$('#cMsg').textContent='Enter the company';$('#cNm').focus();return}
+  const p=cEdit,d={...(p||{}),name:g('cNm'),type:g('cTy'),url:g('cUrl'),checked:g('cChk'),notes:g('cNotes')};
+  if(d.url&&!/^https?:\/\//i.test(d.url))d.url='https://'+d.url;
+  d.id=p?p.id:'c'+Date.now().toString(36);d.created=p&&p.created||TODAY;if(!p)d.ord=Math.max(0,...cos.map(x=>+x.ord||0))+1;
+  closeCo();cSave(d)}
+async function delCo(id){cos=cos.filter(x=>x.id!==id);render();
+  if(!db)return;try{await db.doc('companies/'+id).delete()}catch(err){toast('Couldn’t delete the company')}}
+$('#coView').addEventListener('click',e=>{
+  if(e.target.closest('a'))return;
+  const k=e.target.closest('[data-cchk]');if(k){const c=cos.find(x=>x.id===k.dataset.cchk);if(c){cMenu='';cSave({...c,checked:cNow()})}return}
+  const t=e.target.closest('[data-cty]');if(t){cf=t.dataset.cty;render();return}
+  const s=e.target.closest('[data-cs]');if(s){const k2=s.dataset.cs;if(csort.k===k2)csort.dir*=-1;else csort={k:k2,dir:1};render();return}
+  if(e.target.closest('#cAdd')){openCo(null);return}
+  const m=e.target.closest('[data-cmore]');if(m){cMenu=cMenu===m.dataset.cmore?'':m.dataset.cmore;render();return}
+  const r=e.target.closest('[data-cedit]');if(r){const c=cos.find(x=>x.id===r.dataset.cedit);if(c){cMenu='';openCo(c)}}});
+document.addEventListener('click',e=>{if(cMenu&&!e.target.closest('.cact,.cmenu')){cMenu='';render()}});
+$('#cform').addEventListener('submit',saveCo);
+$('#cCancel').addEventListener('click',closeCo);
+$('#cDel').addEventListener('click',()=>{const b=$('#cDel');if(!cEdit)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';return}const id=cEdit.id;closeCo();delCo(id)});
+$('#cveil').addEventListener('click',e=>{if(e.target.id==='cveil')closeCo()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cveil').classList.contains('open')){e.stopImmediatePropagation();closeCo()}else if(cMenu){cMenu='';render()}},true);
+
 function render(){
   buildKeys();
   const days=Math.round((BIG-today)/864e5);
@@ -1077,9 +1217,9 @@ function render(){
   $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
   renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS?'none':'';$('#add').style.display=tab==='shop'||isA?'none':'';
   $('#nFocus').textContent=renderFocus();
-  const isV=tab==='job'&&jobSub==='vac';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';
+  const isV=tab==='job'&&jobSub==='vac',isCo=tab==='job'&&jobSub==='co';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';renderCo();$('#coView').style.display=isCo?'block':'none';
   $('#focusView').style.display=isF?'block':'none';$('#board').style.display=isF||isS?'none':'';document.querySelector('.bar').style.display=isF||isS?'none':'';$('#q').style.display=isF||isS?'none':'';
-  if(isV){$('#board').style.display='none';document.querySelector('.bar').style.display='none';$('#q').style.display='none';$('#add').style.display='none';$('#stats').style.display='none'}
+  if(isV||isCo){$('#board').style.display='none';document.querySelector('.bar').style.display='none';$('#q').style.display='none';$('#add').style.display='none';$('#stats').style.display='none'}
   const vis=inTab.filter(t=>!(t.parent&&byId(t.parent))&&(match(t)||(t.epic&&kids(t.id).some(match))));
   $('#board').innerHTML=COLS.map(([k,n])=>{const list=vis.filter(t=>t.status===k).sort(ord);
     return `<section class="col ${k}" data-col="${k}"><h2><span>${n}</span><span>${k==='doing'?doingList().length+' / '+WIP+' mine':list.length}</span></h2>${list.map(card).join('')||`<div class="empty">${ready?'Drag a task here':''}</div>`}</section>`}).join('');
@@ -1087,7 +1227,7 @@ function render(){
   const cnt=sp=>tasks.filter(t=>!t.epic&&t.status!=='done'&&spaceOf(t)===sp).length;
   $('#nWork').textContent=cnt('work');$('#nPers').textContent=cnt('personal');$('#nJob').textContent=cnt('job');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  $('#tagline').textContent=tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What deserves your attention right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':'Resume, platforms, contacts and applications'):'Job search, health and personal growth';
+  $('#tagline').textContent=tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What deserves your attention right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume, platforms, contacts and applications'):'Job search, health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
   $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b>open</span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b>in progress</span><span class="stat bad"><b>${open.filter(t=>openBlockers(t).length).length}</b>blocked</span><span class="stat bad"><b>${leaf.filter(overdue).length}</b>overdue</span>`;
   const areas=[...new Set(inTab.map(t=>t.area).filter(Boolean))];
@@ -1426,6 +1566,7 @@ render();
   db.collection('achievements').onSnapshot(snap=>{achs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(a=>a&&a.id&&a.title);if(!$('#veil').classList.contains('open'))render()},()=>{});
   try{db.doc('finance/schedule').onSnapshot(sn=>{fin=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;if(fin)fin.rows.sort((a,b)=>a.d<b.d?-1:1);render()},()=>{})}catch(e){}
   try{db.doc('finance/params').onSnapshot(sn=>{if(sn.exists){const v=sn.data();fp={daily:v.daily??4000,ov:v.ov||null,hide:!!v.hide};if(tab==='fin'&&!(document.activeElement&&/^f(Daily|Bal)$/.test(document.activeElement.id)))render()}},()=>{})}catch(e){}
+  db.collection('companies').onSnapshot(snap=>{cos=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.name==='string');coReady=true;render()},()=>{coReady=true;render()});
   db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string');vacReady=true;render()},()=>{vacReady=true;render()});
   try{db.doc('hhsync/state').onSnapshot(sn=>{vsync=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;render()},()=>{})}catch(e){}
   db.collection('shopping').onSnapshot(snap=>{shop=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(x=>x&&x.id&&x.title);render()},()=>{});
@@ -1434,5 +1575,3 @@ render();
 </script>
 </body>
 </html>
-
-successfully downloaded text file (SHA: 860cccb84c37e3bf8eb4ad8022bb88a79c4caeec)
