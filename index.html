@@ -478,7 +478,7 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vco{font-weight:700}
 .vtab td.vwrap{white-space:normal;line-height:1.35;word-break:break-word}
 .vtab td.vwrap>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vtab td.vrole{width:200px;min-width:150px}.vtab td.vcon{width:130px;min-width:100px}.vtab td.vnext{width:240px;min-width:180px}.vtab td.vnote{width:200px;min-width:150px}
+.vtab td.vrole{white-space:nowrap;min-width:260px}.vtab td.vnext{width:240px;min-width:180px}
 .vtab td.vnext .vrem{margin-bottom:3px}
 .vmut{color:var(--muted);opacity:.7}
 .vlink{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,rgba(10,132,255,.18),rgba(191,90,242,.1));color:var(--em-ink);text-decoration:none;font-weight:700}
@@ -956,19 +956,17 @@ function vRow(v){
   const link=v.url?`<a class="vlink" href="${esc(v.url)}" target="_blank" rel="noopener" title="${esc(v.url)}">↗</a>`:'<span class="vmut">—</span>';
   return `<tr data-vid="${esc(v.id)}"${closed?' class="vcl"':''}>
     <td class="vco">${esc(v.company)}</td>
-    <td class="vwrap vrole" title="${esc(v.role)}"><div>${esc(v.role)||'<span class="vmut">—</span>'}</div></td>
+    <td class="vrole" title="${esc(v.role)}">${esc(v.role)||'<span class="vmut">—</span>'}</td>
     <td>${link}</td>
     <td><span class="vcat c${esc(v.cat||'C')}" title="${esc(VCAT[v.cat]||'')}">${esc(v.cat||'—')}</span></td>
     <td>${esc(VCHN[v.channel]||'—')}</td>
     <td>${v.applied?vD(v.applied):'<span class="vmut">—</span>'}</td>
     <td><span class="vst s-${esc(v.status)}">${esc(VSTN[v.status]||v.status)}</span></td>
-    <td class="vwrap vcon" title="${esc(v.contact)}"><div>${esc(v.contact)||'<span class="vmut">—</span>'}</div></td>
     <td>${vSal(v)}</td>
     <td class="vwrap vnext" title="${esc(v.next)}">${vRemind(v)?'<span class="vrem">Time to follow up</span>':''}<div>${esc(v.next)||(vRemind(v)?'':'<span class="vmut">—</span>')}</div></td>
-    <td>${v.next_date?`<span class="vdate ${nc}">${vD(v.next_date)}</span>`:'<span class="vmut">—</span>'}</td>
-    <td class="vwrap vnote" title="${esc(v.notes)}"><div>${esc(v.notes)||'<span class="vmut">—</span>'}</div></td></tr>`}
+    <td>${v.next_date?`<span class="vdate ${nc}">${vD(v.next_date)}</span>`:'<span class="vmut">—</span>'}</td></tr>`}
 function vTable(list){
-  const H=[['company','Company'],['role','Role'],['url','Link'],['cat','Cat.'],['channel','Channel'],['applied','Applied'],['status','Status'],['contact','Contact'],['salary','Salary'],['next','Next step'],['next_date','Next date'],['notes','Notes']];
+  const H=[['company','Company'],['role','Role'],['url','Link'],['cat','Cat.'],['channel','Channel'],['applied','Applied'],['status','Status'],['salary','Salary'],['next','Next step'],['next_date','Next date']];
   const sk=vsort.k==='next'?'next_date':vsort.k;
   return `<div class="ftable vtable"><table class="vtab"><thead><tr>${H.map(([k,n])=>`<th><button type="button" data-vs="${k}" class="${sk===k?'on':''}">${n}${sk===k?(vsort.dir>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${list.map(vRow).join('')}</tbody></table></div>`}
 const HH_TASK='trig_01CC1NHr36Rqrv9SrHgwnDkf';
@@ -1010,7 +1008,10 @@ function renderVac(){
     <select class="vsel" id="vfSt" aria-label="Status filter"><option value="">All statuses</option>${VST.map(([k,n])=>`<option value="${k}"${vf.st===k?' selected':''}>${n}</option>`).join('')}</select>
     <select class="vsel" id="vfCh" aria-label="Channel filter"><option value="">All channels</option>${VCH.map(([k,n])=>`<option value="${k}"${vf.ch===k?' selected':''}>${n}</option>`).join('')}</select>
     <button class="btn" type="button" id="vAdd">+ New vacancy</button></div>`;
-  const activeH=`<div class="fh"><h2>In progress<span>${A.length}</span></h2></div>`+(A.length?vTable(A):`<p class="fempty">${!vacReady?'Loading vacancies…':vacs.length?'Nothing matches the filters.':'No vacancies yet. Add the first one.'}</p>`);
+  const AP=A.filter(v=>v.status!=='found'),FD=A.filter(v=>v.status==='found');
+  const emp=`<p class="fempty">${!vacReady?'Loading vacancies…':vacs.length?'Nothing here.':'No vacancies yet. Add the first one.'}</p>`;
+  const activeH=`<div class="fh"><h2>Applied<span>${AP.length}</span></h2></div>`+(AP.length?vTable(AP):emp)
+    +`<div class="fh"><h2>To apply<span>${FD.length}</span></h2></div>`+(FD.length?vTable(FD):emp);
   const closedH=C.length?`<button type="button" class="vclh" id="vClosed" aria-expanded="${showC}"><span class="chev">${showC?'▾':'▸'}</span>Closed<span>${C.length}</span><small>Offer, rejected, declined, no answer</small></button>${showC?vTable(C):''}`:'';
   $('#vacView').innerHTML=fun+vSyncBar()+bar+activeH+closedH;
 }
@@ -1433,3 +1434,5 @@ render();
 </script>
 </body>
 </html>
+
+successfully downloaded text file (SHA: 860cccb84c37e3bf8eb4ad8022bb88a79c4caeec)
