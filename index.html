@@ -466,7 +466,9 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vbar #vAdd{margin-left:auto}
 .vsync{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 10px;font-size:12px;color:var(--muted)}.vsync .err{color:var(--red)}.vsync .btn{height:34px}.vsync .btn:disabled{opacity:.55;cursor:default}
 .vsel{height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:12px}
-.vtab{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1120px}
+.vtab{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1250px;table-layout:fixed}
+.ftable.vtable{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.vtab th button{overflow:hidden;text-overflow:ellipsis}
 .vtab th{padding:0;border-bottom:1px solid var(--line);text-align:left;position:sticky;top:0;z-index:1;background:light-dark(rgba(247,248,251,.72),rgba(30,31,41,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
 .vtab th button{border:0;background:none;width:100%;text-align:left;padding:9px 10px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 .vtab th button.on{color:var(--ink)}
@@ -478,8 +480,9 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vco{font-weight:700}
 .vtab td.vwrap{white-space:normal;line-height:1.35;word-break:break-word}
 .vtab td.vwrap>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vtab td.vrole{white-space:nowrap;min-width:260px}.vtab td.vnext{width:240px;min-width:180px}
-.vtab td.vnext .vrem{margin-bottom:3px}
+.vtab td{height:50px;box-sizing:border-box;padding:6px 10px;overflow:hidden;text-overflow:ellipsis}
+.vtab td.vwrap>div{line-height:16px}
+.vtab td.vnext .vrem{margin-bottom:2px}.vtab td.vnext .vrem+div{-webkit-line-clamp:1}
 .vmut{color:var(--muted);opacity:.7}
 .vlink{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,rgba(10,132,255,.18),rgba(191,90,242,.1));color:var(--em-ink);text-decoration:none;font-weight:700}
 .vlink:hover{filter:brightness(1.2)}
@@ -1010,8 +1013,8 @@ function vRow(v){
   if(v.next_date&&!closed){if(v.next_date<=TODAY)nc='over';else if(v.next_date<=vIso(2))nc='soon'}
   const link=v.url?`<a class="vlink" href="${esc(v.url)}" target="_blank" rel="noopener" title="${esc(v.url)}">↗</a>`:'<span class="vmut">—</span>';
   return `<tr data-vid="${esc(v.id)}"${closed?' class="vcl"':''}>
-    <td class="vco">${esc(v.company)}</td>
-    <td class="vrole" title="${esc(v.role)}">${esc(v.role)||'<span class="vmut">—</span>'}</td>
+    <td class="vwrap vco" title="${esc(v.company)}"><div>${esc(v.company)}</div></td>
+    <td class="vwrap vrole" title="${esc(v.role)}"><div>${esc(v.role)||'<span class="vmut">—</span>'}</div></td>
     <td>${link}</td>
     <td><span class="vcat c${esc(v.cat||'C')}" title="${esc(VCAT[v.cat]||'')}">${esc(v.cat||'—')}</span></td>
     <td>${esc(VCHN[v.channel]||'—')}</td>
@@ -1023,7 +1026,7 @@ function vRow(v){
 function vTable(list){
   const H=[['company','Company'],['role','Role'],['url','Link'],['cat','Cat.'],['channel','Channel'],['applied','Applied'],['status','Status'],['salary','Salary'],['next','Next step'],['next_date','Next date']];
   const sk=vsort.k==='next'?'next_date':vsort.k;
-  return `<div class="ftable vtable"><table class="vtab"><thead><tr>${H.map(([k,n])=>`<th><button type="button" data-vs="${k}" class="${sk===k?'on':''}">${n}${sk===k?(vsort.dir>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${list.map(vRow).join('')}</tbody></table></div>`}
+  return `<div class="ftable vtable"><table class="vtab"><colgroup>${[166,340,52,52,76,70,118,98,190,88].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${H.map(([k,n])=>`<th><button type="button" data-vs="${k}" class="${sk===k?'on':''}">${n}${sk===k?(vsort.dir>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${list.map(vRow).join('')}</tbody></table></div>`}
 const HH_TASK='trig_01CC1NHr36Rqrv9SrHgwnDkf';
 let vsync=null,vsyncAt=0,vsyncErr='';
 const vsyncBusy=()=>vsyncAt&&Date.now()-vsyncAt<600000&&!(vsync&&Date.parse(vsync.lastRun||'')>vsyncAt);
