@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>My tasks</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -559,22 +559,23 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 <style id="mobile">
 /* Phone layout only: nothing here applies above 600px */
 @media(max-width:600px){
-header{margin:10px 10px 0;padding:14px 16px;border-radius:22px}
-header h1{font-size:20px}
-header p{font-size:12.5px}
+html{zoom:.78}
+header{margin:14px 20px 0;padding:16px 18px;border-radius:22px}
+header h1{font-size:22px}
+header p{font-size:14px}
 .hright{margin-left:0;width:100%;justify-content:flex-start;gap:6px}
 .clockbox{display:none}
 header .stats{display:flex;flex-wrap:wrap;gap:6px}
-.stat{padding:4px 10px;font-size:11.5px}.stat b{font-size:13px}
-.tabrow{padding:10px 10px 0;gap:8px}
+.stat{padding:4px 10px;font-size:12.5px}.stat b{font-size:14px}
+.tabrow{padding:12px 20px 0;gap:10px}
 .tabs{width:100%}
 .tools{width:100%;display:flex;gap:8px}.tools .search{flex:1;min-width:0}
-.bar{padding-left:10px!important;padding-right:10px!important}
-.board{grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;padding:0 10px 24px}
+.bar,.status,.note{padding-left:20px!important;padding-right:20px!important}
+.board{grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;padding:0 20px 24px}
 .col{min-height:0}
-.jobsub{padding:10px 10px 0}
+.jobsub{padding:12px 20px 0}
 .jseg{max-width:100%;overflow-x:auto;scrollbar-width:none}.jseg::-webkit-scrollbar{display:none}.jseg button{flex:none}
-#vacView,#coView{padding:12px 10px 40px}
+#focusView,#shopView,#cal,#dailyView,#achView,#finView,#vacView,#coView{padding-left:20px!important;padding-right:20px!important}
 .ctab{min-width:720px}.ctab td.cnote{min-width:160px}
 .ckpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ckpi{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}.ckpi b{font-size:19px}.ckpi span{font-size:11px;line-height:1.25}
 .vkpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vkpi{padding:10px 12px}.vkpi b{font-size:19px}.vkpi>span{font-size:11px;line-height:1.25}.vchs{grid-column:1/-1}
@@ -1619,13 +1620,13 @@ let planeLast=-1;
 function flyPlane(){
   if(document.querySelector('.fly'))return;
   let i;do{i=Math.floor(Math.random()*QUOTES.length)}while(QUOTES.length>1&&i===planeLast);planeLast=i;const q=QUOTES[i];
-  const S=innerWidth<600?0.55:1;
+  const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,VW=innerWidth/Z,S=innerWidth<600?0.7:1;
   const fly=document.createElement('div');fly.className='fly';fly.style.setProperty('--s',S);fly.setAttribute('aria-hidden','true');
   fly.innerHTML='<svg class="ropes"><path/><path/></svg><div class="bp">'+BIPLANE+'</div><div class="bn"><span class="pole"></span><span class="cloth"><b></b><small></small></span></div>';
   fly.querySelector('.cloth b').textContent=q[0];fly.querySelector('.cloth small').textContent=q[1];
   document.body.appendChild(fly);
   const bp=fly.querySelector('.bp'),bn=fly.querySelector('.bn'),ropes=fly.querySelectorAll('.ropes path');
-  const pw=170*S,ph=100*S,bw=bn.offsetWidth,bh=bn.offsetHeight,rope=70*S,vw=innerWidth;
+  const pw=170*S,ph=100*S,bw=bn.offsetWidth,bh=bn.offsetHeight,rope=70*S,vw=VW;fly.querySelector('.ropes').style.width=VW+'px';
   const v=(innerWidth<600?120:170),base=(innerWidth<600?26:24)+bh/2,A1=22*S,A2=9*S;
   const total=vw+pw+rope+bw+60,dur=total/v;
   const ph1=Math.random()*6,ph2=Math.random()*6;
@@ -1651,11 +1652,11 @@ function flyPlane(){
 }
 window.__flyPlane=flyPlane;
 /* The 15-minute rhythm survives reloads: the last flight time is kept on this device */
-const PLANE_EVERY=15*60*1000;
-const planeAt=()=>{try{return +localStorage.getItem('planeAt2')||0}catch(e){return 0}};
-function planeTick(){if(document.hidden)return;if(Date.now()-planeAt()>=PLANE_EVERY){try{localStorage.setItem('planeAt2',Date.now())}catch(e){}flyPlane()}}
-setTimeout(planeTick,20000);setInterval(planeTick,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(planeTick,1500)});
+/* 20 s after every page load, then every 15 minutes. If the tab is hidden at that moment, it flies when you come back. */
+let planeDue=false;
+const planeGo=()=>{if(document.hidden)planeDue=true;else flyPlane()};
+setTimeout(planeGo,20000);setInterval(planeGo,15*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&planeDue){planeDue=false;setTimeout(flyPlane,1500)}});
 document.addEventListener('click',e=>{if(e.target.closest('.clockbox'))flyPlane()});
 
 render();
