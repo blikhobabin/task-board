@@ -455,7 +455,7 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .jseg button[aria-pressed=true]{background:var(--fade);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.3)}
 .jseg button[aria-pressed=true] span{color:rgba(255,255,255,.8)}
 #vacView{display:none;max-width:1400px;margin:auto;padding:14px max(4vw,16px) 48px}
-.vfun{display:grid;gap:12px;margin-bottom:16px}
+.vfun{display:grid;gap:12px;margin-bottom:16px;width:fit-content;max-width:100%}
 .vpipe{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
 .vstep{display:flex;flex-direction:column;align-items:center;min-width:78px;padding:8px 10px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge)}
 .vstep b{font-size:20px;font-weight:700;line-height:1.1;color:var(--sc,var(--ink))}
@@ -464,9 +464,10 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vstep.sm{min-width:64px;padding:6px 8px}.vstep.sm b{font-size:15px}
 .varr{color:var(--muted);opacity:.5;font-size:16px}
 .vsep{width:1px;height:34px;background:var(--line);margin:0 6px}
-.vfun .vpipe{justify-self:start;width:fit-content;max-width:100%}
-.vkpis{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr)) minmax(200px,1.6fr);gap:12px}
-.vout{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:16px!important}
+.vfun .vpipe{justify-content:center}
+.vkpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.vkpis .vkpi{align-items:center;text-align:center}.vkpis .vchs div{justify-content:center}
+.vout{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:16px!important}
 .vout .vo{display:flex;flex-direction:column;gap:2px}.vout .vo b{color:var(--sc)}.vout .vo span{font-size:12px;color:var(--muted)}
 .vosep{width:1px;align-self:stretch;margin:4px 0;background:var(--line)}
 .vkpi{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 22px rgba(0,0,0,.06)}
