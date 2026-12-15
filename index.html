@@ -556,6 +556,32 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 .vsalrow{display:flex;gap:6px}.vsalrow input{flex:1;min-width:0}.vsalrow select{width:92px;flex:none}
 #vveil .dlg textarea{height:90px;padding:8px 10px}
  .mlist{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px} .mstrip{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 22px rgba(0,0,0,.05);cursor:pointer;transition:transform .12s} .mstrip:hover{transform:translateY(-1px)} .mnm{display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--muted);min-width:0} .mnm b{font-size:14px;color:var(--ink);font-weight:600} .mamt{margin-left:auto;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap} .mamt.out{color:light-dark(#c4352b,#ff8a80)} .mamt.in{color:light-dark(#1f8f43,#5ed886)} .mic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;font-size:18px;font-weight:700;flex:none} .mic.in{background:rgba(52,199,89,.18);color:light-dark(#1f8f43,#5ed886)} .mic.out{background:rgba(255,69,58,.16);color:light-dark(#c4352b,#ff8a80)} .fcell{cursor:text;transition:background .12s} .fcell:hover{background:light-dark(rgba(10,132,255,.07),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px light-dark(rgba(10,132,255,.25),rgba(255,255,255,.14));border-radius:8px} .ftab td.fed{padding:3px 4px} .fein{width:100%;min-width:76px;height:28px;padding:0 8px;border-radius:8px;border:1px solid #0a84ff;background:light-dark(#fff,#262833);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;text-align:center;outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.2)} .ftot{display:block;margin:2px auto 0;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:smaller;font-weight:400;cursor:text;white-space:nowrap} .ftot b{font-weight:400;color:inherit} .ftot:hover{text-decoration:underline dotted;text-underline-offset:3px} .ftotin{display:block;margin:6px auto 0;width:110px} .acct{margin-top:-6px!important;font-size:12px!important} .acct button,.acct .imp{border:0;background:none;padding:0;color:var(--em-ink);font:inherit;cursor:pointer} .acct button:hover,.acct .imp:hover{text-decoration:underline} .acct .imp input{display:none} .login{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:light-dark(rgba(240,242,248,.6),rgba(10,10,20,.6));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)} .login.open{display:flex} .lgcard{width:min(360px,100%);display:grid;gap:10px;padding:26px;border-radius:26px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 20px 60px rgba(0,0,0,.18)} .lgcard h2{margin:0;font-size:22px} .lgcard p{margin:0 0 6px;color:var(--muted);font-size:13px} .lgcard input{height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fff,#262833);color:var(--ink);font:inherit;font-size:15px} .lgcard .btn{height:42px;margin-top:4px} .lgmsg{color:var(--red)!important;min-height:16px;margin:0!important}</style>
+<style id="mobile">
+/* Phone layout only: nothing here applies above 600px */
+@media(max-width:600px){
+header{margin:10px 10px 0;padding:14px 16px;border-radius:22px}
+header h1{font-size:20px}
+header p{font-size:12.5px}
+.hright{margin-left:0;width:100%;justify-content:flex-start;gap:6px}
+.clockbox{display:none}
+header .stats{display:flex;flex-wrap:wrap;gap:6px}
+.stat{padding:4px 10px;font-size:11.5px}.stat b{font-size:13px}
+.tabrow{padding:10px 10px 0;gap:8px}
+.tabs{width:100%}
+.tools{width:100%;display:flex;gap:8px}.tools .search{flex:1;min-width:0}
+.bar{padding-left:10px!important;padding-right:10px!important}
+.board{grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;padding:0 10px 24px}
+.col{min-height:0}
+.jobsub{padding:10px 10px 0}
+.jseg{max-width:100%;overflow-x:auto;scrollbar-width:none}.jseg::-webkit-scrollbar{display:none}.jseg button{flex:none}
+#vacView,#coView{padding:12px 10px 40px}
+.ctab{min-width:720px}.ctab td.cnote{min-width:160px}
+.ckpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ckpi{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}.ckpi b{font-size:19px}.ckpi span{font-size:11px;line-height:1.25}
+.vkpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vkpi{padding:10px 12px}.vkpi b{font-size:19px}.vkpi>span{font-size:11px;line-height:1.25}.vchs{grid-column:1/-1}
+.vbar #vAdd,.cbar #cAdd{order:-1;width:100%;margin-left:0}
+.vbar .vsel{flex:1 1 0;min-width:0}
+}
+</style>
 <header><div class="row">
   <div><h1>My tasks</h1>
     <div class="sub"><p id="tagline">Main focus: top-management meeting on December 7</p><span class="count" id="count"></span></div></div>
@@ -1232,6 +1258,7 @@ function render(){
   const cnt=sp=>tasks.filter(t=>!t.epic&&t.status!=='done'&&spaceOf(t)===sp).length;
   $('#nWork').textContent=cnt('work');$('#nPers').textContent=cnt('personal');$('#nJob').textContent=cnt('job');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  if(matchMedia('(max-width:600px)').matches){const at=document.querySelector('.tab[aria-selected=true]'),tb=at&&at.parentElement;if(tb&&tb.__last!==tab){tb.__last=tab;tb.scrollLeft=Math.max(0,at.offsetLeft-tb.clientWidth/2+at.offsetWidth/2)}}
   $('#tagline').textContent=tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What deserves your attention right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume, platforms, contacts and applications'):'Job search, health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
   $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b>open</span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b>in progress</span><span class="stat bad"><b>${open.filter(t=>openBlockers(t).length).length}</b>blocked</span><span class="stat bad"><b>${leaf.filter(overdue).length}</b>overdue</span>`;
@@ -1495,21 +1522,24 @@ function makeStore(client,uid){
   const cache=new Map(),docL=new Map(),colL=new Map();
   const colOf=p=>p.split('/')[0];
   const docSnap=p=>({exists:cache.has(p),id:p.split('/').slice(1).join('/'),data:()=>cache.get(p)});
-  const colSnap=c=>({metadata:{fromCache:false},docs:[...cache.keys()].filter(p=>colOf(p)===c).map(p=>({id:p.split('/').slice(1).join('/'),data:()=>cache.get(p)}))});
-  const emit=p=>{for(const f of docL.get(p)||[])try{f(docSnap(p))}catch(e){console.error(e)}
+  let stale=false;const CK='tb-cache-'+uid;let saveT=0;
+  const saveLocal=()=>{if(stale)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(CK,JSON.stringify({at:Date.now(),docs:Object.fromEntries(cache)}))}catch(e){}},400)};
+  const colSnap=c=>({metadata:{fromCache:stale},docs:[...cache.keys()].filter(p=>colOf(p)===c).map(p=>({id:p.split('/').slice(1).join('/'),data:()=>cache.get(p)}))});
+  const emit=p=>{saveLocal();for(const f of docL.get(p)||[])try{f(docSnap(p))}catch(e){console.error(e)}
     for(const f of colL.get(colOf(p))||[])try{f(colSnap(colOf(p)))}catch(e){console.error(e)}};
   const emitAll=()=>{for(const p of docL.keys())for(const f of docL.get(p))try{f(docSnap(p))}catch(e){console.error(e)}
     for(const c of colL.keys())for(const f of colL.get(c))try{f(colSnap(c))}catch(e){console.error(e)}};
   let loaded=false;
-  const fetchAll=async()=>{let from=0;const all=[];
+  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.docs){for(const[k,v]of Object.entries(c.docs))cache.set(k,v);stale=true;loaded=true;window.__staleAt=c.at}}catch(e){}
+  const fetchAll=async(i)=>{let from=0;const all=[];
     for(;;){let q=client.from('docs').select('path,data').order('path').range(from,from+999);
-      if(q.abortSignal&&window.AbortSignal&&AbortSignal.timeout)q=q.abortSignal(AbortSignal.timeout(8000));
+      if(q.abortSignal&&window.AbortSignal&&AbortSignal.timeout)q=q.abortSignal(AbortSignal.timeout(Math.min(8000+7000*i,30000)));
       const {data,error}=await q;if(error)throw error;all.push(...data);if(data.length<1000)break;from+=1000}
     return all};
   const load=(async()=>{let all;
-    for(let i=0;;i++){try{all=await fetchAll();break}catch(e){console.warn('Load attempt '+(i+1)+' failed',e);window.__loadTries=i+1;
-      if(i>=1)setStatus('Can’t reach storage. Retrying…',true);await new Promise(r=>setTimeout(r,Math.min(2000*(i+1),10000)))}}
-    for(const r of all)cache.set(r.path,r.data);loaded=true;emitAll()})();
+    for(let i=0;;i++){try{all=await fetchAll(i);break}catch(e){console.warn('Load attempt '+(i+1)+' failed',e);window.__loadTries=i+1;
+      if(i>=1)setStatus(window.__staleAt?'Offline: showing the copy saved on this device. Reconnecting…':'Can’t reach storage. Retrying…',true);await new Promise(r=>setTimeout(r,Math.min(2000*(i+1),10000)))}}
+    cache.clear();for(const r of all)cache.set(r.path,r.data);stale=false;window.__staleAt=0;loaded=true;saveLocal();emitAll()})();
   client.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+uid},pl=>{
     if(pl.eventType==='DELETE'){const p=pl.old&&pl.old.path;if(p&&cache.has(p)){cache.delete(p);emit(p)}}
     else if(pl.new&&pl.new.path){const p=pl.new.path,v=pl.new.data;if(JSON.stringify(cache.get(p))!==JSON.stringify(v)){cache.set(p,v);emit(p)}}}).subscribe();
@@ -1520,8 +1550,9 @@ function makeStore(client,uid){
       onSnapshot:(f,err)=>{load.catch(e=>err&&err(e));return on(docL,p,f,()=>docSnap(p))},
       get:async()=>{await load;return docSnap(p)},
       set:async d=>{const v=JSON.parse(JSON.stringify(d));cache.set(p,v);emit(p);
+        if(stale){await load;cache.set(p,v);emit(p)}
         const {error}=await client.from('docs').upsert({owner:uid,path:p,data:v,updated_at:new Date().toISOString()},{onConflict:'owner,path'});if(error)throw error},
-      delete:async()=>{if(cache.has(p)){cache.delete(p);emit(p)}const {error}=await client.from('docs').delete().eq('path',p);if(error)throw error}
+      delete:async()=>{if(cache.has(p)){cache.delete(p);emit(p)}if(stale){await load;if(cache.has(p)){cache.delete(p);emit(p)}}const {error}=await client.from('docs').delete().eq('path',p);if(error)throw error}
     }),
     collection:c=>({onSnapshot:(f,err)=>{load.catch(e=>err&&err(e));return on(colL,c,f,()=>colSnap(c))}}),
     dump:()=>Object.fromEntries(cache),
@@ -1552,7 +1583,7 @@ function loginFlow(){return new Promise(res=>{const v=$('#login');v.classList.ad
     b.disabled=false;if(error){$('#lgMsg').textContent=error.message==='Invalid login credentials'?'Wrong email or password':error.message;return}
     v.classList.remove('open');res(data.session)}})}
 document.addEventListener('click',async e=>{
-  if(e.target.id==='sbOut'){await sb.auth.signOut();location.reload()}
+  if(e.target.id==='sbOut'){try{Object.keys(localStorage).filter(k=>k.startsWith('tb-cache-')).forEach(k=>localStorage.removeItem(k))}catch(err){}await sb.auth.signOut();location.reload()}
   if(e.target.id==='sbExp'&&db){const blob=new Blob([JSON.stringify({format:'task-board',exportedAt:new Date().toISOString(),docs:db.dump()},null,1)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`task-board-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)return;const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1564,10 +1595,10 @@ render();
 (async()=>{
   try{db=await sbConnect()}catch(e){console.error(e);db=null}
   if(!db){ready=true;setStatus('Can’t connect to the database. Check your internet connection and reload the page.',true);render();return}
-  const timer=setTimeout(()=>setStatus('Can’t reach storage yet. Retrying…',true),10000);
+  const timer=setTimeout(()=>setStatus(window.__staleAt?'Offline: showing the copy saved on this device. Reconnecting…':'Can’t reach storage yet. Retrying…',true),10000);
   db.collection('tasks').onSnapshot(snap=>{
     tasks=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(t=>typeof t.id==='number');
-    ready=true;if(!snap.metadata.fromCache){clearTimeout(timer);setStatus(tasks.length?'':'No tasks yet. Click “New task”.')}
+    ready=true;if(snap.metadata.fromCache&&$('#status').textContent==='Loading tasks…')setStatus('');if(!snap.metadata.fromCache){clearTimeout(timer);setStatus(tasks.length?'':'No tasks yet. Click “New task”.')}
     if(!$('#veil').classList.contains('open'))render();
   },err=>{clearTimeout(timer);ready=true;setStatus('Storage unavailable. Changes won’t be saved.',true);render()});
   assets=makeAssets(sb);
