@@ -464,7 +464,10 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vstep.sm{min-width:64px;padding:6px 8px}.vstep.sm b{font-size:15px}
 .varr{color:var(--muted);opacity:.5;font-size:16px}
 .vsep{width:1px;height:34px;background:var(--line);margin:0 6px}
-.vkpis{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr)) minmax(220px,2fr);gap:12px}
+.vkpis{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr)) minmax(200px,1.6fr);gap:12px}
+.vout{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:16px!important}
+.vout .vo{display:flex;flex-direction:column;gap:2px}.vout .vo b{color:var(--sc)}.vout .vo span{font-size:12px;color:var(--muted)}
+.vosep{width:1px;align-self:stretch;margin:4px 0;background:var(--line)}
 .vkpi{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 22px rgba(0,0,0,.06)}
 .vkpi b{font-size:22px;font-weight:700;line-height:1.1}
 .vkpi>span{font-size:12px;color:var(--muted)}
@@ -475,7 +478,7 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px}
 .vbar #vAdd{margin-left:auto}
 .vsync{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 10px;font-size:12px;color:var(--muted)}.vsync .err{color:var(--red)}.vsync .btn{height:34px}.vsync .btn:disabled{opacity:.55;cursor:default}
-.vsel{height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:12px}
+.vsel{height:32px;padding:0 34px 0 12px;border-radius:999px;border:1px solid var(--line);background-color:var(--glass);color:var(--ink);font-size:12px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 12px}
 .vtab{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1250px;table-layout:fixed}
 .ftable.vtable{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .vtab th button{overflow:hidden;text-overflow:ellipsis}
@@ -512,7 +515,6 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .s-final{--sb:rgba(255,55,95,.18);--sc:light-dark(#c4174c,#ff8fab)}
 .s-offer{--sb:rgba(52,199,89,.2);--sc:light-dark(#1f8f43,#5ed886)}
 .s-rejected{--sb:rgba(255,69,58,.18);--sc:light-dark(#c4352b,#ff8a80)}
-.s-declined{--sb:rgba(255,159,10,.18);--sc:light-dark(#b25d00,#ffb340)}
 .s-noanswer{--sb:rgba(142,142,147,.14);--sc:light-dark(#6e6e76,#a1a1aa)}
 /* ===== Company tracker ===== */
 #coView{display:none;max-width:1400px;margin:auto;padding:14px max(4vw,16px) 48px}
@@ -593,7 +595,7 @@ header .stats{display:flex;flex-wrap:wrap;gap:6px}
 #focusView,#shopView,#cal,#dailyView,#achView,#finView,#vacView,#coView{padding-left:20px!important;padding-right:20px!important}
 .ctab{min-width:720px}.ctab td.cnote{min-width:160px}
 .ckpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ckpi{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}.ckpi b{font-size:19px}.ckpi span{font-size:11px;line-height:1.25}
-.vkpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vkpi{padding:10px 12px}.vkpi b{font-size:19px}.vkpi>span{font-size:11px;line-height:1.25}.vchs{grid-column:1/-1}
+.vkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vkpi{padding:10px 12px}.vkpi b{font-size:19px}.vkpi>span{font-size:11px;line-height:1.25}.vchs{grid-column:1/-1}
 .vbar #vAdd,.cbar #cAdd{order:-1;width:100%;margin-left:0}
 .vbar .vsel{flex:1 1 0;min-width:0}
 }
@@ -1019,9 +1021,9 @@ function renderFin(){
   return''}
 
 /* ===== Vacancy tracker (Job Search → Vacancies) ===== */
-const VST=[['found','Found'],['applied','Applied'],['contacted','Contacted by HR'],['hr','HR passed'],['interview_set','Interview set'],['interview','Interview done'],['final_set','Final interview set'],['final','Final interview done'],['offer','Offer'],['rejected','Rejected'],['declined','Declined'],['noanswer','No answer']];
+const VST=[['found','Found'],['applied','Applied'],['contacted','Contacted by HR'],['hr','HR passed'],['interview_set','Interview set'],['interview','Interview done'],['final_set','Final interview set'],['final','Final interview done'],['offer','Offer'],['rejected','Rejected'],['noanswer','No answer']];
 const VSTN=Object.fromEntries(VST);
-const VCLOSED=new Set(['offer','rejected','declined','noanswer']);
+const VCLOSED=new Set(['offer','rejected','noanswer']);
 const VSTAGE={found:0,applied:1,contacted:2,hr:3,interview_set:4,interview:5,final_set:6,final:7,offer:8};
 const VCH=[['hh','hh.ru'],['site','Company site'],['recruiter','Recruiter direct'],['hunter','Headhunter'],['referral','Referral'],['linkedin','LinkedIn'],['habr','Habr Career'],['getmatch','getmatch'],['tg','Telegram'],['other','Other']];
 const VCHN=Object.fromEntries(VCH);
@@ -1081,9 +1083,10 @@ function renderVac(){
   const pipe=VST.filter(([k])=>!VCLOSED.has(k)||k==='offer');
   const fun=`<section class="vfun">
     <div class="vpipe">${pipe.map(([k,n],i)=>`${i?'<span class="varr">›</span>':''}<div class="vstep s-${k}${by(k)?'':' zero'}"><b>${by(k)}</b><span>${n}</span></div>`).join('')}
-      <span class="vsep"></span>${VST.filter(([k])=>VCLOSED.has(k)&&k!=='offer').map(([k,n])=>`<div class="vstep sm s-${k}${by(k)?'':' zero'}"><b>${by(k)}</b><span>${n}</span></div>`).join('')}</div>
+</div>
     <div class="vkpis">
       <div class="vkpi"><b>${wk}</b><span>Applied this week</span></div>
+      <div class="vkpi vout"><div class="vo s-rejected"><b>${by('rejected')}</b><span>Rejected</span></div><span class="vosep"></span><div class="vo s-noanswer"><b>${by('noanswer')+by('applied')}</b><span title="No answer yet: marked “No answer” plus applications still waiting for a reply">No answer</span></div></div>
       <div class="vkpi"><b>${pct(ap.filter(vResp).length)}</b><span>Applied → reply</span></div>
       <div class="vkpi"><b>${pct(ap.filter(v=>(v.maxStage||0)>=4).length)}</b><span>Applied → interview</span></div>
       <div class="vkpi vchs"><span>By channel</span><div>${chs.length?chs.map(([n,c])=>`<span class="vchip">${esc(n)} <b>${c}</b></span>`).join(''):'<span class="vmut">No vacancies yet</span>'}</div></div>
@@ -1101,7 +1104,7 @@ function renderVac(){
   const emp=`<p class="fempty">${!vacReady?'Loading vacancies…':vacs.length?'Nothing here.':'No vacancies yet. Add the first one.'}</p>`;
   const activeH=`<div class="fh"><h2>Applied<span>${AP.length}</span></h2></div>`+(AP.length?vTable(AP):emp)
     +`<div class="fh"><h2>To apply<span>${FD.length}</span></h2></div>`+(FD.length?vTable(FD):emp);
-  const closedH=C.length?`<button type="button" class="vclh" id="vClosed" aria-expanded="${showC}"><span class="chev">${showC?'▾':'▸'}</span>Closed<span>${C.length}</span><small>Offer, rejected, declined, no answer</small></button>${showC?vTable(C):''}`:'';
+  const closedH=C.length?`<button type="button" class="vclh" id="vClosed" aria-expanded="${showC}"><span class="chev">${showC?'▾':'▸'}</span>Closed<span>${C.length}</span><small>Offer, rejected, no answer</small></button>${showC?vTable(C):''}`:'';
   $('#vacView').innerHTML=fun+vSyncBar()+bar+activeH+closedH;
 }
 function openVac(v){
@@ -1653,7 +1656,7 @@ render();
   try{db.doc('finance/schedule').onSnapshot(sn=>{fin=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;if(fin)fin.rows.sort((a,b)=>a.d<b.d?-1:1);render()},()=>{})}catch(e){}
   try{db.doc('finance/params').onSnapshot(sn=>{if(sn.exists){const v=sn.data();fp={daily:v.daily??4000,ov:v.ov||null,hide:!!v.hide};if(tab==='fin'&&!(document.activeElement&&/^f(Daily|Bal)$/.test(document.activeElement.id)))render()}},()=>{})}catch(e){}
   db.collection('companies').onSnapshot(snap=>{cos=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.name==='string');coReady=true;render()},()=>{coReady=true;render()});
-  db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string').map(v=>v.status==='replied'?{...v,status:'contacted'}:v);vacReady=true;render()},()=>{vacReady=true;render()});
+  db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string').map(v=>v.status==='replied'?{...v,status:'contacted'}:v.status==='declined'?{...v,status:'rejected'}:v);vacReady=true;render()},()=>{vacReady=true;render()});
   try{db.doc('hhsync/state').onSnapshot(sn=>{vsync=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;render()},()=>{})}catch(e){}
   db.collection('shopping').onSnapshot(snap=>{shop=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(x=>x&&x.id&&x.title);render()},()=>{});
 })();
