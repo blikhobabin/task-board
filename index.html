@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0c0f33">
 <title>My tasks</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -560,7 +569,10 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 /* Phone layout only: nothing here applies above 600px */
 @media(max-width:600px){
 html{zoom:.78}
-header{margin:14px 20px 0;padding:16px 18px;border-radius:22px}
+header{margin:14px 20px 0;padding:12px 18px;border-radius:22px}
+header .row{row-gap:8px!important}
+.hright:not(:has(.stats:not(:empty):not([style*="none"]))){display:none}
+header h1{margin:0}
 header h1{font-size:22px}
 header p{font-size:14px}
 .hright{margin-left:0;width:100%;justify-content:flex-start;gap:6px}
@@ -607,6 +619,9 @@ header .stats{display:flex;flex-wrap:wrap;gap:6px}
 @keyframes bnWave{0%,100%{transform:skewY(0deg) scaleY(1)}25%{transform:skewY(.8deg) scaleY(.97)}75%{transform:skewY(-.8deg) scaleY(1.02)}}
 .fly .cloth b{position:relative;font-size:calc(24px*var(--s));line-height:1.1;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 .fly .cloth small{position:relative;font-size:calc(13px*var(--s));font-weight:600;color:#7a6a58;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
+.fly .fstrip{position:absolute;left:0;top:0;will-change:transform}
+.fly .fstrip .cloth{animation:none}.fly .fstrip .cloth::before{display:none}
+.fly .shade{position:absolute;inset:0;pointer-events:none}
 </style>
 <header><div class="row">
   <div><h1>My tasks</h1>
@@ -1625,6 +1640,20 @@ function flyPlane(){
   fly.innerHTML='<svg class="ropes"><path/><path/></svg><div class="bp">'+BIPLANE+'</div><div class="bn"><span class="pole"></span><span class="cloth"><b></b><small></small></span></div>';
   fly.querySelector('.cloth b').textContent=q[0];fly.querySelector('.cloth small').textContent=q[1];
   document.body.appendChild(fly);
+  /* Waving fabric: the banner is cut into thin vertical strips; each strip moves and tilts with a wave
+     that runs from the pole to the tail, growing towards the loose end, with light and shade on the folds */
+  const cl=fly.querySelector('.cloth'),cw=cl.offsetWidth,ch=cl.offsetHeight,Sz=innerWidth<600?0.7:1;
+  const wave=document.createElement('span');wave.style.cssText=`position:relative;flex:none;width:${cw}px;height:${ch}px`;
+  const sw=Math.max(14,22*Sz),strips=[];
+  for(let x1=0;x1<cw;x1+=sw){const x2=Math.min(cw,x1+sw),st=document.createElement('span');st.className='fstrip';
+    st.style.cssText=`width:${cw}px;height:${ch}px;clip-path:inset(0 ${Math.max(0,cw-x2-1.2)}px 0 ${Math.max(0,x1-1.2)}px);transform-origin:${(x1+x2)/2}px 50%`;
+    const c=cl.cloneNode(true),sh=document.createElement('span');c.style.boxSizing='border-box';c.style.width=cw+'px';c.style.height=ch+'px';sh.className='shade';c.appendChild(sh);st.appendChild(c);wave.appendChild(st);strips.push({st,sh,x:(x1+x2)/2})}
+  cl.replaceWith(wave);
+  const lam=230*Sz,kW=2*Math.PI/lam,om=2*Math.PI*1.7;
+  const waveAt=t=>{for(const o of strips){const r=o.x/cw,A=(1.2+8*r)*Sz,ph=kW*o.x-om*t,dy=A*Math.sin(ph)+2.5*Sz*r*Math.sin(om*t*.37+r*3),sl=A*kW*Math.cos(ph);
+    o.st.style.transform=`translateY(${dy.toFixed(2)}px) skewY(${(Math.atan(sl)*57.3).toFixed(2)}deg)`;
+    const a=Math.min(.22,Math.abs(sl)*.9);o.sh.style.background=sl>0?`rgba(70,40,10,${a.toFixed(3)})`:`rgba(255,255,255,${(a*1.1).toFixed(3)})`}};
+  waveAt(0);
   const bp=fly.querySelector('.bp'),bn=fly.querySelector('.bn'),ropes=fly.querySelectorAll('.ropes path');
   const pw=170*S,ph=100*S,bw=bn.offsetWidth,bh=bn.offsetHeight,rope=70*S,vw=VW;fly.querySelector('.ropes').style.width=VW+'px';
   const v=(innerWidth<600?120:170),base=(innerWidth<600?26:24)+bh/2,A1=22*S,A2=9*S;
@@ -1640,6 +1669,7 @@ function flyPlane(){
     const t=(now-t0)/1000;if(t>dur||!fly.isConnected){fly.remove();return}
     const clamp=(x,m)=>Math.max(-m,Math.min(m,x));const px=vw+20-v*t,py=yAt(t),pr=clamp(-Math.atan2(slope(t),v)*180/Math.PI,7);
     const lag=(pw*.88+rope)/v,bx=px+pw*.88+rope,by=yAt(t-lag),br=clamp(-Math.atan2(slope(t-lag),v)*180/Math.PI*.18,1.8);
+    waveAt(t);
     bp.style.transform=`translate(${px}px,${py-ph*.42}px) rotate(${pr}deg)`;
     bn.style.transform=`translate(${bx}px,${by-bh/2}px) rotate(${br}deg)`;
     /* ropes: from the plane tail to the top and bottom of the banner pole */
