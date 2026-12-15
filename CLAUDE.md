@@ -32,7 +32,9 @@ Focus, Daily, Work, Calendar | Personal, Job Search (Tasks / Vacancy tracker / C
 - Subtle controls: barely visible ×/+ for Daily goals; destructive actions need a second click ("Delete?"). Save/Cancel/Delete in the sticky top-right of cards.
 - Clock block in the header: same height as the header text, Inter 300; white on dark tabs, shimmering blue→purple text on light tabs.
 - The user checks details closely (alignment, centering, spacing): verify visually with a screenshot before saying it's done.
-- Desktop first (~90% of use); mobile works but isn't polished yet.
+- Desktop first (~90% of use). Phone layout lives only in `<style id="mobile">` under `@media(max-width:600px)`; never change desktop styles for phone fixes.
+- Loading: `makeStore` keeps a copy of all docs in localStorage (`tb-cache-<uid>`), shows it at once and retries the Supabase load with growing timeouts (the network to Supabase from Russia is flaky, especially on mobile).
+- Daily quotes/jokes: `QUOTES`/`JOKES` arrays, picked by `dPick` (fixed shuffle by days since 2026-01-01; no repeats until the list is used up). Add new items to the end.
 
 ## Testing
 Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a mock that implements `createClient` → `auth.getSession/signInWithPassword/onAuthStateChange`, `from('docs').select().order().range()`, `upsert`, `delete().eq()`, `channel().on().subscribe()`, `storage.from().upload/remove`, keeping rows in `window.__rows`.
