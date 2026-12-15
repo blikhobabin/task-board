@@ -582,6 +582,18 @@ header .stats{display:flex;flex-wrap:wrap;gap:6px}
 .vbar .vsel{flex:1 1 0;min-width:0}
 }
 </style>
+<style id="plane">
+.plane{position:fixed;left:0;top:14px;z-index:60;display:flex;align-items:center;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 14px rgba(20,20,60,.18))}
+.plane .pl{flex:none;width:44px;height:30px;color:light-dark(#3d5bd9,#e9e7ff)}
+.plane .rope{flex:none;width:34px;height:2px;margin:0 -1px;background:repeating-linear-gradient(90deg,light-dark(rgba(60,60,90,.45),rgba(255,255,255,.55)) 0 4px,transparent 4px 7px)}
+.plane .bn{flex:none;display:flex;flex-direction:column;justify-content:center;height:40px;padding:0 16px 0 14px;border-radius:12px 4px 4px 12px;
+  background:linear-gradient(135deg,light-dark(rgba(255,255,255,.82),rgba(40,42,60,.78)),light-dark(rgba(245,240,255,.7),rgba(30,30,50,.7)));-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  border:1px solid light-dark(rgba(120,90,220,.25),rgba(255,255,255,.18));box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12))}
+.plane .bn b{font-size:13px;font-weight:600;line-height:17px;color:var(--ink);white-space:nowrap}
+.plane .bn small{font-size:10.5px;line-height:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plane .tail{flex:none;width:10px;height:40px;background:linear-gradient(135deg,#0a84ff,#bf5af2);clip-path:polygon(0 0,100% 0,45% 50%,100% 100%,0 100%);opacity:.85}
+@media(max-width:600px){.plane{top:8px}.plane .pl{width:34px;height:24px}.plane .rope{width:22px}.plane .bn{height:34px;padding:0 10px}.plane .bn b{font-size:11.5px;line-height:15px}.plane .bn small{font-size:9.5px;line-height:12px}.plane .tail{height:34px}}
+</style>
 <header><div class="row">
   <div><h1>My tasks</h1>
     <div class="sub"><p id="tagline">Main focus: top-management meeting on December 7</p><span class="count" id="count"></span></div></div>
@@ -1560,6 +1572,30 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
   try{const j=JSON.parse(await f.text());const docs=j.docs||j;const n=Object.keys(docs).length;
     if(!n||!confirm(`Import ${n} records? Records with the same path are overwritten.`))return;
     await db.importAll(docs);toast(`Imported ${n} records`)}catch(err){console.error(err);toast('Couldn’t import this file')}});
+
+
+/* ===== Plane with a quote: flies across the top of any screen every 15 minutes ===== */
+const PLANE_SVG='<svg class="pl" viewBox="0 0 44 30" aria-hidden="true"><g fill="currentColor"><path d="M4 15c0-2.2 2.6-4 7-4h20c3 0 6 1.6 7.5 4-1.5 2.4-4.5 4-7.5 4H11c-4.4 0-7-1.8-7-4z"/><path d="M17 11l6-9h4l-3 9zM17 19l6 9h4l-3-9zM34 12l4-6h3l-2 7zM34 18l4 6h3l-2-7z" opacity=".85"/></g><circle cx="12" cy="14" r="1.6" fill="#fff" opacity=".9"/><circle cx="17" cy="14" r="1.6" fill="#fff" opacity=".9"/><rect x="1" y="7" width="1.6" height="16" rx=".8" fill="currentColor" opacity=".55"><animate attributeName="height" values="16;4;16" dur=".18s" repeatCount="indefinite"/><animate attributeName="y" values="7;13;7" dur=".18s" repeatCount="indefinite"/></rect></svg>';
+let planeLast=-1;
+function flyPlane(){
+  if(document.querySelector('.plane'))return;
+  let i;do{i=Math.floor(Math.random()*QUOTES.length)}while(QUOTES.length>1&&i===planeLast);planeLast=i;const q=QUOTES[i];
+  const el=document.createElement('div');el.className='plane';el.setAttribute('aria-hidden','true');
+  el.innerHTML=PLANE_SVG+'<span class="rope"></span><span class="bn"><b></b><small></small></span><span class="tail"></span>';
+  el.querySelector('.bn b').textContent=q[0];el.querySelector('.bn small').textContent=q[1];
+  document.body.appendChild(el);
+  const w=el.offsetWidth,vw=innerWidth,dist=vw+w+40,dur=Math.max(12000,dist/120*1000);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.style.transform=`translateX(${Math.max(8,vw-w-16)}px)`;el.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.9},{opacity:0}],{duration:9000}).onfinish=()=>el.remove();return}
+  const a=el.animate([{transform:`translate(${vw+20}px,0)`},{transform:`translate(${vw*0.66}px,6px)`},{transform:`translate(${vw*0.33}px,-4px)`},{transform:`translate(${-w-20}px,4px)`}],{duration:dur,easing:'linear'});
+  a.onfinish=()=>el.remove();
+}
+window.__flyPlane=flyPlane;
+/* The 15-minute rhythm survives reloads: the last flight time is kept on this device */
+const PLANE_EVERY=15*60*1000;
+const planeAt=()=>{try{return +localStorage.getItem('planeAt')||0}catch(e){return 0}};
+function planeTick(){if(document.hidden)return;if(Date.now()-planeAt()>=PLANE_EVERY){try{localStorage.setItem('planeAt',Date.now())}catch(e){}flyPlane()}}
+setTimeout(planeTick,20000);setInterval(planeTick,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(planeTick,1500)});
 
 render();
 (async()=>{
