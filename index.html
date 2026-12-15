@@ -464,6 +464,7 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vstep.sm{min-width:64px;padding:6px 8px}.vstep.sm b{font-size:15px}
 .varr{color:var(--muted);opacity:.5;font-size:16px}
 .vsep{width:1px;height:34px;background:var(--line);margin:0 6px}
+.vfun .vpipe{justify-self:start;width:fit-content;max-width:100%}
 .vkpis{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr)) minmax(200px,1.6fr);gap:12px}
 .vout{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:16px!important}
 .vout .vo{display:flex;flex-direction:column;gap:2px}.vout .vo b{color:var(--sc)}.vout .vo span{font-size:12px;color:var(--muted)}
@@ -479,7 +480,7 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vbar #vAdd{margin-left:auto}
 .vsync{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 10px;font-size:12px;color:var(--muted)}.vsync .err{color:var(--red)}.vsync .btn{height:34px}.vsync .btn:disabled{opacity:.55;cursor:default}
 .vsel{height:32px;padding:0 34px 0 12px;border-radius:999px;border:1px solid var(--line);background-color:var(--glass);color:var(--ink);font-size:12px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 12px}
-.vtab{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1250px;table-layout:fixed}
+.vtab{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1260px;table-layout:fixed}
 .ftable.vtable{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .vtab th button{overflow:hidden;text-overflow:ellipsis}
 .vtab th{padding:0;border-bottom:1px solid var(--line);text-align:left;position:sticky;top:0;z-index:1;background:light-dark(rgba(247,248,251,.72),rgba(30,31,41,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
@@ -1059,7 +1060,7 @@ function vRow(v){
 function vTable(list){
   const H=[['company','Company'],['role','Role'],['url','Link'],['cat','Cat.'],['channel','Channel'],['applied','Applied'],['status','Status'],['salary','Salary'],['next','Next step'],['next_date','Next date']];
   const sk=vsort.k==='next'?'next_date':vsort.k;
-  return `<div class="ftable vtable"><table class="vtab"><colgroup>${[166,340,52,52,76,70,118,98,190,88].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${H.map(([k,n])=>`<th><button type="button" data-vs="${k}" class="${sk===k?'on':''}">${n}${sk===k?(vsort.dir>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${list.map(vRow).join('')}</tbody></table></div>`}
+  return `<div class="ftable vtable"><table class="vtab"><colgroup>${[166,320,52,52,76,70,172,98,166,88].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${H.map(([k,n])=>`<th><button type="button" data-vs="${k}" class="${sk===k?'on':''}">${n}${sk===k?(vsort.dir>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${list.map(vRow).join('')}</tbody></table></div>`}
 const HH_TASK='trig_01CC1NHr36Rqrv9SrHgwnDkf';
 let vsync=null,vsyncAt=0,vsyncErr='';
 const vsyncBusy=()=>vsyncAt&&Date.now()-vsyncAt<600000&&!(vsync&&Date.parse(vsync.lastRun||'')>vsyncAt);
