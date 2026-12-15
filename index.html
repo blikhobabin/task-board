@@ -504,7 +504,9 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vst::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .s-found{--sb:rgba(142,142,147,.18);--sc:light-dark(#55555c,#c7c7cc)}
 .s-applied{--sb:rgba(10,132,255,.18);--sc:light-dark(#0a6fd6,#6cb8ff)}
-.s-replied{--sb:rgba(100,210,255,.18);--sc:light-dark(#0b7aa3,#7fd8ff)}
+.s-contacted{--sb:rgba(100,210,255,.18);--sc:light-dark(#0b7aa3,#7fd8ff)}
+.s-interview_set{--sb:rgba(191,90,242,.12);--sc:light-dark(#9a46c9,#c9a0f2)}
+.s-final_set{--sb:rgba(255,55,95,.11);--sc:light-dark(#c7406a,#f5a3bb)}
 .s-hr{--sb:rgba(94,92,230,.22);--sc:light-dark(#4b49c7,#a7a5ff)}
 .s-interview{--sb:rgba(191,90,242,.2);--sc:light-dark(#8a2bbf,#d7a6ff)}
 .s-final{--sb:rgba(255,55,95,.18);--sc:light-dark(#c4174c,#ff8fab)}
@@ -1017,10 +1019,10 @@ function renderFin(){
   return''}
 
 /* ===== Vacancy tracker (Job Search → Vacancies) ===== */
-const VST=[['found','Found'],['applied','Applied'],['replied','Replied'],['hr','HR screen'],['interview','Interview'],['final','Final interview'],['offer','Offer'],['rejected','Rejected'],['declined','Declined'],['noanswer','No answer']];
+const VST=[['found','Found'],['applied','Applied'],['contacted','Contacted by HR'],['hr','HR passed'],['interview_set','Interview set'],['interview','Interview done'],['final_set','Final interview set'],['final','Final interview done'],['offer','Offer'],['rejected','Rejected'],['declined','Declined'],['noanswer','No answer']];
 const VSTN=Object.fromEntries(VST);
 const VCLOSED=new Set(['offer','rejected','declined','noanswer']);
-const VSTAGE={found:0,applied:1,replied:2,hr:3,interview:4,final:5,offer:6};
+const VSTAGE={found:0,applied:1,contacted:2,hr:3,interview_set:4,interview:5,final_set:6,final:7,offer:8};
 const VCH=[['hh','hh.ru'],['site','Company site'],['recruiter','Recruiter direct'],['hunter','Headhunter'],['referral','Referral'],['linkedin','LinkedIn'],['habr','Habr Career'],['getmatch','getmatch'],['tg','Telegram'],['other','Other']];
 const VCHN=Object.fromEntries(VCH);
 const VCAT={A:'A · dream: tailored resume, cover letter, referral',B:'B · solid: generic resume, short cover letter',C:'C · backup: one-click apply'};
@@ -1651,7 +1653,7 @@ render();
   try{db.doc('finance/schedule').onSnapshot(sn=>{fin=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;if(fin)fin.rows.sort((a,b)=>a.d<b.d?-1:1);render()},()=>{})}catch(e){}
   try{db.doc('finance/params').onSnapshot(sn=>{if(sn.exists){const v=sn.data();fp={daily:v.daily??4000,ov:v.ov||null,hide:!!v.hide};if(tab==='fin'&&!(document.activeElement&&/^f(Daily|Bal)$/.test(document.activeElement.id)))render()}},()=>{})}catch(e){}
   db.collection('companies').onSnapshot(snap=>{cos=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.name==='string');coReady=true;render()},()=>{coReady=true;render()});
-  db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string');vacReady=true;render()},()=>{vacReady=true;render()});
+  db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string').map(v=>v.status==='replied'?{...v,status:'contacted'}:v);vacReady=true;render()},()=>{vacReady=true;render()});
   try{db.doc('hhsync/state').onSnapshot(sn=>{vsync=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;render()},()=>{})}catch(e){}
   db.collection('shopping').onSnapshot(snap=>{shop=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(x=>x&&x.id&&x.title);render()},()=>{});
 })();
