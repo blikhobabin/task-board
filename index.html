@@ -597,18 +597,22 @@ header .stats{display:flex;flex-wrap:wrap;gap:6px}
 }
 </style>
 <style id="ticker-css">
-/* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes. */
-.ticker{position:relative;max-width:1400px;margin:0 max(4vw,16px);height:0;opacity:0;overflow:hidden;border-radius:999px;background:var(--glass);border:0 solid var(--edge);
-  box-shadow:inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+/* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
+   Green "motivation" glass, same height as the tabs bar, slow unfold/fold. */
+.ticker{position:relative;max-width:1400px;margin:0 max(4vw,16px);height:0;opacity:0;overflow:hidden;border-radius:999px;
+  background:linear-gradient(90deg,light-dark(rgba(52,199,89,.16),rgba(48,209,88,.16)),light-dark(rgba(0,190,140,.10),rgba(0,200,150,.10)) 60%,light-dark(rgba(52,199,89,.16),rgba(48,209,88,.18)));
+  border:0 solid light-dark(rgba(52,199,89,.38),rgba(80,230,140,.32));
+  box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12)),0 8px 24px light-dark(rgba(30,160,80,.10),rgba(0,0,0,.2));
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
-  transition:height .45s ease,margin-top .45s ease,opacity .45s ease}
-.ticker.on{height:34px;margin-top:12px;opacity:1;border-width:1px}
+  transition:height 1.2s cubic-bezier(.4,0,.2,1),margin-top 1.2s cubic-bezier(.4,0,.2,1),opacity 1s ease}
+.ticker.on{height:46px;margin-top:12px;opacity:1;border-width:1px}
 @media(min-width:1490px){.ticker{margin-left:auto;margin-right:auto}}
 .tk-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;will-change:transform}
-.tk-item{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap;font-size:13px;color:var(--ink)}
-.tk-item small{font-size:11.5px;color:var(--muted)}
-.tk-item::before{content:'';align-self:center;width:6px;height:6px;margin-right:4px;border-radius:50%;background:linear-gradient(135deg,#0a84ff,#bf5af2)}
-@media(max-width:600px){.ticker{margin-left:20px;margin-right:20px}.ticker.on{height:32px;margin-top:10px}}
+.tk-item{display:inline-flex;align-items:baseline;gap:10px;white-space:nowrap;font-size:15px;font-weight:600;color:light-dark(#0f6a35,#8ef0b0)}
+.tk-item small{font-size:12px;font-weight:500;color:light-dark(rgba(15,106,53,.7),rgba(142,240,176,.7))}
+.tk-item::before{content:'';align-self:center;width:8px;height:8px;margin-right:4px;border-radius:50%;background:linear-gradient(135deg,#34c759,#00c7be);box-shadow:0 0 8px rgba(52,199,89,.6)}
+@media(max-width:600px){.ticker{margin-left:20px;margin-right:20px}.ticker.on{height:46px;margin-top:10px}}
 </style>
 <header><div class="row">
   <div><h1>My tasks</h1>
@@ -1616,8 +1620,8 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
       if(matchMedia('(prefers-reduced-motion: reduce)').matches){tr.style.transform=`translateX(${Math.max(12,(W-w)/2)}px)`;setTimeout(done,9000);return}
       const a=tr.animate([{transform:`translateX(${W}px)`},{transform:`translateX(${-w}px)`}],{duration:dist/speed*1000,easing:'linear',fill:'forwards'});
       box.onmouseenter=()=>a.pause();box.onmouseleave=()=>a.play();
-      a.onfinish=done},500);
-    function done(){box.classList.remove('on');box.onmouseenter=box.onmouseleave=null;setTimeout(()=>{tr.innerHTML='';busy=false},500)}
+      a.onfinish=done},1100);
+    function done(){box.classList.remove('on');box.onmouseenter=box.onmouseleave=null;setTimeout(()=>{tr.innerHTML='';busy=false},1300)}
   }
   window.__tick=run;
   setTimeout(run,4000);setInterval(run,15*60*1000);
