@@ -475,6 +475,7 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vchs div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .vchip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;background:linear-gradient(135deg,rgba(10,132,255,.14),rgba(191,90,242,.08));color:var(--em-ink)}
 .vchip b{font-weight:700;font-size:12px}
+.vchi{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:middle;object-fit:contain}.vchip .vchi{width:16px;height:16px;border-radius:4px}
 @media(max-width:760px){.vkpis{grid-template-columns:1fr 1fr}.vchs{grid-column:1/-1}}
 .vbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px}
 .vbar #vAdd{margin-left:auto}
@@ -1028,6 +1029,9 @@ const VCLOSED=new Set(['offer','rejected','noanswer']);
 const VSTAGE={found:0,applied:1,contacted:2,hr:3,interview_set:4,interview:5,final_set:6,final:7,offer:8};
 const VCH=[['hh','hh.ru'],['site','Company site'],['recruiter','Recruiter direct'],['hunter','Headhunter'],['referral','Referral'],['linkedin','LinkedIn'],['habr','Habr Career'],['getmatch','getmatch'],['tg','Telegram'],['other','Other']];
 const VCHN=Object.fromEntries(VCH);
+/* Channel icons: the sites' own favicons (a channel without an icon shows its name) */
+const VCHI={hh:'https://hh.ru/favicon.ico',getmatch:'https://getmatch.ru/favicon.ico'};
+const vChan=k=>VCHI[k]?`<img class="vchi" src="${VCHI[k]}" alt="${esc(VCHN[k])}" title="${esc(VCHN[k])}" width="20" height="20" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(VCHN[k]||'—');
 const VCAT={A:'A · dream: tailored resume, cover letter, referral',B:'B · solid: generic resume, short cover letter',C:'C · backup: one-click apply'};
 let vacs=[],vacReady=false,vf={cat:'',st:'',ch:''},vsort={k:'next',dir:1},vClosedOpen=false,vEdit=null;
 let jobSub=(()=>{try{const j=localStorage.getItem('jobSub');return j==='vac'||j==='co'?j:'tasks'}catch(e){return'tasks'}})();
@@ -1051,7 +1055,7 @@ function vRow(v){
     <td class="vwrap vrole" title="${esc(v.role)}"><div>${esc(v.role)||'<span class="vmut">—</span>'}</div></td>
     <td>${link}</td>
     <td><span class="vcat c${esc(v.cat||'C')}" title="${esc(VCAT[v.cat]||'')}">${esc(v.cat||'—')}</span></td>
-    <td>${esc(VCHN[v.channel]||'—')}</td>
+    <td>${vChan(v.channel)}</td>
     <td>${v.applied?vD(v.applied):'<span class="vmut">—</span>'}</td>
     <td><span class="vst s-${esc(v.status)}">${esc(VSTN[v.status]||v.status)}</span></td>
     <td>${vSal(v)}</td>
@@ -1080,7 +1084,7 @@ function renderVac(){
   const by=k=>vacs.filter(v=>v.status===k).length;
   const ap=vacs.filter(vApplied),wk=vacs.filter(v=>v.applied&&v.applied>=vIso(-6)&&v.applied<=TODAY).length;
   const pct=n=>ap.length?Math.round(n/ap.length*100)+'%':'—';
-  const chs=VCH.map(([k,n])=>[n,vacs.filter(v=>v.channel===k).length]).filter(x=>x[1]);
+  const chs=VCH.map(([k,n])=>[k,vacs.filter(v=>v.channel===k).length]).filter(x=>x[1]);
   const pipe=VST.filter(([k])=>!VCLOSED.has(k)||k==='offer');
   const fun=`<section class="vfun">
     <div class="vpipe">${pipe.map(([k,n],i)=>`${i?'<span class="varr">›</span>':''}<div class="vstep s-${k}${by(k)?'':' zero'}"><b>${by(k)}</b><span>${n}</span></div>`).join('')}
@@ -1090,7 +1094,7 @@ function renderVac(){
       <div class="vkpi vout"><div class="vo s-rejected"><b>${by('rejected')}</b><span>Rejected</span></div><span class="vosep"></span><div class="vo s-noanswer"><b>${by('noanswer')+by('applied')}</b><span title="No answer yet: marked “No answer” plus applications still waiting for a reply">No answer</span></div></div>
       <div class="vkpi"><b>${pct(ap.filter(vResp).length)}</b><span>Applied → reply</span></div>
       <div class="vkpi"><b>${pct(ap.filter(v=>(v.maxStage||0)>=4).length)}</b><span>Applied → interview</span></div>
-      <div class="vkpi vchs"><span>By channel</span><div>${chs.length?chs.map(([n,c])=>`<span class="vchip">${esc(n)} <b>${c}</b></span>`).join(''):'<span class="vmut">No vacancies yet</span>'}</div></div>
+      <div class="vkpi vchs"><span>By channel</span><div>${chs.length?chs.map(([k,c])=>`<span class="vchip">${vChan(k)} <b>${c}</b></span>`).join(''):'<span class="vmut">No vacancies yet</span>'}</div></div>
     </div></section>`;
   const okF=v=>(!vf.cat||v.cat===vf.cat)&&(!vf.st||v.status===vf.st)&&(!vf.ch||v.channel===vf.ch);
   const sk=vsort.k==='next'?'next':vsort.k;
