@@ -1519,8 +1519,10 @@ function makeStore(client,uid){
       const {data,error}=await q;if(error)throw error;all.push(...data);if(data.length<1000)break;from+=1000}
     return all};
   const load=(async()=>{let all;
-    for(let i=0;;i++){try{all=await fetchAll(i);break}catch(e){console.warn('Load attempt '+(i+1)+' failed',e);window.__loadTries=i+1;
-      if(i>=1)setStatus(window.__staleAt?'Offline: showing the copy saved on this device. Reconnecting…':'Can’t reach storage. Retrying…',true);await new Promise(r=>setTimeout(r,Math.min(2000*(i+1),10000)))}}
+    for(let i=0;;i++){const t0=Date.now();try{all=await fetchAll(i);break}catch(e){console.warn('Load attempt '+(i+1)+' failed',e);window.__loadTries=i+1;
+      const why=e&&(e.name==='TimeoutError'||e.name==='AbortError'||/abort|timeout/i.test(e.message||''))?'no answer in '+Math.round((Date.now()-t0)/1000)+' s':((e&&(e.message||e.code||e.name))||'error').toString().slice(0,80);
+      window.__loadWhy=`attempt ${i+1}: ${why}`;
+      if(i>=1)setStatus((window.__staleAt?'Offline: showing the copy saved on this device. Reconnecting…':'Can’t reach storage. Retrying…')+' ('+window.__loadWhy+')',true);await new Promise(r=>setTimeout(r,Math.min(2000*(i+1),10000)))}}
     cache.clear();for(const r of all)cache.set(r.path,r.data);stale=false;window.__staleAt=0;loaded=true;saveLocal();emitAll()})();
   client.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+uid},pl=>{
     if(pl.eventType==='DELETE'){const p=pl.old&&pl.old.path;if(p&&cache.has(p)){cache.delete(p);emit(p)}}
@@ -1601,7 +1603,7 @@ render();
 (async()=>{
   try{db=await sbConnect()}catch(e){console.error(e);db=null}
   if(!db){ready=true;setStatus('Can’t connect to the database. Check your internet connection and reload the page.',true);render();return}
-  const timer=setTimeout(()=>setStatus(window.__staleAt?'Offline: showing the copy saved on this device. Reconnecting…':'Can’t reach storage yet. Retrying…',true),10000);
+  const timer=setTimeout(()=>setStatus((window.__staleAt?'Offline: showing the copy saved on this device. Reconnecting…':'Can’t reach storage yet. Retrying…')+(window.__loadWhy?' ('+window.__loadWhy+')':''),true),10000);
   db.collection('tasks').onSnapshot(snap=>{
     tasks=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(t=>typeof t.id==='number');
     ready=true;if(snap.metadata.fromCache&&$('#status').textContent==='Loading tasks…')setStatus('');if(!snap.metadata.fromCache){clearTimeout(timer);setStatus(tasks.length?'':'No tasks yet. Click “New task”.')}
