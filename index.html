@@ -14,7 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0c0f33">
 <title>My tasks</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://jxcrjejwsbdmbievuyee.supabase.co" crossorigin>
+<script src="vendor/supabase.js" defer onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s)"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Playfair+Display:wght@500;600&family=Inter:wght@200;300&display=swap" rel="stylesheet">
 <style>
@@ -679,7 +680,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 <section id="vacView" aria-label="Vacancy tracker"></section>
 <section id="coView" aria-label="Company tracker"></section>
 <section id="shopView" aria-label="Shopping list">
-  <form id="shopAdd" class="shopadd"><input id="shopIn" placeholder="Add an item and press Enter" aria-label="New item" autocomplete="off"><button class="btn" type="submit">Add</button></form>
+  <form id="shopAdd" class="shopadd"><input id="shopIn" placeholder="Add an item and press Enter" aria-label="New item" autocomplete="off"><button class="btn" type="submit">+ Add</button></form>
   <div id="shopList"></div>
 </section>
 <p class="note">Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.</p>
@@ -1580,11 +1581,12 @@ const SB_URL='https://jxcrjejwsbdmbievuyee.supabase.co';
 const SB_KEY='sb_publishable_wsMVSzioHZ9qSk8m7-cs9A_woXi9Son';
 const LEGACY_IMG={cc6f34f3e2a142dc05eb668741ab9c54:'png'};
 let sb=null,sbUid=null;
-function makeStore(client,uid){
+function makeStore(conn){
+  let client=null,uid=null;const lastUid=(()=>{try{return localStorage.getItem('tb-last-uid')}catch(e){return null}})();
   const cache=new Map(),docL=new Map(),colL=new Map();
   const colOf=p=>p.split('/')[0];
   const docSnap=p=>({exists:cache.has(p),id:p.split('/').slice(1).join('/'),data:()=>cache.get(p)});
-  let stale=false;const CK='tb-cache-'+uid;let saveT=0;
+  let stale=false;let CK='tb-cache-'+(lastUid||'none');let saveT=0;
   const saveLocal=()=>{if(stale)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(CK,JSON.stringify({at:Date.now(),docs:Object.fromEntries(cache)}))}catch(e){}},400)};
   const colSnap=c=>({metadata:{fromCache:stale},docs:[...cache.keys()].filter(p=>colOf(p)===c).map(p=>({id:p.split('/').slice(1).join('/'),data:()=>cache.get(p)}))});
   const emit=p=>{saveLocal();for(const f of docL.get(p)||[])try{f(docSnap(p))}catch(e){console.error(e)}
@@ -1595,14 +1597,15 @@ function makeStore(client,uid){
   try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.docs){for(const[k,v]of Object.entries(c.docs))cache.set(k,v);stale=true;loaded=true;window.__staleAt=c.at}}catch(e){}
   /* Slow networks: never cut a request that is still on its way (a slow answer often arrives after 10–20 s).
      If it stays silent, send a backup request in parallel and take whichever answers first. */
-  const fetchAll=async()=>{let from=0;const all=[];
+  const fetchAll=async()=>{await conn;let from=0;const all=[];
     for(;;){let q=client.from('docs').select('path,data').order('path').range(from,from+999);
       if(q.abortSignal&&window.AbortSignal&&AbortSignal.timeout)q=q.abortSignal(AbortSignal.timeout(120000));
       const {data,error}=await q;if(error)throw error;all.push(...data);if(data.length<1000)break;from+=1000}
     return all};
   const softStatus=()=>{window.__loadWhy=window.__loadWhy||'';
     setStatus(window.__staleAt?'Showing the copy saved on this device. Updating…':'Connecting to storage. The network is slow, still trying…',!window.__staleAt)};
-  const load=(async()=>{
+  const ready0=conn.then(c=>{client=c.client;uid=c.uid;if(CK!=='tb-cache-'+uid){CK='tb-cache-'+uid;if(lastUid&&lastUid!==uid){cache.clear();loaded=false;stale=false}}try{localStorage.setItem('tb-last-uid',uid)}catch(e){}});
+  const load=(async()=>{await ready0;
     const all=await new Promise(res=>{let done=false,n=0,live=0;
       const start=()=>{if(done)return;n++;live++;window.__loadTries=n;const t0=Date.now();
         fetchAll().then(r=>{if(!done){done=true;res(r)}}).catch(e=>{live--;console.warn('Load attempt '+n+' failed',e);
@@ -1612,9 +1615,9 @@ function makeStore(client,uid){
       [12000,30000,60000].forEach(ms=>setTimeout(()=>{if(!done){softStatus();start()}},ms));
     });
     cache.clear();for(const r of all)cache.set(r.path,r.data);stale=false;window.__staleAt=0;loaded=true;saveLocal();emitAll()})();
-  client.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+uid},pl=>{
+  ready0.then(()=>client.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+uid},pl=>{
     if(pl.eventType==='DELETE'){const p=pl.old&&pl.old.path;if(p&&cache.has(p)){cache.delete(p);emit(p)}}
-    else if(pl.new&&pl.new.path){const p=pl.new.path,v=pl.new.data;if(JSON.stringify(cache.get(p))!==JSON.stringify(v)){cache.set(p,v);emit(p)}}}).subscribe();
+    else if(pl.new&&pl.new.path){const p=pl.new.path,v=pl.new.data;if(JSON.stringify(cache.get(p))!==JSON.stringify(v)){cache.set(p,v);emit(p)}}}).subscribe()).catch(()=>{});
   const on=(map,k,f,first)=>{if(!map.has(k))map.set(k,new Set());map.get(k).add(f);if(loaded)f(first());return()=>map.get(k).delete(f)};
   const api={
     ready:load,
@@ -1622,13 +1625,13 @@ function makeStore(client,uid){
       onSnapshot:(f,err)=>{load.catch(e=>err&&err(e));return on(docL,p,f,()=>docSnap(p))},
       get:async()=>{await load;return docSnap(p)},
       set:async d=>{const v=JSON.parse(JSON.stringify(d));cache.set(p,v);emit(p);
-        if(stale){await load;cache.set(p,v);emit(p)}
+        await ready0;if(stale){await load;cache.set(p,v);emit(p)}
         const {error}=await client.from('docs').upsert({owner:uid,path:p,data:v,updated_at:new Date().toISOString()},{onConflict:'owner,path'});if(error)throw error},
-      delete:async()=>{if(cache.has(p)){cache.delete(p);emit(p)}if(stale){await load;if(cache.has(p)){cache.delete(p);emit(p)}}const {error}=await client.from('docs').delete().eq('path',p);if(error)throw error}
+      delete:async()=>{if(cache.has(p)){cache.delete(p);emit(p)}await ready0;if(stale){await load;if(cache.has(p)){cache.delete(p);emit(p)}}const {error}=await client.from('docs').delete().eq('path',p);if(error)throw error}
     }),
     collection:c=>({onSnapshot:(f,err)=>{load.catch(e=>err&&err(e));return on(colL,c,f,()=>colSnap(c))}}),
     dump:()=>Object.fromEntries(cache),
-    importAll:async docs=>{const rows=Object.entries(docs).map(([path,data])=>({owner:uid,path,data,updated_at:new Date().toISOString()}));
+    importAll:async docs=>{await ready0;const rows=Object.entries(docs).map(([path,data])=>({owner:uid,path,data,updated_at:new Date().toISOString()}));
       for(let i=0;i<rows.length;i+=200){const {error}=await client.from('docs').upsert(rows.slice(i,i+200),{onConflict:'owner,path'});if(error)throw error}
       for(const r of rows)cache.set(r.path,r.data);emitAll()}
   };
@@ -1640,15 +1643,17 @@ function makeAssets(client){return{
   delete:async id=>{if(LEGACY_IMG[id])return;await client.storage.from('images').remove([id])}}}
 const imgSrc=id=>LEGACY_IMG[id]?`img/${id}.${LEGACY_IMG[id]}`:`${SB_URL}/storage/v1/object/public/images/${encodeURIComponent(id)}`;
 async function sbConnect(){
+  for(let i=0;i<300&&!(window.supabase&&window.supabase.createClient);i++)await new Promise(r=>setTimeout(r,100));
   if(!window.supabase||!window.supabase.createClient)throw new Error('lib');
-  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  const rFetch=async(u,o)=>{for(let i=0;;i++){try{return await fetch(u,o)}catch(e){if(i>=3||(o&&o.signal&&o.signal.aborted))throw e;await new Promise(r=>setTimeout(r,400*(i+1)))}}};
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true},global:{fetch:rFetch}});
   let {data:{session}}=await sb.auth.getSession();
   if(!session)session=await loginFlow();
   sbUid=session.user.id;
   if(sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(session.access_token);
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')location.reload();if(s&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(s.access_token)});
   $('#acct').innerHTML=`${esc(session.user.email||'')} · <button type="button" id="sbOut">Sign out</button> · <button type="button" id="sbExp">Export data</button> · <label class="imp">Import data<input type="file" id="sbImp" accept="application/json,.json"></label>`;
-  return makeStore(sb,sbUid)}
+  return {client:sb,uid:sbUid}}
 function loginFlow(){return new Promise(res=>{const v=$('#login');v.classList.add('open');setTimeout(()=>$('#lgMail').focus(),50);
   $('#lgForm').onsubmit=async e=>{e.preventDefault();const b=$('#lgBtn'),hint=$('#lgHint');if(b.disabled)return;
     /* Sign-in can take a while on a slow connection: show progress so it doesn't look frozen */
@@ -1660,7 +1665,7 @@ function loginFlow(){return new Promise(res=>{const v=$('#login');v.classList.ad
     if(error){const m=String(error.message||error);$('#lgMsg').textContent=m==='Invalid login credentials'?'Wrong email or password':/fetch|network|load failed/i.test(m)?'Couldn’t reach the server. Check the connection and try again.':m;return}
     v.classList.remove('open');res(data.session)}})}
 document.addEventListener('click',async e=>{
-  if(e.target.id==='sbOut'){try{Object.keys(localStorage).filter(k=>k.startsWith('tb-cache-')).forEach(k=>localStorage.removeItem(k))}catch(err){}await sb.auth.signOut();location.reload()}
+  if(e.target.id==='sbOut'){try{Object.keys(localStorage).filter(k=>k.startsWith('tb-cache-')).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('tb-last-uid')}catch(err){}await sb.auth.signOut();location.reload()}
   if(e.target.id==='sbExp'&&db){const blob=new Blob([JSON.stringify({format:'task-board',exportedAt:new Date().toISOString(),docs:db.dump()},null,1)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`task-board-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)return;const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1713,15 +1718,14 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
 
 render();
 (async()=>{
-  try{db=await sbConnect()}catch(e){console.error(e);db=null}
-  if(!db){ready=true;setStatus('Can’t connect to the database. Check your internet connection and reload the page.',true);render();return}
+  const conn=sbConnect();db=makeStore(conn);
+  conn.then(()=>{assets=makeAssets(sb)}).catch(e=>{console.error(e);ready=true;setStatus('Can’t connect to the database. Check your internet connection and reload the page.',true);render()});
   const timer=setTimeout(()=>setStatus(window.__staleAt?'Showing the copy saved on this device. Updating…':'Connecting to storage. The network is slow, still trying…',!window.__staleAt),10000);
   db.collection('tasks').onSnapshot(snap=>{
     tasks=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(t=>typeof t.id==='number');
     ready=true;if(snap.metadata.fromCache&&$('#status').textContent==='Loading tasks…')setStatus('');if(!snap.metadata.fromCache){clearTimeout(timer);setStatus(tasks.length?'':'No tasks yet. Click “New task”.')}
     if(!$('#veil').classList.contains('open'))render();
   },err=>{clearTimeout(timer);ready=true;setStatus('Storage unavailable. Changes won’t be saved.',true);render()});
-  assets=makeAssets(sb);
   db.collection('comments').onSnapshot(snap=>{comments=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.task==='number');if($('#veil').classList.contains('open'))renderComments();else render()},()=>{});
   try{db.doc('dailycfg/goals').onSnapshot(sn=>{const v=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;dCfg={add:{m:(v&&v.add&&v.add.m)||[],e:(v&&v.add&&v.add.e)||[]},hide:(v&&v.hide)||[]};render()},()=>{});}catch(e){}
   try{db.doc('daily/'+TODAY).onSnapshot(sn=>{const v=sn.exists?sn.data():null;dailyChecks=v&&v.checks?JSON.parse(JSON.stringify(v.checks)):{};render()},()=>{});}catch(e){}

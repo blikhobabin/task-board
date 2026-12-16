@@ -1,0 +1,27 @@
+name: Vendor supabase-js
+# Downloads the Supabase browser library into vendor/ so the board doesn't depend on an external CDN.
+# Runs when this file changes, or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vendor-supabase.yml']
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download supabase-js (UMD build)
+        run: |
+          mkdir -p vendor
+          curl -fsSL https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js -o vendor/supabase.js
+          grep -q createClient vendor/supabase.js
+          ls -la vendor
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/supabase.js
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Vendor supabase-js" && git push; fi
