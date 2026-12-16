@@ -45,3 +45,9 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - Voice: Web Speech API (`webkitSpeechRecognition`, ru-RU) when available; otherwise the user dictates with the keyboard mic.
 - Parsing is local, no AI: `QA.parse(text, qaCtx())`. Keywords for board, area (existing areas + ALIAS), epic, due, priority, who, status, focus, tags, description; words that stay unrecognised become the title. Board/area/epic words are kept in the title unless they sit at the start, at the end or in their own comma segment.
 - Shopping: phrase starting with «купить…» (and no task signals) or any phrase typed on the Shopping tab → items split by commas / «и».
+
+## Tables with a fixed first column (Vacancies, Financial)
+- Do NOT use `position:sticky` on table cells: on iPhone the sticky cells are drawn on their own layer and row lines drift by half a pixel.
+- Instead the first column is a separate table: `.vsplit > .vfix` (fixed, first column) + `.vscroll` (the rest, scrolls sideways).
+  Vacancies build both halves in `vTable()`; Financial splits the rendered table in `finSplit()`.
+- `vSyncRows()` (runs after every `render()`, on resize and font load) sets each row pair to the same whole-pixel height.
