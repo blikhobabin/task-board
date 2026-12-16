@@ -229,8 +229,8 @@ header .row{max-width:none}
 .count{display:inline-flex;align-items:baseline;gap:6px;padding:5px 12px;border-radius:999px;background:var(--fade);color:#fff;font-size:12px;box-shadow:0 6px 18px rgba(10,132,255,.3)}
 .count b{font-size:15px}
 /* Loading / sync status: small floating pill at the bottom of the screen, so it doesn't take space under the tabs */
-.status{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;max-width:min(560px,calc(100vw - 32px));margin:0;padding:7px 14px;border-radius:999px;font-size:12px;line-height:1.35;text-align:center;color:var(--muted);background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 24px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);pointer-events:none;animation:stIn .3s ease}
-@keyframes stIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+.status{position:fixed;left:max(4vw,16px);right:max(4vw,16px);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;max-width:1400px;margin:0 auto;padding:5px 16px;border-radius:16px;font-size:12px;line-height:1.35;text-align:center;color:var(--muted);background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 24px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);pointer-events:none;animation:stIn .3s ease}
+@keyframes stIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .status.warn{color:var(--red)}
 .card.epic{padding:12px 12px 8px;background:linear-gradient(160deg,rgba(191,90,242,.10),transparent 55%),var(--card)}
 .card.epic,.card.epic:hover{border:1.25px solid transparent;background:linear-gradient(160deg,rgba(191,90,242,.08),transparent 55%) padding-box,linear-gradient(light-dark(#fdfdff,#2a2b37),light-dark(#fdfdff,#2a2b37)) padding-box,linear-gradient(135deg,#0a84ff,#bf5af2) border-box;box-shadow:0 4px 16px rgba(10,132,255,.12)}
@@ -467,10 +467,10 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .ftable{margin-top:16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);overflow:clip}
 /* Narrow screens: the table scrolls sideways, the Day / month column stays pinned on the left */
 @media(max-width:900px){.ftable{overflow-x:auto;overscroll-behavior-x:contain}
-.ftab tr>th:first-child{position:sticky;left:0;z-index:2;background:light-dark(#f7f8fc,#262739);box-shadow:1px 0 0 var(--line),6px 0 10px -8px rgba(0,0,0,.25)}
-.ftab thead tr>th:first-child{z-index:3;background:light-dark(#f2f3f8,#222333)}
-.ftab .fmon>th:first-child{background:linear-gradient(light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14)),light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14))),light-dark(#f7f8fc,#262739)}
-.ftab .fday.today>th:first-child{background:linear-gradient(rgba(255,159,10,.12),rgba(255,159,10,.12)),light-dark(#f7f8fc,#262739)}}
+.ftab tr>th:first-child{position:sticky;left:0;z-index:2;background:light-dark(#f7f8fc,#292a41)}
+.ftab thead tr>th:first-child{z-index:3;background:light-dark(#f2f3f8,#23243c)}
+.ftab .fmon>th:first-child{background:linear-gradient(light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14)),light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14))),light-dark(#f7f8fc,#292a41)}
+.ftab .fday.today>th:first-child{background:linear-gradient(rgba(255,159,10,.12),rgba(255,159,10,.12)),light-dark(#f7f8fc,#292a41)}}
 .ftab tbody tr:last-child th,.ftab tbody tr:last-child td{border-bottom:0}
 .ftab{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 .ftab th,.ftab td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -525,10 +525,11 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .ftable.vtable{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .vtab th button{overflow:hidden;text-overflow:ellipsis}
 .vtab th{padding:0;border-bottom:1px solid var(--line);text-align:left;position:sticky;top:0;z-index:1;background:light-dark(rgba(247,248,251,.72),rgba(30,31,41,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
-.vtab th:first-child,.vtab td:first-child{position:sticky;left:0;box-shadow:1px 0 0 var(--line),6px 0 10px -8px rgba(0,0,0,.25)}
-.vtab th:first-child{z-index:3;background:light-dark(#f2f3f8,#222333)}
-.vtab td:first-child{z-index:2;background:light-dark(#f7f8fc,#262739)}
-.vtab tbody tr:hover td:first-child{background:light-dark(#eef3fe,#2c2d41)}
+/* pinned first column: solid fill in the same color as the panel, so it looks like the other cells but hides what scrolls underneath */
+.vtab th:first-child,.vtab td:first-child{position:sticky;left:0}
+.vtab th:first-child{z-index:3;background:light-dark(#f2f3f8,#23243c)}
+.vtab td:first-child{z-index:2;background:light-dark(#f7f8fc,#292a41)}
+.vtab tbody tr:hover td:first-child{background:linear-gradient(light-dark(rgba(10,132,255,.06),rgba(255,255,255,.05)),light-dark(rgba(10,132,255,.06),rgba(255,255,255,.05))),light-dark(#f7f8fc,#292a41)}
 .vtab th button{border:0;background:none;width:100%;text-align:left;padding:9px 10px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 .vtab th button.on{color:var(--ink)}
 .vtab td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
