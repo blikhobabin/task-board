@@ -310,8 +310,8 @@ header .row{max-width:none}
 .tagpop .opt.new{color:#0a84ff}
 .calbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px}
 #cal{display:none;max-width:1400px;margin:auto;padding:6px max(4vw,16px) 28px}
-.cover{margin-bottom:14px;max-width:980px}.crow{display:flex;flex-direction:column;gap:6px}
-.clist{display:flex;flex-direction:column;gap:8px;max-width:980px}
+.cover{margin-bottom:14px}.crow{display:flex;flex-direction:column;gap:6px}
+.clist{display:flex;flex-direction:column;gap:8px}
 .cweek{font-size:12px;font-weight:700;color:var(--muted);margin:10px 4px 0}
 .cday{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:16px;background:var(--glass2);border:1px solid var(--edge)}
 .cday.wkend{background:var(--glass)}
@@ -595,6 +595,18 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 .vsalrow{display:flex;gap:6px}.vsalrow input{flex:1;min-width:0}.vsalrow select{width:92px;flex:none}
 #vveil .dlg textarea{height:90px;padding:8px 10px}
  .mlist{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px} .mstrip{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 22px rgba(0,0,0,.05);cursor:pointer;transition:transform .12s} .mstrip:hover{transform:translateY(-1px)} .mnm{display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--muted);min-width:0} .mnm b{font-size:14px;color:var(--ink);font-weight:600} .mamt{margin-left:auto;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap} .mamt.out{color:light-dark(#c4352b,#ff8a80)} .mamt.in{color:light-dark(#1f8f43,#5ed886)} .mic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;font-size:18px;font-weight:700;flex:none} .mic.in{background:rgba(52,199,89,.18);color:light-dark(#1f8f43,#5ed886)} .mic.out{background:rgba(255,69,58,.16);color:light-dark(#c4352b,#ff8a80)} .fcell{cursor:text;transition:background .12s} .fcell:hover{background:light-dark(rgba(10,132,255,.07),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px light-dark(rgba(10,132,255,.25),rgba(255,255,255,.14));border-radius:8px} .ftab td.fed{padding:3px 4px} .fein{width:100%;min-width:76px;height:28px;padding:0 8px;border-radius:8px;border:1px solid #0a84ff;background:light-dark(#fff,#262833);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;text-align:center;outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.2)} .ftot{display:block;margin:2px auto 0;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:smaller;font-weight:400;cursor:text;white-space:nowrap} .ftot b{font-weight:400;color:inherit} .ftot:hover{text-decoration:underline dotted;text-underline-offset:3px} .ftotin{display:block;margin:6px auto 0;width:110px} .acct{margin-top:-6px!important;font-size:12px!important} .acct button,.acct .imp{border:0;background:none;padding:0;color:var(--em-ink);font:inherit;cursor:pointer} .acct button:hover,.acct .imp:hover{text-decoration:underline} .acct .imp input{display:none} .login{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:light-dark(rgba(240,242,248,.6),rgba(10,10,20,.6));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)} .login.open{display:flex} .lgcard{width:min(360px,100%);display:grid;gap:10px;padding:26px;border-radius:26px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 20px 60px rgba(0,0,0,.18)} .lgcard h2{margin:0;font-size:22px} .lgcard p{margin:0 0 6px;color:var(--muted);font-size:13px} .lgcard input{height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fff,#262833);color:var(--ink);font:inherit;font-size:15px} .lgcard .btn{height:42px;margin-top:4px} .lgmsg{color:var(--red)!important;min-height:16px;margin:0!important} .lgcard .btn.busy{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:progress;opacity:.92} .lgspin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:lgspin .8s linear infinite} @keyframes lgspin{to{transform:rotate(360deg)}} .lghint{margin:0!important;min-height:0;font-size:12px!important;line-height:1.4;color:var(--muted);text-align:center} .lghint:empty{display:none}</style>
+<style>
+/* desktop: header uses the same column as the tabs and content */
+@media(min-width:601px){header,.ticker{box-sizing:border-box;width:min(calc(100% - 2*max(4vw,16px)),calc(1400px - 2*max(4vw,16px)));margin-left:auto!important;margin-right:auto!important}}
+/* clock: time above the date */
+.clockbox .tclock{margin-top:0!important}.clockbox .tdate{margin-top:4px}
+/* calendar: date, weekday and Today pill never squeeze; the pill wraps under them */
+.cdh .dn,.cdh .dw,.cdh .cmark{flex:none;white-space:nowrap}
+.cday .cdh{flex-wrap:wrap;row-gap:3px}
+/* calendar space filter: glass pill like the other switchers */
+.calbar .seg{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.calbar .seg button[aria-pressed=true]{background:var(--fade);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.3)}
+</style>
 <style id="mobile">
 /* Phone layout only: nothing here applies above 600px */
 @media(max-width:600px){
@@ -661,7 +673,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 <header><div class="row">
   <div><h1 id="htitle">My tasks</h1>
     <div class="sub"><p id="tagline">Main focus: top-management meeting on December 7</p><span class="count" id="count"></span></div></div>
-  <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tdate" id="todayLbl"></span><span class="tclock" id="clock"></span></div></div>
+  <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
 <div class="tabrow"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div>
@@ -1306,7 +1318,7 @@ function render(){
   $('#nDaily').textContent=renderDaily()||'';$('#dailyView').style.display=isD?'block':'none';
   const inTab=isF||isS?tasks:tasks.filter(t=>spaceOf(t)===tab);
   $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
-  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS?'none':'';$('#add').style.display=tab==='shop'||isA?'none':'';
+  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||isA?'none':'';
   $('#nFocus').textContent=renderFocus();
   const isV=tab==='job'&&jobSub==='vac',isCo=tab==='job'&&jobSub==='co';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';renderCo();$('#coView').style.display=isCo?'block':'none';
   $('#focusView').style.display=isF?'block':'none';$('#board').style.display=isF||isS?'none':'';document.querySelector('.bar').style.display=isF||isS?'none':'';$('#q').style.display=isF||isS?'none':'';
