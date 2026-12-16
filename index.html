@@ -656,7 +656,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 </style>
 <header><div class="row">
-  <div><h1>My tasks</h1>
+  <div><h1 id="htitle">My tasks</h1>
     <div class="sub"><p id="tagline">Main focus: top-management meeting on December 7</p><span class="count" id="count"></span></div></div>
   <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tdate" id="todayLbl"></span><span class="tclock" id="clock"></span></div></div>
 </div></header>
@@ -1315,6 +1315,7 @@ function render(){
   $('#nWork').textContent=cnt('work');$('#nPers').textContent=cnt('personal');$('#nJob').textContent=cnt('job');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   if(matchMedia('(max-width:600px)').matches){const at=document.querySelector('.tab[aria-selected=true]'),tb=at&&at.parentElement;if(tb&&tb.__last!==tab){tb.__last=tab;tb.scrollLeft=Math.max(0,at.offsetLeft-tb.clientWidth/2+at.offsetWidth/2)}}
+  $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements'}[tab]||'My tasks';
   $('#tagline').textContent=tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
   $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b>open</span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b>in progress</span><span class="stat mute"><b>${open.filter(t=>openBlockers(t).length).length}</b>blocked</span><span class="stat bad"><b>${leaf.filter(overdue).length}</b>overdue</span>`;
