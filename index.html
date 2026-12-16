@@ -171,6 +171,7 @@ header{color:var(--ink);margin:24px max(4vw,16px) 0;border-radius:26px;padding:1
 header .row{max-width:none}
 .stat{color:var(--ink)}
 .stat.bad{background:linear-gradient(135deg,rgba(255,55,95,.22),rgba(255,55,95,.04));color:var(--pink-ink)}
+.stat.mute{background:light-dark(rgba(142,142,147,.16),rgba(142,142,147,.2));color:light-dark(#5f5f66,#b9b9c2)}
 .chip[aria-pressed=true]{background:linear-gradient(135deg,rgba(10,132,255,.22),rgba(191,90,242,.14));border-color:rgba(10,132,255,.45);box-shadow:inset 0 1px 0 var(--edge)}
 .btn{background:var(--fade);color:#fff;border:0;box-shadow:0 6px 18px rgba(10,132,255,.32),inset 0 1px 0 rgba(255,255,255,.35)}
 .btn.ghost{color:var(--ink)}
@@ -597,10 +598,11 @@ header .row{row-gap:8px!important}
 header h1{margin:0}
 header h1{font-size:22px}
 header p{font-size:14px}
-.hright{margin-left:0;width:100%;justify-content:flex-start;gap:6px}
+header .row{flex-wrap:nowrap!important;align-items:center!important}header .row>div:first-child{flex:1 1 auto;min-width:0}
+.hright{margin-left:0;flex:none;justify-content:flex-end;gap:6px}
 .clockbox{display:none}
-header .stats{display:flex;flex-wrap:wrap;gap:6px}
-.stat{padding:4px 10px;font-size:12.5px}.stat b{font-size:14px}
+header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
+.stat{padding:3px 9px;font-size:11.5px;text-align:center}.stat b{font-size:13px}
 .tabrow{padding:12px 20px 0;gap:10px}
 .tabs{width:100%}
 .tools{width:100%;display:flex;gap:8px}.tools .search{flex:1;min-width:0;max-width:none}
@@ -1306,7 +1308,7 @@ function render(){
   if(matchMedia('(max-width:600px)').matches){const at=document.querySelector('.tab[aria-selected=true]'),tb=at&&at.parentElement;if(tb&&tb.__last!==tab){tb.__last=tab;tb.scrollLeft=Math.max(0,at.offsetLeft-tb.clientWidth/2+at.offsetWidth/2)}}
   $('#tagline').textContent=tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What deserves your attention right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume, platforms, contacts and applications'):'Job search, health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
-  $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b>open</span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b>in progress</span><span class="stat bad"><b>${open.filter(t=>openBlockers(t).length).length}</b>blocked</span><span class="stat bad"><b>${leaf.filter(overdue).length}</b>overdue</span>`;
+  $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b>open</span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b>in progress</span><span class="stat mute"><b>${open.filter(t=>openBlockers(t).length).length}</b>blocked</span><span class="stat bad"><b>${leaf.filter(overdue).length}</b>overdue</span>`;
   const areas=[...new Set(inTab.map(t=>t.area).filter(Boolean))];
   if(area&&!areas.includes(area))area=null;
   $('#chips').innerHTML=`<button class="chip area" data-a="" aria-pressed="${!area}">All</button>`+areas.map(a=>`<button class="chip area" data-a="${esc(a)}" aria-pressed="${area===a}">${esc(a)}</button>`).join('');
