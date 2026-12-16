@@ -598,10 +598,6 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 html{zoom:.78}
 /* iPhone: keep the header below the status bar and its blur (inset is 0 where the bar doesn't overlap) */
 body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + min(env(safe-area-inset-top,0px),1px)*8)}
-}
-/* Home-screen app on iPhone: iOS blurs a strip under the status bar even when the inset is 0, so leave room for it */
-@media(max-width:600px) and (display-mode:standalone){
-body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + 18px)}
 header{margin:14px 20px 0;padding:12px 18px;border-radius:22px}
 header .row{row-gap:8px!important}
 .hright:not(:has(.stats:not(:empty):not([style*="none"]))){display:none}
@@ -629,6 +625,8 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 .vbar #vAdd,.cbar #cAdd{order:-1;width:100%;margin-left:0}
 .vbar .vsel{flex:1 1 0;min-width:0}
 }
+/* Home-screen app on iPhone: iOS blurs a strip under the status bar even when the inset is 0, so leave room for it */
+@media(max-width:600px) and (display-mode:standalone){body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + 18px)}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
