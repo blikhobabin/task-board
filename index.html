@@ -472,6 +472,15 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .ftab .fmon>th:first-child{background:linear-gradient(light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14)),light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14))),light-dark(#f7f8fc,#292a41)}
 .ftab .fday.today>th:first-child{background:linear-gradient(rgba(255,159,10,.12),rgba(255,159,10,.12)),light-dark(#f7f8fc,#292a41)}}
 .ftab tbody tr:last-child th,.ftab tbody tr:last-child td{border-bottom:0}
+/* Pinned first column: it draws no row line of its own (iPhone rounds the pinned layer separately, so its lines drifted).
+   Its fill stops 2px above the row bottom; the line seen there belongs to the scrolling part of the table:
+   the other cells' borders, or a strip from the 2nd cell reaching back under the pinned column. */
+.vtab th:first-child,.vtab td:first-child,.ftab tr>th:first-child{border-bottom:2px solid transparent!important;background-clip:padding-box!important}
+.vtab td:first-child{padding-bottom:5px}.ftab tbody tr>th:first-child{padding-bottom:7px}
+.vtab td:nth-child(2){position:relative;overflow:visible}.ftab tbody tr>:nth-child(2){position:relative}
+.vtab th:nth-child(2)::after,.vtab td:nth-child(2)::after,.ftab tr>:nth-child(2)::after{content:'';position:absolute;right:100%;bottom:-1px;width:600px;height:1px;background:var(--line);pointer-events:none}
+.vtab tbody tr:last-child td:nth-child(2)::after,.ftab tbody tr:last-child>:nth-child(2)::after{display:none}
+
 .ftab{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;min-width:820px}
 .ftab th,.ftab td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .ftab thead th{font-size:12px;color:var(--muted);font-weight:600;vertical-align:bottom;position:sticky;top:0;z-index:1;background:light-dark(rgba(247,248,251,.72),rgba(30,31,41,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
@@ -667,9 +676,6 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 }
 /* Home-screen app on iPhone: iOS blurs a strip under the status bar even when the inset is 0, so leave room for it */
 @media(max-width:600px) and (display-mode:standalone){body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + 18px)}}
-/* iPhone/iPad (WebKit touch): back to shared (collapsed) borders, as in the first pinned-column version. With separate borders
-   Safari rounds the pinned cells on their own layer and their row lines sit half a pixel off the rest of the row. */
-@supports (-webkit-touch-callout:none){.vtab,.ftab{border-collapse:collapse}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
