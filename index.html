@@ -536,6 +536,10 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vtab tbody tr:last-child td{border-bottom:0}
 .vtab tr.vcl{opacity:.62}
 .vco{font-weight:700}
+/* company logo (from hh) before the name */
+.vtab td.vco>div.vcow{display:flex;align-items:center;gap:8px;-webkit-line-clamp:unset;overflow:visible}
+.vcow>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+.vlogo{width:24px;height:24px;border-radius:50%;flex:none;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .vtab td.vwrap{white-space:normal;line-height:1.35;word-break:break-word}
 .vtab td.vwrap>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vtab td{height:50px;box-sizing:border-box;padding:6px 10px;overflow:hidden;text-overflow:ellipsis}
@@ -1102,8 +1106,7 @@ function finChart(days){
     ${[['cpos','#0a84ff'],['cwarn','#0a84ff'],['cneg','#0a84ff']].map(([c,col])=>`<path d="${path}" fill="none" stroke="${col}" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#${c})"/>`).join('')}</svg>
     <span class="flim" style="top:${(12+(+zl)).toFixed(1)}px">−200к</span>
     <div class="fjl" data-pts="${pts.map(p=>(p[0]/W).toFixed(4)+','+(p[1]/H).toFixed(4)).join(' ')}">${evh}${ev.map(i=>`<span class="fdot ${lv(vals[i])}" tabindex="0" style="left:${(X(i)/W*100).toFixed(2)}%;top:${(Y(vals[i])/H*100).toFixed(2)}%"><b><span class="tv ${lv(vals[i])||'pos'}">${rubS(vals[i])} ₽</span><span class="td">${days[i].iso.slice(8,10)}.${days[i].iso.slice(5,7)}.${days[i].iso.slice(0,4)}</span></b></span>`).join('')}</div>
-    <div class="fcx">${months.map(i=>`<span style="left:${(X(i)/W*100).toFixed(2)}%">${new Date(days[i].iso+'T00:00').toLocaleDateString('ru-RU',{month:'short'})}</span>`).join('')}</div>
-    <div class="fcl"><span>Min ${rubS(vals[lo])} ₽ · ${fmt(days[lo].iso)}</span><span>Max ${rubS(vals[hi])} ₽ · ${fmt(days[hi].iso)}</span></div></div>`}
+    <div class="fcx">${months.map(i=>`<span style="left:${(X(i)/W*100).toFixed(2)}%">${new Date(days[i].iso+'T00:00').toLocaleDateString('ru-RU',{month:'short'})}</span>`).join('')}</div></div>`}
 function layoutEv(){const box=document.querySelector('.fjl');if(!box)return;const W=box.clientWidth,H=box.clientHeight;if(!W)return;
   const placed=[];
   // reserve dots
@@ -1191,7 +1194,7 @@ function vRow(v){
   if(v.next_date&&!closed){if(v.next_date<=TODAY)nc='over';else if(v.next_date<=vIso(2))nc='soon'}
   const link=v.url?`<a class="vlink" href="${esc(v.url)}" target="_blank" rel="noopener" title="${esc(v.url)}">↗</a>`:'<span class="vmut">—</span>';
   return `<tr data-vid="${esc(v.id)}"${closed?' class="vcl"':''}>
-    <td class="vwrap vco" title="${esc(v.company)}"><div>${esc(v.company)}</div></td>
+    <td class="vwrap vco" title="${esc(v.company)}"><div class="vcow">${v.logo?`<img class="vlogo" src="${esc(v.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${esc(v.company)}</span></div></td>
     <td class="vwrap vrole" title="${esc(v.role)}"><div>${esc(v.role)||'<span class="vmut">—</span>'}</div></td>
     <td class="vlk">${link}</td>
     <td><span class="vcat c${esc(v.cat||'C')}" title="${esc(VCAT[v.cat]||'')}">${esc(v.cat||'—')}</span></td>
@@ -1289,6 +1292,7 @@ async function saveVac(e){e.preventDefault();
   d.statusAt=!p||p.status!==st?TODAY:(p.statusAt||TODAY);
   d.maxStage=Math.max(p?(+p.maxStage||0):0,VSTAGE[st]??0,d.applied?1:0);
   d.id=p?p.id:'v'+Date.now().toString(36);d.created=p&&p.created||TODAY;
+  if(p&&p.logo&&p.url===d.url)d.logo=p.logo;
   vacs=[...vacs.filter(x=>x.id!==d.id),d];closeVac();
   if(!db){toast('Storage unavailable: this change won’t be saved');return}
   try{await db.doc('vacancies/'+d.id).set(d)}catch(err){toast('Couldn’t save the vacancy')}}
