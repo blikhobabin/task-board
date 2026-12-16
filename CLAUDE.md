@@ -51,3 +51,7 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - Instead the first column is a separate table: `.vsplit > .vfix` (fixed, first column) + `.vscroll` (the rest, scrolls sideways).
   Vacancies build both halves in `vTable()`; Financial splits the rendered table in `finSplit()`.
 - `vSyncRows()` (runs after every `render()`, on resize and font load) sets each row pair to the same whole-pixel height.
+
+## Company logos
+- `vacancies/*.logo` holds a path like `logos/<hh logo id>.png`; the files live in `logos/` in this repo (72×72 PNG).
+- hh.ru blocks hot-linking its logo URLs for visitors without hh cookies, and api.hh.ru answers 403 to anonymous calls, so logos are saved into the repo instead of linking to hh.
