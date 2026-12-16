@@ -465,21 +465,9 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .fcx{position:absolute;left:12px;right:12px;bottom:6px;height:16px}.fcx span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted)}
 .fcl{position:absolute;top:10px;right:16px;display:flex;gap:14px;font-size:11px;color:var(--muted)}
 .ftable{margin-top:16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);overflow:clip}
-/* Narrow screens: the table scrolls sideways, the Day / month column stays pinned on the left */
-@media(max-width:900px){.ftable{overflow-x:auto;overscroll-behavior-x:contain}
-.ftab tr>th:first-child{position:sticky;left:0;z-index:2;background:light-dark(#f7f8fc,#292a41)}
-.ftab thead tr>th:first-child{z-index:3;background:light-dark(#f2f3f8,#23243c)}
-.ftab .fmon>th:first-child{background:linear-gradient(light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14)),light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14))),light-dark(#f7f8fc,#292a41)}
-.ftab .fday.today>th:first-child{background:linear-gradient(rgba(255,159,10,.12),rgba(255,159,10,.12)),light-dark(#f7f8fc,#292a41)}}
+/* Narrow screens: the table scrolls sideways */
+@media(max-width:900px){.ftable{overflow-x:auto;overscroll-behavior-x:contain}}
 .ftab tbody tr:last-child th,.ftab tbody tr:last-child td{border-bottom:0}
-/* Pinned first column: it draws no row line of its own (iPhone rounds the pinned layer separately, so its lines drifted).
-   Its fill stops 2px above the row bottom; the line seen there belongs to the scrolling part of the table:
-   the other cells' borders, or a strip from the 2nd cell reaching back under the pinned column. */
-.vtab th:first-child,.vtab td:first-child,.ftab tr>th:first-child{border-bottom:2px solid transparent!important;background-clip:padding-box!important}
-.vtab td:first-child{padding-bottom:5px}.ftab tbody tr>th:first-child{padding-bottom:7px}
-.vtab td:nth-child(2){position:relative;overflow:visible}.ftab tbody tr>:nth-child(2){position:relative}
-.vtab th:nth-child(2)::after,.vtab td:nth-child(2)::after,.ftab tr>:nth-child(2)::after{content:'';position:absolute;right:100%;bottom:-1px;width:600px;height:1px;background:var(--line);pointer-events:none}
-.vtab tbody tr:last-child td:nth-child(2)::after,.ftab tbody tr:last-child>:nth-child(2)::after{display:none}
 
 .ftab{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;min-width:820px}
 .ftab th,.ftab td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -534,11 +522,6 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .ftable.vtable{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .vtab th button{overflow:hidden;text-overflow:ellipsis}
 .vtab th{padding:0;border-bottom:1px solid var(--line);text-align:left;position:sticky;top:0;z-index:1;background:light-dark(rgba(247,248,251,.72),rgba(30,31,41,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
-/* pinned first column: solid fill in the same color as the panel, so it looks like the other cells but hides what scrolls underneath */
-.vtab th:first-child,.vtab td:first-child{position:sticky;left:0}
-.vtab th:first-child{z-index:3;background:light-dark(#f2f3f8,#23243c)}
-.vtab td:first-child{z-index:2;background:light-dark(#f7f8fc,#292a41)}
-.vtab tbody tr:hover td:first-child{background:linear-gradient(light-dark(rgba(10,132,255,.06),rgba(255,255,255,.05)),light-dark(rgba(10,132,255,.06),rgba(255,255,255,.05))),light-dark(#f7f8fc,#292a41)}
 .vtab th button{line-height:17px;border:0;background:none;width:100%;text-align:left;padding:9px 10px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 .vtab th button.on{color:var(--ink)}
 .vtab td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
@@ -1424,12 +1407,6 @@ function render(){
   $('#areas').innerHTML=areas.map(a=>`<option value="${esc(a)}">`).join('');
   $('#people').innerHTML=[...new Set(tasks.map(t=>t.who).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('');
 }
-/* Vacancy tables have a pinned first column. If a table starts at a fractional pixel, the browser rounds the pinned
-   cells and the rest of the row differently and the row lines drift by a pixel. Nudge each table onto a whole pixel. */
-function snapVTables(){document.querySelectorAll('.ftable.vtable').forEach(w=>{w.style.marginTop='';const y=w.getBoundingClientRect().top+scrollY,f=y-Math.floor(y);
-  if(f>0.005&&f<0.995)w.style.marginTop=(parseFloat(getComputedStyle(w).marginTop)||0)+(1-f)+'px'})}
-{const _r=render;render=function(){const out=_r.apply(this,arguments);requestAnimationFrame(snapVTables);return out}}
-addEventListener('resize',()=>requestAnimationFrame(snapVTables));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(snapVTables));
 function fireworks(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
