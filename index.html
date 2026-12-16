@@ -589,6 +589,7 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .ctab tbody tr:hover{background:light-dark(rgba(10,132,255,.06),rgba(255,255,255,.05))}
 .ctab tbody tr:last-child td{border-bottom:0}
 .ctab td.cnm{font-weight:700;cursor:pointer}
+.cnmw{display:inline-flex;align-items:center;gap:8px}
 .ctab td.cnote{white-space:normal;min-width:220px;color:var(--muted);line-height:1.35;cursor:pointer}
 .ctab td.cact{width:40px;text-align:right;position:relative}
 .cico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:transform .15s}
@@ -1350,7 +1351,7 @@ function cRow(c){const st=cSt(c),a=cAge(c);
   const host=c.url?c.url.replace(/^https?:\/\//i,'').replace(/\/$/,''):'';
   return `<tr data-cid="${esc(c.id)}">
     <td class="cst"><button type="button" class="cico ${st}" data-cchk="${esc(c.id)}" title="${cTip(c)}" aria-label="${cTip(c)}">${cIcon(st)}</button></td>
-    <td class="cnm" data-cedit="${esc(c.id)}">${esc(c.name)}</td>
+    <td class="cnm" data-cedit="${esc(c.id)}"><span class="cnmw">${c.logo?`<img class="vlogo" src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc(c.name)}</span></span></td>
     <td>${c.type?`<span class="ctype t-${esc(c.type)}">${esc(CTYN[c.type]||c.type)}</span>`:'<span class="vmut">—</span>'}</td>
     <td>${c.url?`<a class="clink" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.url)}">${esc(host)} ↗</a>`:'<span class="vmut">—</span>'}</td>
     <td>${c.checked?`<span class="cdate ${st}">${vD(c.checked)}<small>${cAgo(a)}</small></span>`:'<span class="vmut">—</span>'}</td>
