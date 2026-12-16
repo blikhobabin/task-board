@@ -285,13 +285,18 @@ header .row{max-width:none}
 .rv{width:24px;height:24px;border-radius:50%;border:1.5px solid light-dark(#c36a00,#ffb340);color:light-dark(#c36a00,#ffb340);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
 .ghead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 6px 0;font-size:13px;cursor:pointer}
 .ghead .gt{font-weight:700;font-size:15px}.ghead .prog{width:120px}.ghead .gc{color:var(--muted);font-size:12px}
-.strip{display:grid;grid-template-columns:60px 26px minmax(0,1fr) 130px 290px;column-gap:10px}
+.strip{display:grid;grid-template-columns:60px 26px minmax(0,1fr) 290px;column-gap:10px}
 .strip .lead{display:flex;align-items:center;gap:8px}
 .strip .sact{justify-content:flex-end}
 .strip.sub .lead{box-shadow:inset 3px 0 0 rgba(191,90,242,.45);padding-left:8px;margin-left:-8px}
 .strip.done{opacity:.75}.strip.done .stt{text-decoration:line-through;color:var(--muted)}
 .ckd{width:24px;height:24px;border-radius:50%;background:var(--fade);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
-@media(max-width:700px){.strip{display:flex;flex-wrap:wrap}.sx{flex-basis:calc(100% - 90px)}.sact{width:100%;justify-content:flex-end;order:6}.strip .fwhen{order:4;flex-basis:100%}}
+.strip .fwhen.fw-d{margin-top:6px}.strip .fwhen.fw-m{display:none}
+@media(max-width:700px){.strip{display:flex;flex-wrap:wrap}.sx{flex-basis:calc(100% - 90px)}.sact{width:100%;justify-content:flex-end;order:6}.strip .fwhen.fw-d{display:none}.strip .fwhen.fw-m{display:block;margin-right:auto}}
+/* reorder by finger: grab the number/grip, no long press */
+#strips .strip .lead{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;padding:8px 6px;margin:-8px -6px}
+#strips .strip.lift{position:relative;z-index:5;opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.22);transition:none}
+#strips.sorting .strip:not(.lift){transition:transform .15s ease}
 .segbar{display:flex;gap:3px;height:7px}.segbar span{flex:1;border-radius:99px;background:var(--line)}.segbar span.on{background:linear-gradient(90deg,#34c759,#5ed886);box-shadow:0 0 0 1px rgba(52,199,89,.15)}
 .segbar.sm{width:140px;height:6px}
 .tag{display:inline-flex;align-items:center;gap:2px}
@@ -909,11 +914,10 @@ function strip(t,i,n){const [w,c]=when(t);
   const ep=t.parent&&byId(t.parent),eks=ep?kids(ep.id):[],edn=eks.filter(k=>k.status==='done').length;
   return `<li class="strip${t.status==='review'?' review':''}" draggable="true" data-fid="${t.id}" tabindex="0">
   <span class="lead"><span class="grip" title="Drag to reorder">${GRIP}</span><span class="num">${i+1}</span></span>${picon(t.pri)}
-  <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${t.epic?'<span class="fst">Epic</span> ':''}<span class="fst s-${t.status}">${FSTL[t.status]||''}</span> ${KEY(t)} · ${meta(t,true)}</div>${ep?`<div class="sepic"><span class="ep">Epic · ${KEY(ep)}</span><span class="et">${esc(ep.title)}</span>${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></div>`:''}</div>
-  <span class="fwhen ${c}">${w}</span>
-  <span class="sact">${act}<button class="ftog on" data-unfocus="${t.id}" role="switch" aria-checked="true" aria-label="Remove from Focus" title="Remove from Focus"><i></i></button></span></li>`}
-function rstrip(t){const [w,c]=when(t);return `<li class="strip review" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="rv">⟳</span></span>${picon(t.pri)}<div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div></div><span class="fwhen ${c}">${w}</span><span class="sact"><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button></span></li>`}
-function dstrip(t){return `<li class="strip done" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="ckd">✓</span></span>${picon(t.pri)}<div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div></div><span class="fwhen"></span><span class="sact"><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Reopen</button></span></li>`}
+  <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${t.epic?'<span class="fst">Epic</span> ':''}<span class="fst s-${t.status}">${FSTL[t.status]||''}</span> ${KEY(t)} · ${meta(t,true)}</div>${ep?`<div class="sepic"><span class="ep">Epic · ${KEY(ep)}</span><span class="et">${esc(ep.title)}</span>${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></div>`:''}<div class="fwhen fw-d ${c}">${w}</div></div>
+  <span class="sact"><span class="fwhen fw-m ${c}">${w}</span>${act}<button class="ftog on" data-unfocus="${t.id}" role="switch" aria-checked="true" aria-label="Remove from Focus" title="Remove from Focus"><i></i></button></span></li>`}
+function rstrip(t){const [w,c]=when(t);return `<li class="strip review" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="rv">⟳</span></span>${picon(t.pri)}<div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div><div class="fwhen fw-d ${c}">${w}</div></div><span class="sact"><span class="fwhen fw-m ${c}">${w}</span><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button></span></li>`}
+function dstrip(t){return `<li class="strip done" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="ckd">✓</span></span>${picon(t.pri)}<div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div></div><span class="sact"><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Reopen</button></span></li>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-gofin]')){const b=document.querySelector('.tab[data-tab="fin"]');if(b)b.click()}});
 function renderFocus(){const D=focusList(),F=tasks.filter(t=>t.focus&&t.status==='done'&&t.doneAt===TODAY);
   const fr=fin&&fin.rows?fin.rows.find(r=>r.d===TODAY):null,MI=[];
@@ -1798,12 +1802,28 @@ if(TABS.includes(location.hash.slice(1)))requestAnimationFrame(()=>scrollTo(0,0)
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a||null;render()});
 const board=$('#board');
-$('#focusView').addEventListener('click',e=>{
+$('#focusView').addEventListener('click',e=>{if(Date.now()-fdragClick<450)return;
   const uf=e.target.closest('[data-unfocus]');if(uf){setFocus(+uf.dataset.unfocus,false);return}
   const b=e.target.closest('[data-fdo]');if(b){move(+b.dataset.f,b.dataset.fdo);return}
   const u=e.target.closest('[data-up],[data-down]');if(u){const ids=focusFlat().map(t=>t.id),id=+(u.dataset.up||u.dataset.down),k=ids.indexOf(id),to=u.dataset.up?k-1:k+1;if(to<0||to>=ids.length)return;ids.splice(k,1);ids.splice(to,0,id);reorder(ids);return}
   const c=e.target.closest('[data-fid]');if(c)openForm(byId(+c.dataset.fid))});
 let fdrag=null;
+/* Touch/pen reorder: press the number or grip and move at once (HTML drag needs a long press on iPhone) */
+{let pd=null;
+  $('#focusView').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const lead=e.target.closest('#strips .strip .lead');if(!lead)return;
+    const row=lead.closest('.strip'),list=$('#strips'),rows=[...list.children];
+    pd={row,list,rows,id:+row.dataset.fid,y0:e.clientY,from:rows.indexOf(row),to:rows.indexOf(row),rects:rows.map(r=>r.getBoundingClientRect()),moved:false,pid:e.pointerId};
+    e.preventDefault();try{lead.setPointerCapture(e.pointerId)}catch(_){}});
+  $('#focusView').addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.pid)return;e.preventDefault();const dy=e.clientY-pd.y0;
+    if(!pd.moved){if(Math.abs(dy)<4)return;pd.moved=true;pd.row.classList.add('lift');pd.list.classList.add('sorting')}
+    pd.row.style.transform=`translateY(${dy}px)`;
+    const r0=pd.rects[pd.from],mid=r0.top+r0.height/2+dy,h=r0.height+10;
+    let to=pd.from;pd.rects.forEach((rc,i)=>{const m=rc.top+rc.height/2;if(i<pd.from&&mid<m)to=Math.min(to,i);if(i>pd.from&&mid>m)to=Math.max(to,i)});pd.to=to;
+    pd.rows.forEach((r,i)=>{if(r===pd.row)return;r.style.transform=(pd.from<to&&i>pd.from&&i<=to)?`translateY(${-h}px)`:(to<pd.from&&i>=to&&i<pd.from)?`translateY(${h}px)`:''})},{passive:false});
+  const end=e=>{if(!pd||e.pointerId!==pd.pid)return;const d=pd;pd=null;d.rows.forEach(r=>{r.style.transform=''});d.row.classList.remove('lift');d.list.classList.remove('sorting');
+    if(!d.moved)return;fdragClick=Date.now();if(d.to===d.from)return;const ids=focusFlat().map(t=>t.id).filter(x=>x!==d.id);const target=+d.rows[d.to].dataset.fid;const k=ids.indexOf(target);ids.splice(d.to>d.from?k+1:k,0,d.id);reorder(ids)};
+  $('#focusView').addEventListener('pointerup',end);$('#focusView').addEventListener('pointercancel',end)}
+let fdragClick=0;
 $('#focusView').addEventListener('dragstart',e=>{const r=e.target.closest('#strips .strip');if(!r)return;fdrag=+r.dataset.fid;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(fdrag));r.classList.add('dragging')});
 $('#focusView').addEventListener('dragover',e=>{if(fdrag===null)return;const r=e.target.closest('#strips .strip');if(!r)return;e.preventDefault();document.querySelectorAll('.strip.above,.strip.below').forEach(x=>x.classList.remove('above','below'));const rc=r.getBoundingClientRect();r.classList.add(e.clientY<rc.top+rc.height/2?'above':'below')});
 $('#focusView').addEventListener('drop',e=>{if(fdrag===null)return;const r=e.target.closest('#strips .strip');e.preventDefault();const ids=focusFlat().map(t=>t.id).filter(x=>x!==fdrag);
@@ -1977,7 +1997,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
   document.body.appendChild(el);
   const TH=80,MAX=120,top0=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;
   let y0=null,pull=0,busy=false;
-  const blocked=t=>document.querySelector('.veil.open,#login.open,.tagpop.open')||(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'));
+  const blocked=t=>document.querySelector('.veil.open,#login.open,.tagpop.open')||(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],#strips .lead'));
   const show=p=>{const k=Math.min(1,p/TH);el.style.opacity=String(Math.min(1,p/30));el.style.transform=`translateY(${Math.min(p,MAX)*0.75+8}px) rotate(${k*300}deg)`;el.classList.toggle('ready',p>=TH)};
   const hide=()=>{el.style.transition='transform .25s ease,opacity .25s ease';el.style.transform='translateY(-60px)';el.style.opacity='0';el.classList.remove('ready');setTimeout(()=>{el.style.transition=''},260)};
   addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||scrollY>0||blocked(e.target)){y0=null;return}y0=e.touches[0].clientY;pull=0},{passive:true});
