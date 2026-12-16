@@ -1698,20 +1698,26 @@ function qaRender(){
     c('Due',r.due?qFmt(r.due):'none')+c('Priority',picon(r.pri||'medium')+' '+PRI[r.pri||'medium'])+(r.who&&r.who!=='Я'?c('Who',esc(r.who)):'')+
     (r.status?c('Status',r.status==='doing'?'In progress':'On hold'):'')+(r.focus?c('Focus','yes'):'')+(r.tags.length?c('Tags',esc(r.tags.join(', '))):'')+
     `</div>${r.desc?`<p class="qd">${esc(r.desc)}</p>`:''}`}
-const QSR=window.SpeechRecognition||window.webkitSpeechRecognition;let qaSRok=!!QSR;
-function qaHint(t){$('#qHint').textContent=t||(qaSRok?'Tap the mic and speak. You can also type or use the mic on your keyboard.':'Use the mic on your keyboard to dictate, or just type.')}
-function qaStop(){if(qaRec){try{qaRec.stop()}catch(e){}}qaRec=null;$('#qMic').classList.remove('on')}
+const QSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* iPhone home-screen app: the speech API exists but never returns text, so use the keyboard mic there */
+const qaIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const qaStandalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let qaSRok=!!QSR&&!(qaIOS&&qaStandalone),qaDog=0;
+function qaHint(t){$('#qMic').style.display=qaSRok?'':'none';$('#qHint').textContent=t||(qaSRok?'Tap the mic and speak. You can also type or use the mic on your keyboard.':'Tap the mic on your keyboard (bottom right) and speak, or just type.')}
+function qaStop(){clearTimeout(qaDog);if(qaRec){try{qaRec.abort()}catch(e){}}qaRec=null;$('#qMic').classList.remove('on')}
 function qaListen(){
   if(qaRec){qaStop();return}
   if(!qaSRok){$('#qText').focus();qaHint();return}
   let rec;try{rec=new QSR()}catch(e){qaSRok=false;$('#qText').focus();qaHint();return}
   qaRec=rec;rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
   const cur=$('#qText').value.trim();qaBase=cur?cur+' ':'';
-  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('#qText').value=qaBase+t.trim();qaRender()};
+  let heard=false;
+  rec.onresult=e=>{heard=true;clearTimeout(qaDog);let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('#qText').value=qaBase+t.trim();qaRender()};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){qaSRok=false;qaHint('Voice input isn’t available here. Use the mic on your keyboard instead.');$('#qText').focus()}else if(e.error==='no-speech')qaHint('Didn’t hear anything. Tap the mic and try again.');qaStop()};
   rec.onend=()=>{if(qaRec===rec)qaStop()};
-  try{rec.start();$('#qMic').classList.add('on');qaHint('Listening… tap the mic again to stop.')}catch(e){qaStop();qaSRok=false;qaHint();$('#qText').focus()}}
-function qaOpen(){$('#qText').value='';qaHint();qaRender();$('#qveil').classList.add('open');if(qaSRok)qaListen();else setTimeout(()=>$('#qText').focus(),50)}
+  try{rec.start();$('#qMic').classList.add('on');qaHint('Listening… tap the mic again to stop.');
+    qaDog=setTimeout(()=>{if(qaRec===rec&&!heard){qaStop();qaSRok=false;qaHint('Voice input doesn’t respond here. Tap the field and use the mic on your keyboard.')}},6000)}catch(e){qaStop();qaSRok=false;qaHint();$('#qText').focus()}}
+function qaOpen(){$('#qText').value='';qaHint();qaRender();$('#qveil').classList.add('open');if(qaSRok)qaListen();else $('#qText').focus()}
 function qaClose(){qaStop();$('#qveil').classList.remove('open')}
 async function qaCreate(){qaStop();const r=QA.parse($('#qText').value,qaCtx());
   if(r.kind==='shop'){if(!r.items.length)return;qaClose();for(const title of r.items){const x={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,status:'order',at:Date.now()};shop.push(x);shopSave(x)}render();toast(r.items.length>1?`Added ${r.items.length} items to Shopping`:`Added to Shopping: ${r.items[0]}`);return}
