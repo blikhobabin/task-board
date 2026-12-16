@@ -600,6 +600,8 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 @media(min-width:601px){header,.ticker{box-sizing:border-box;width:min(calc(100% - 2*max(4vw,16px)),calc(1400px - 2*max(4vw,16px)));margin-left:auto!important;margin-right:auto!important}}
 /* clock: time above the date */
 .clockbox .tclock{margin-top:0!important}.clockbox .tdate{margin-top:4px}
+/* desktop: tab bar spans the column, tabs share the width evenly */
+@media(min-width:601px){.tabrow>.tabs{flex:1 1 100%;width:100%;box-sizing:border-box}.tabs .tab{flex:1 1 auto;justify-content:center}}
 /* calendar: date, weekday and Today pill never squeeze; the pill wraps under them */
 .cdh .dn,.cdh .dw,.cdh .cmark{flex:none;white-space:nowrap}
 .cday .cdh{flex-wrap:wrap;row-gap:3px}
