@@ -520,6 +520,8 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .vsel{height:32px;padding:0 34px 0 12px;border-radius:999px;border:1px solid var(--line);background-color:var(--glass);color:var(--ink);font-size:12px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 12px}
 .vtab{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:1260px;table-layout:fixed}
 .vsplit{display:flex;align-items:flex-start}
+.ftable.vsplit{overflow:clip}
+.vsplit .ftab-l{min-width:0;width:auto}.vsplit .vscroll .ftab{min-width:680px}
 .vsplit .vfix{flex:none;border-right:1px solid var(--line)}
 .vsplit .vscroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .vtab tbody tr.hov{background:light-dark(rgba(10,132,255,.06),rgba(255,255,255,.05))}
@@ -1118,6 +1120,15 @@ function layoutEv(){const box=document.querySelector('.fjl');if(!box)return;cons
     el.style.left=best.left+'px';el.style.top=best.top+'px';el.classList.add('ok');placed.push([best.left,best.top,best.left+w,best.top+h]);
     if(best.k>0){el.classList.add('far');const gap=8+best.k*12;el.style.setProperty('--ll',(gap-4)+'px');el.style.setProperty('--lt',best.dir<0?(h+2)+'px':(-(gap-4)-2)+'px');el.style.setProperty('--lx',(x-best.left)+'px')}else el.classList.remove('far')})}
 window.addEventListener('resize',()=>{if(tab==='fin')layoutEv()});
+/* Financial table: the Day / month column moves into its own fixed table on the left, the rest scrolls sideways
+   (same as Vacancies). Row heights are synced by vSyncRows() after every render, so collapsing months is fine. */
+function finSplit(){const t=document.querySelector('#finView .ftab');if(!t||t.closest('.vsplit'))return;
+  const wrap=t.parentElement,lt=document.createElement('table');lt.className='ftab ftab-l';
+  for(const sec of [t.tHead,...t.tBodies]){const ns=document.createElement(sec.tagName);
+    for(const r of sec.rows){const nr=r.cloneNode(false);if(r.cells[0])nr.appendChild(r.cells[0]);ns.appendChild(nr)}lt.appendChild(ns)}
+  const fx=document.createElement('div');fx.className='vfix';fx.appendChild(lt);
+  const sc=document.createElement('div');sc.className='vscroll';sc.appendChild(t);
+  wrap.classList.add('vsplit');wrap.append(fx,sc)}
 function renderFin(){
   if(tab!=='fin')return'';
   if(!fin){$('#finView').innerHTML='<p class="fempty">Loading the schedule…</p>';return''}
@@ -1147,6 +1158,7 @@ function renderFin(){
   <label class="fhide"><input type="checkbox" id="fHide"${fp.hide?' checked':''}> Hide days without payments or income</label>
   <div class="ftable scroll"><table class="ftab"><thead><tr><th>Day</th><th class="fn">Total</th>${L.map(l=>`<th class="fn lh">${badge(l)}<span class="ln">${esc(l.name)}</span><small>${esc(l.term)} · ${esc(l.rate)}</small>${finEdit&&finEdit.tot===l.k?`<input class="fein ftotin" id="finEd" inputmode="numeric" value="${l.total?rub(+l.total):''}" aria-label="Total for ${esc(l.name)}, rubles">`:`<button type="button" class="ftot" data-ft="${l.k}" title="Total for this loan. Click to edit"><b>${rub(+l.total||0)} ₽</b></button>`}</th>`).join('')}<th class="fn">Income</th><th class="fn">Balance</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
   <p class="fhint" style="margin-top:22px">Past days are hidden. Months without day 30 in your file are filled with empty days so the daily spend counts for every calendar day.</p>`;
+  finSplit();
   return''}
 
 /* ===== Vacancy tracker (Job Search → Vacancies) ===== */
@@ -1201,7 +1213,7 @@ function vTable(list){
 /* keep the two halves of each row exactly the same height */
 function vSyncRows(){document.querySelectorAll('.vsplit').forEach(sp=>{const [a,b]=sp.querySelectorAll('table');if(!a||!b)return;
   const A=[...a.rows],B=[...b.rows];A.concat(B).forEach(r=>r.style.height='');
-  A.forEach((r,i)=>{const o=B[i];if(!o)return;const h=Math.max(r.getBoundingClientRect().height,o.getBoundingClientRect().height)/(parseFloat(getComputedStyle(document.documentElement).zoom)||1);r.style.height=o.style.height=h+'px'})})}
+  A.forEach((r,i)=>{const o=B[i];if(!o)return;const h=Math.max(r.getBoundingClientRect().height,o.getBoundingClientRect().height)/(parseFloat(getComputedStyle(document.documentElement).zoom)||1);r.style.height=o.style.height=Math.ceil(h-0.01)+'px'})})}
 {const _r=render;render=function(){const out=_r.apply(this,arguments);vSyncRows();return out}}
 addEventListener('resize',vSyncRows);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(vSyncRows);
 $('#vacView').addEventListener('mouseover',e=>{const r=e.target.closest('[data-vid]');const id=r?r.dataset.vid:'';document.querySelectorAll('#vacView tr.hov').forEach(x=>{if(x.dataset.vid!==id)x.classList.remove('hov')});if(id)document.querySelectorAll(`#vacView tr[data-vid="${CSS.escape(id)}"]`).forEach(x=>x.classList.add('hov'))});
