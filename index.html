@@ -1441,7 +1441,12 @@ function render(){
   const cnt=sp=>tasks.filter(t=>!t.epic&&t.status!=='done'&&spaceOf(t)===sp).length;
   $('#nWork').textContent=cnt('work');$('#nPers').textContent=cnt('personal');$('#nJob').textContent=cnt('job');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  if(matchMedia('(max-width:600px)').matches){const at=document.querySelector('.tab[aria-selected=true]'),tb=at&&at.parentElement;if(tb&&tb.__last!==tab){tb.__last=tab;tb.scrollLeft=Math.max(0,at.offsetLeft-tb.clientWidth/2+at.offsetWidth/2)}}
+  if(matchMedia('(max-width:600px)').matches){const at=document.querySelector('.tab[aria-selected=true]'),tb=at&&at.parentElement;if(tb&&tb.__last!==tab){tb.__last=tab;{/* roughly centre the active tab, but start the bar on a whole tab so the leftmost one is never cut */
+  tb.style.paddingRight='';const cw=tb.clientWidth,mx=tb.scrollWidth-cw,z=(tb.getBoundingClientRect().width/tb.offsetWidth)||1,r0=tb.getBoundingClientRect().left,L=x=>(x.getBoundingClientRect().left-r0)/z+tb.scrollLeft,aL=L(at),aR=aL+at.offsetWidth;
+  const want=Math.min(mx,Math.max(0,aL-cw/2+at.offsetWidth/2)),bs=[0,...[...tb.querySelectorAll('.tab')].map(x=>Math.max(0,L(x)-4))];
+  let sl=Math.max(...bs.filter(b=>b<=want+1));if(aR>sl+cw){const nx=bs.filter(b=>b>sl).sort((a,b)=>a-b).find(b=>aR<=b+cw);if(nx!=null)sl=nx}
+  /* at the far end allow a little extra room so the first visible tab is still whole */
+  tb.style.paddingRight=sl>mx?(4+sl-mx)+'px':'';tb.scrollLeft=sl}}}
   $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements'}[tab]||'My tasks';
   $('#tagline').textContent=tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
