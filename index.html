@@ -659,6 +659,12 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 }
 /* Home-screen app on iPhone: iOS blurs a strip under the status bar even when the inset is 0, so leave room for it */
 @media(max-width:600px) and (display-mode:standalone){body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + 18px)}}
+/* Phone, portrait: Financial table as narrow as it goes (shrinks to content, wrapping bank headers and month names) */
+@media(max-width:600px){.ftab{min-width:0;font-size:13px}
+.ftab th,.ftab td{padding:7px 5px}.ftab tr>:first-child{padding-left:10px}.ftab tr>:last-child{padding-right:10px}
+.ftab thead th{font-size:11px}.ftab thead th.lh{white-space:normal;width:60px;line-height:1.25}.ftab thead th.lh small{white-space:normal}
+.ftab thead .blogo{height:24px;width:24px;margin-bottom:4px}
+.ftab .fmon>th:first-child{white-space:normal;line-height:1.2}.ftab .fmon .chev{float:left;width:14px}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
