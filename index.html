@@ -72,6 +72,8 @@ header p{margin:4px 0 0;font-size:15px}
 .ftog.on{background:linear-gradient(135deg,#0a84ff,#bf5af2)}.ftog.on i{transform:translateX(11px)}
 .ftog:hover{filter:brightness(1.08)}.ftog:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
 .sact .ftog{align-self:center;margin-left:4px}
+.sepic{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.sepic .ep{font-weight:700;color:light-dark(#8a2bbf,#d7a6ff)}.sepic .et{font-weight:600;color:var(--ink)}.sepic .segbar{width:90px;margin:0}
 .fst{display:inline-block;padding:0 6px;border-radius:999px;font-size:10.5px;font-weight:600;line-height:16px;background:var(--line);color:var(--muted)}
 .fst.s-doing{background:rgba(10,132,255,.15);color:light-dark(#0a6fd6,#6cb8ff)}.fst.s-review{background:rgba(255,159,10,.16);color:light-dark(#b25d00,#ffb340)}
 
@@ -244,7 +246,8 @@ header .row{max-width:none}
 .tab span{font-size:11px;opacity:.85}
 .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:none}
 @media(max-width:520px){.tab{padding:0 10px;font-size:13px;gap:4px}}
-.tools{display:flex;gap:10px;flex:1 1 320px;justify-content:space-between}.tools .search{flex:0 1 240px;max-width:240px}
+.tools{display:flex;gap:10px;flex:1 1 320px;justify-content:space-between}
+.tools .search,.tools .btn,.vbar .btn,.cbar .btn,.vbar .vsel{height:36px!important;padding-top:0!important;padding-bottom:0!important}.tools .btn,.vbar .btn,.cbar .btn{display:inline-flex;align-items:center;justify-content:center}.tools .search{flex:0 1 240px;max-width:240px}
 .tabrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px) 0;max-width:1400px;margin:auto}
 #focusView{display:none;max-width:1400px;margin:auto;padding:6px max(4vw,16px) 28px}
 .shopadd{display:flex;gap:10px;margin:8px 0 18px}.shopadd input{flex:1;height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--edge);background:var(--glass2);font-size:16px}
@@ -824,7 +827,7 @@ const meta=(t,ne)=>{const par=!ne&&t.parent&&byId(t.parent);return [{personal:'P
 const GRIP='<svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
 function groupsOf(D){const g=[],ix={};for(const t of D){const p=t.parent&&byId(t.parent);const k=p?'e'+p.id:'t'+t.id;if(!(k in ix)){ix[k]=g.length;g.push({epic:p||null,items:[]})}g[ix[k]].items.push(t)}return g}
 const focusList=()=>tasks.filter(t=>t.focus&&t.status!=='done').sort((a,b)=>(a.forder||1e9)-(b.forder||1e9)||a.id-b.id);
-const focusFlat=()=>groupsOf(focusList()).flatMap(g=>g.items);
+const focusFlat=()=>focusList();
 const FSTL={todo:'To do',doing:'In progress',review:'Review / Hold'};
 function ghead(p){const ks=kids(p.id),dn=ks.filter(k=>k.status==='done').length,pct=ks.length?Math.round(dn/ks.length*100):0;
   return `<li class="ghead" data-fid="${p.id}"><span class="ep">Epic · ${KEY(p)}</span><span class="gt">${esc(p.title)}</span>${segBar(ks,true)}<span class="gc">${dn} of ${ks.length} done</span></li>`}
@@ -832,9 +835,10 @@ function strip(t,i,n){const [w,c]=when(t);
   const act=t.status==='todo'?`<button class="btn ghost" data-fdo="doing" data-f="${t.id}">Start</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button>`
     :t.status==='review'?`<button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button>`
     :`<button class="btn ghost" data-fdo="review" data-f="${t.id}">Review / Hold</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button>`;
-  return `<li class="strip${t.parent&&byId(t.parent)?' sub':''}${t.status==='review'?' review':''}" draggable="true" data-fid="${t.id}" tabindex="0">
+  const ep=t.parent&&byId(t.parent),eks=ep?kids(ep.id):[],edn=eks.filter(k=>k.status==='done').length;
+  return `<li class="strip${t.status==='review'?' review':''}" draggable="true" data-fid="${t.id}" tabindex="0">
   <span class="lead"><span class="grip" title="Drag to reorder">${GRIP}</span><span class="num">${i+1}</span></span>${picon(t.pri)}
-  <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${t.epic?'<span class="fst">Epic</span> ':''}<span class="fst s-${t.status}">${FSTL[t.status]||''}</span> ${KEY(t)} · ${meta(t,true)}</div></div>
+  <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${t.epic?'<span class="fst">Epic</span> ':''}<span class="fst s-${t.status}">${FSTL[t.status]||''}</span> ${KEY(t)} · ${meta(t,true)}</div>${ep?`<div class="sepic"><span class="ep">Epic · ${KEY(ep)}</span><span class="et">${esc(ep.title)}</span>${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></div>`:''}</div>
   <span class="fwhen ${c}">${w}</span>
   <span class="sact">${act}<button class="ftog on" data-unfocus="${t.id}" role="switch" aria-checked="true" aria-label="Remove from Focus" title="Remove from Focus"><i></i></button></span></li>`}
 function rstrip(t){const [w,c]=when(t);return `<li class="strip review" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="rv">⟳</span></span>${picon(t.pri)}<div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div></div><span class="fwhen ${c}">${w}</span><span class="sact"><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button></span></li>`}
@@ -845,7 +849,7 @@ function renderFocus(){const D=focusList(),F=tasks.filter(t=>t.focus&&t.status==
   if(fr){for(const l of (fin.loans||[])){const v=(fr.pay||{})[l.k];if(v)MI.push(`<li class="mstrip" data-gofin>${badge(l)}<span class="mnm"><b>${esc(l.bank)}</b>${esc(l.name)}</span><span class="mamt out">−${rub(v)} ₽</span></li>`)}
     const inc=+fr.inc||0;if(inc)MI.push(`<li class="mstrip" data-gofin><span class="mic ${inc>0?'in':'out'}">${inc>0?'+':'−'}</span><span class="mnm"><b>${inc>0?'Income':'Expense'}</b>Financial plan</span><span class="mamt ${inc>0?'in':'out'}">${inc>0?'+':'−'}${rub(Math.abs(inc))} ₽</span></li>`)}
   $('#focusView').innerHTML=(MI.length?`<div class="fh"><h2>Money today <span>${MI.length}</span></h2></div><ul class="mlist">${MI.join('')}</ul>`:'')+`<div class="fh"><h2>Focus <span>${D.length}</span></h2><p class="fhint">Tasks you switched on with the Focus toggle on a card. Drag to set the order.</p></div>
-  ${D.length?`<ol class="strips" id="strips">${(()=>{let i=0;const n=D.length;return groupsOf(D).map(g=>(g.epic?ghead(g.epic):'')+g.items.map(t=>strip(t,i++,n)).join('')).join('')})()}</ol>`:`<p class="fempty">Nothing in focus yet. Switch on the Focus toggle in the bottom-right corner of a task card.</p>`}
+  ${D.length?`<ol class="strips" id="strips">${D.map((t,i)=>strip(t,i,D.length)).join('')}</ol>`:`<p class="fempty">Nothing in focus yet. Switch on the Focus toggle in the bottom-right corner of a task card.</p>`}
   ${F.length?`<div class="fh"><h2>Done today <span>${F.length}</span></h2></div><ul class="strips">${F.map(dstrip).join('')}</ul>`:''}`;
   return D.length||''}
 async function reorder(ids){const changed=[];ids.forEach((id,i)=>{const t=byId(id);if(t&&t.forder!==i+1){t.forder=i+1;changed.push(t)}});render();for(const t of changed)await persist(t)}
