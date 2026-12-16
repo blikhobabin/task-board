@@ -13,6 +13,7 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 - Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `vacancies/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `hhsync/state`.
 - To write data via SQL: `insert into public.docs(owner,path,data) values ((select id from auth.users limit 1),'tasks/92','{...}'::jsonb) on conflict (owner,path) do update set data=excluded.data, updated_at=now();` The open board updates by realtime.
 - Images: public bucket `images` (random names). Legacy image ids map to `img/<id>.<ext>` via `LEGACY_IMG`.
+- Startup: `vendor/supabase.js` (refreshed by the `Vendor supabase-js` GitHub Action; CDN is only a fallback) loads with `defer`. `makeStore(conn)` shows the copy saved on the device (`localStorage` `tb-cache-<uid>`, `tb-last-uid`) at once, then replaces it with fresh data; network calls retry on Safari "Load failed".
 - In code, `makeStore()` gives the old API (`db.doc(p).set/get/delete/onSnapshot`, `db.collection(c).onSnapshot`), so the rest of the code is unchanged from the claude.ai version.
 
 ## Data model (key fields)
