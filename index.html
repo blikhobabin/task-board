@@ -254,6 +254,9 @@ header .row{max-width:none}
 .tools{display:flex;gap:10px;flex:1 1 320px;justify-content:space-between}
 .tools .search,.tools .btn,.vbar .btn,.cbar .btn,.vbar .vsel{height:36px!important;padding-top:0!important;padding-bottom:0!important}.tools .btn,.vbar .btn,.cbar .btn{display:inline-flex;align-items:center;justify-content:center}.tools .search{flex:0 1 240px;max-width:240px}
 .tabrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px) 0;max-width:1400px;margin:auto}
+/* The tab bar stays at the top while the page scrolls (header and search scroll away) */
+.tabbar{position:sticky;top:-6px;z-index:6}
+.toolrow{padding-top:10px}.toolrow:not(:has(.tools>:not([style*="none"]))){display:none}
 #focusView{display:none;max-width:1400px;margin:auto;padding:6px max(4vw,16px) 28px}
 .shopadd{display:flex;gap:10px;margin:8px 0 18px}.shopadd input{flex:1;height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--glass2);font-size:14px}
 .shopadd .btn{height:36px!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center;justify-content:center} /* same height as search + New task */
@@ -674,6 +677,8 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 @media(max-width:600px) and (display-mode:standalone){body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + 18px)}}
 /* Touch screens: no row highlight (a tapped row would stay highlighted until the next tap) */
 @media(hover:none){.vtab tbody tr:hover,.vtab tbody tr.hov,.ctab tbody tr:hover{background:none}}
+@media(max-width:600px){.tabbar{top:calc(env(safe-area-inset-top,0px)/.78 - 4px)}.toolrow{padding-top:10px}}
+@media(max-width:600px) and (display-mode:standalone){.tabbar{top:calc(env(safe-area-inset-top,0px)/.78 + 6px)}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
@@ -737,7 +742,8 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
   <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
-<div class="tabrow"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div>
+<div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
+<div class="tabrow toolrow">
   <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn ghost qbtn" id="qBtn" type="button" title="Quick add by voice" aria-label="Quick add by voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="add">+ New task</button></div></div>
 <div class="jobsub" id="jobSub" style="display:none"></div>
 <div class="bar">
@@ -1844,7 +1850,7 @@ $('#shopList').addEventListener('click',async e=>{
   const d=e.target.closest('[data-sdel]');if(d){const id=d.dataset.sdel;shop=shop.filter(y=>y.id!==id);render();if(db)try{await db.doc('shopping/'+id).delete()}catch(err){toast('Couldn’t delete')}return}
   if(e.target.closest('[data-sclear]')){const gone=shop.filter(y=>y.status==='bought');shop=shop.filter(y=>y.status!=='bought');render();if(db)for(const y of gone){try{await db.doc('shopping/'+y.id).delete()}catch(err){}}}});
 const setTab=v=>{tab=TABS.includes(v)?v:'focus';area=null;try{if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab)}catch(e){}render()};
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.tab)});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;const same=b.dataset.tab===tab;setTab(b.dataset.tab);if(!same||scrollY>0)scrollTo(0,0)});
 window.addEventListener('hashchange',()=>{setTab(location.hash.slice(1));requestAnimationFrame(()=>scrollTo(0,0))});
 if(TABS.includes(location.hash.slice(1)))requestAnimationFrame(()=>scrollTo(0,0));
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
