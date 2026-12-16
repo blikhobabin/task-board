@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/tm-180.png?v=4">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="icons/tm-180.png?v=4">
@@ -65,6 +65,15 @@ header p{margin:4px 0 0;font-size:15px}
 .tag{font-size:12px;padding:1px 7px;background:var(--col);color:var(--muted)}
 .blk{font-size:13px;background:var(--pink);color:var(--pink-ink);padding:4px 8px;margin-bottom:8px}
 .foot{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.foot .fr{display:inline-flex;align-items:center;gap:6px}
+.ftog{position:relative;flex:none;width:26px;height:15px;padding:0;border:0;border-radius:999px;cursor:pointer;background:light-dark(rgba(60,60,67,.18),rgba(235,235,245,.18));box-shadow:inset 0 0 0 1px light-dark(rgba(60,60,67,.08),rgba(255,255,255,.08));transition:background .2s}
+.ftog i{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.ftog.on{background:linear-gradient(135deg,#0a84ff,#bf5af2)}.ftog.on i{transform:translateX(11px)}
+.ftog:hover{filter:brightness(1.08)}.ftog:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.sact .ftog{align-self:center;margin-left:4px}
+.fst{display:inline-block;padding:0 6px;border-radius:999px;font-size:10.5px;font-weight:600;line-height:16px;background:var(--line);color:var(--muted)}
+.fst.s-doing{background:rgba(10,132,255,.15);color:light-dark(#0a6fd6,#6cb8ff)}.fst.s-review{background:rgba(255,159,10,.16);color:light-dark(#b25d00,#ffb340)}
+
 .due{color:var(--muted);white-space:nowrap}
 .due.over{color:var(--red);font-weight:700}
 .av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex:none}
@@ -232,7 +241,7 @@ header .row{max-width:none}
 .tab span{font-size:11px;opacity:.85}
 .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:none}
 @media(max-width:520px){.tab{padding:0 10px;font-size:13px;gap:4px}}
-.tools{display:flex;gap:10px;flex:1 1 320px;justify-content:flex-end}.tools .search{flex:1 1 200px;max-width:340px}
+.tools{display:flex;gap:10px;flex:1 1 320px;justify-content:space-between}.tools .search{flex:0 1 240px;max-width:240px}
 .tabrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px) 0;max-width:1400px;margin:auto}
 #focusView{display:none;max-width:1400px;margin:auto;padding:6px max(4vw,16px) 28px}
 .shopadd{display:flex;gap:10px;margin:8px 0 18px}.shopadd input{flex:1;height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--edge);background:var(--glass2);font-size:16px}
@@ -486,6 +495,10 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .ftable.vtable{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .vtab th button{overflow:hidden;text-overflow:ellipsis}
 .vtab th{padding:0;border-bottom:1px solid var(--line);text-align:left;position:sticky;top:0;z-index:1;background:light-dark(rgba(247,248,251,.72),rgba(30,31,41,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+.vtab th:first-child,.vtab td:first-child{position:sticky;left:0;box-shadow:1px 0 0 var(--line),6px 0 10px -8px rgba(0,0,0,.25)}
+.vtab th:first-child{z-index:3;background:light-dark(#f2f3f8,#222333)}
+.vtab td:first-child{z-index:2;background:light-dark(#f7f8fc,#262739)}
+.vtab tbody tr:hover td:first-child{background:light-dark(#eef3fe,#2c2d41)}
 .vtab th button{border:0;background:none;width:100%;text-align:left;padding:9px 10px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 .vtab th button.on{color:var(--ink)}
 .vtab td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
@@ -589,7 +602,7 @@ header .stats{display:flex;flex-wrap:wrap;gap:6px}
 .stat{padding:4px 10px;font-size:12.5px}.stat b{font-size:14px}
 .tabrow{padding:12px 20px 0;gap:10px}
 .tabs{width:100%}
-.tools{width:100%;display:flex;gap:8px}.tools .search{flex:1;min-width:0}
+.tools{width:100%;display:flex;gap:8px}.tools .search{flex:1;min-width:0;max-width:none}
 .bar,.status,.note{padding-left:20px!important;padding-right:20px!important}
 .board{grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;padding:0 20px 24px}
 .col{min-height:0}
@@ -597,6 +610,7 @@ header .stats{display:flex;flex-wrap:wrap;gap:6px}
 .jseg{max-width:100%;overflow-x:auto;scrollbar-width:none}.jseg::-webkit-scrollbar{display:none}.jseg button{flex:none}
 #focusView,#shopView,#cal,#dailyView,#achView,#finView,#vacView,#coView{padding-left:20px!important;padding-right:20px!important}
 .ctab{min-width:720px}.ctab td.cnote{min-width:160px}
+.vtab{min-width:1144px}
 .ckpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ckpi{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}.ckpi b{font-size:19px}.ckpi span{font-size:11px;line-height:1.25}
 .vkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vkpi{padding:10px 12px}.vkpi b{font-size:19px}.vkpi>span{font-size:11px;line-height:1.25}.vchs{grid-column:1/-1}
 .vbar #vAdd,.cbar #cAdd{order:-1;width:100%;margin-left:0}
@@ -611,7 +625,6 @@ header .stats{display:flex;flex-wrap:wrap;gap:6px}
   border:0 solid light-dark(rgba(52,199,89,.38),rgba(80,230,140,.32));
   box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12)),0 8px 24px light-dark(rgba(30,160,80,.10),rgba(0,0,0,.2));
   -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
   transition:height 1.2s cubic-bezier(.4,0,.2,1),margin-top 1.2s cubic-bezier(.4,0,.2,1),opacity 1s ease}
 .ticker.on{height:46px;margin-top:12px;opacity:1;border-width:1px}
 @media(min-width:1490px){.ticker{margin-left:auto;margin-right:auto}}
@@ -752,7 +765,7 @@ const colorOf=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>
 const av=p=>`<span class="av" style="background-color:${colorOf(p||'?')}" title="${esc(p||'Unassigned')}">${esc((p||'?')[0].toUpperCase())}</span>`;
 let tt;const toast=m=>{const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3000)};
 const setStatus=(m,warn)=>{const el=$('#status');el.textContent=m||'';el.className='status'+(warn?' warn':'');el.style.display=m?'':'none'};
-const clean=t=>({id:t.id,title:t.title,desc:t.desc||'',descImgs:t.descImgs||[],area:t.area||'',who:t.who||'',status:t.status,pri:t.pri,due:t.due||'',tags:t.tags||[],blockedBy:t.blockedBy||[],forder:+t.forder||0,doneAt:t.status==='done'?(t.doneAt||''):'',epic:!!t.epic,parent:t.epic?0:(+t.parent||0),space:['personal','job'].includes(t.space)?t.space:'work'});
+const clean=t=>({id:t.id,title:t.title,desc:t.desc||'',descImgs:t.descImgs||[],area:t.area||'',who:t.who||'',status:t.status,pri:t.pri,due:t.due||'',tags:t.tags||[],blockedBy:t.blockedBy||[],forder:+t.forder||0,focus:!!t.focus,doneAt:t.status==='done'?(t.doneAt||''):'',epic:!!t.epic,parent:t.epic?0:(+t.parent||0),space:['personal','job'].includes(t.space)?t.space:'work'});
 async function persist(t){if(!db){toast('Storage unavailable: this change won’t be saved');return}
   try{await db.doc('tasks/'+t.id).set(clean(t))}catch(e){toast(e&&e.code==='invalid_argument'?'You don’t have permission to edit this board':'Couldn’t save. Try again.')}}
 async function remove(id){if(!db)return;try{await db.doc('tasks/'+id).delete()}catch(e){toast('Couldn’t delete')}}
@@ -774,6 +787,8 @@ function epicCard(t){const ks=kids(t.id).sort(ord),done=ks.filter(k=>k.status===
   <div class="foot" style="margin:6px 0 2px"><span>${done} of ${ks.length} done</span><span class="due${overdue(t)?' over':''}">${t.due?(overdue(t)?'Overdue · ':'')+fmt(t.due):''}</span></div>
   ${ks.length?`<button class="tgl" data-tgl="${t.id}">${open?'Hide subtasks':'Show subtasks ('+ks.length+')'}</button>`:''}
   ${open&&ks.length?`<ul class="subs">${ks.map(sub).join('')}</ul>`:''}</article>`}
+const ftog=t=>`<button type="button" class="ftog${t.focus?' on':''}" data-focus="${t.id}" role="switch" aria-checked="${!!t.focus}" aria-label="Focus" title="${t.focus?'In Focus · click to remove':'Add to Focus'}"><i></i></button>`;
+async function setFocus(id,on){const t=byId(id);if(!t)return;t.focus=on;if(on)t.forder=Math.max(0,...tasks.filter(x=>x.focus&&x.id!==id).map(x=>x.forder||0))+1;render();await persist(t)}
 function card(t){if(t.epic)return epicCard(t);
   const bl=openBlockers(t);
   return `<article class="card${bl.length?' blocked':''}" draggable="true" data-id="${t.id}" tabindex="0">
@@ -781,7 +796,7 @@ function card(t){if(t.epic)return epicCard(t);
   <h3>${esc(t.title)}</h3>
   ${chips(t)}
   ${bl.length?`<div class="blk">Blocked by: ${bl.map(b=>KEY(b)).join(', ')}</div>`:''}
-  <div class="foot"><span class="due${overdue(t)?' over':''}">${t.due?(overdue(t)?'Overdue · ':'')+fmt(t.due):'No due date'}</span><span>${cmCount(t.id)}${mine(t)?'':av(t.who)}</span></div></article>`;
+  <div class="foot"><span class="due${overdue(t)?' over':''}">${t.due?(overdue(t)?'Overdue · ':'')+fmt(t.due):'No due date'}</span><span class="fr">${cmCount(t.id)}${mine(t)?'':av(t.who)}${t.status!=='done'?ftog(t):''}</span></div></article>`;
 }
 const PRANK={highest:0,high:1,medium:2,low:3};
 const WIP=4;
@@ -794,27 +809,31 @@ function when(t){const d=dayDiff(t);if(d===null)return['No due date',''];if(d<0)
 const meta=(t,ne)=>{const par=!ne&&t.parent&&byId(t.parent);return [{personal:'Personal',job:'Job Search'}[spaceOf(t)]||'Work',t.area,par?'Epic: '+par.title:''].filter(Boolean).map(esc).join(' · ')};
 const GRIP='<svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
 function groupsOf(D){const g=[],ix={};for(const t of D){const p=t.parent&&byId(t.parent);const k=p?'e'+p.id:'t'+t.id;if(!(k in ix)){ix[k]=g.length;g.push({epic:p||null,items:[]})}g[ix[k]].items.push(t)}return g}
-const focusFlat=()=>groupsOf(doingList()).flatMap(g=>g.items);
+const focusList=()=>tasks.filter(t=>!t.epic&&t.focus&&t.status!=='done').sort((a,b)=>(a.forder||1e9)-(b.forder||1e9)||a.id-b.id);
+const focusFlat=()=>groupsOf(focusList()).flatMap(g=>g.items);
+const FSTL={todo:'To do',doing:'In progress',review:'Review / Hold'};
 function ghead(p){const ks=kids(p.id),dn=ks.filter(k=>k.status==='done').length,pct=ks.length?Math.round(dn/ks.length*100):0;
   return `<li class="ghead" data-fid="${p.id}"><span class="ep">Epic · ${KEY(p)}</span><span class="gt">${esc(p.title)}</span>${segBar(ks,true)}<span class="gc">${dn} of ${ks.length} done</span></li>`}
 function strip(t,i,n){const [w,c]=when(t);
-  return `<li class="strip${t.parent&&byId(t.parent)?' sub':''}" draggable="true" data-fid="${t.id}" tabindex="0">
+  const act=t.status==='todo'?`<button class="btn ghost" data-fdo="doing" data-f="${t.id}">Start</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button>`
+    :t.status==='review'?`<button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button>`
+    :`<button class="btn ghost" data-fdo="review" data-f="${t.id}">Review / Hold</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button>`;
+  return `<li class="strip${t.parent&&byId(t.parent)?' sub':''}${t.status==='review'?' review':''}" draggable="true" data-fid="${t.id}" tabindex="0">
   <span class="lead"><span class="grip" title="Drag to reorder">${GRIP}</span><span class="num">${i+1}</span></span>${picon(t.pri)}
-  <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t,true)}</div></div>
+  <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta"><span class="fst s-${t.status}">${FSTL[t.status]||''}</span> ${KEY(t)} · ${meta(t,true)}</div></div>
   <span class="fwhen ${c}">${w}</span>
-  <span class="sact"><button class="btn ghost" data-fdo="todo" data-f="${t.id}">Pause</button><button class="btn ghost" data-fdo="review" data-f="${t.id}">Review / Hold</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button></span></li>`}
+  <span class="sact">${act}<button class="ftog on" data-unfocus="${t.id}" role="switch" aria-checked="true" aria-label="Remove from Focus" title="Remove from Focus"><i></i></button></span></li>`}
 function rstrip(t){const [w,c]=when(t);return `<li class="strip review" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="rv">⟳</span></span>${picon(t.pri)}<div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div></div><span class="fwhen ${c}">${w}</span><span class="sact"><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button></span></li>`}
 function dstrip(t){return `<li class="strip done" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="ckd">✓</span></span>${picon(t.pri)}<div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div></div><span class="fwhen"></span><span class="sact"><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Reopen</button></span></li>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-gofin]')){const b=document.querySelector('.tab[data-tab="fin"]');if(b)b.click()}});
-function renderFocus(){const V=tasks.filter(t=>!t.epic&&t.status==='review'&&mine(t)).sort(ord),D=doingList(),F=tasks.filter(t=>!t.epic&&t.status==='done'&&t.doneAt===TODAY&&mine(t));
+function renderFocus(){const D=focusList(),F=tasks.filter(t=>!t.epic&&t.focus&&t.status==='done'&&t.doneAt===TODAY);
   const fr=fin&&fin.rows?fin.rows.find(r=>r.d===TODAY):null,MI=[];
   if(fr){for(const l of (fin.loans||[])){const v=(fr.pay||{})[l.k];if(v)MI.push(`<li class="mstrip" data-gofin>${badge(l)}<span class="mnm"><b>${esc(l.bank)}</b>${esc(l.name)}</span><span class="mamt out">−${rub(v)} ₽</span></li>`)}
     const inc=+fr.inc||0;if(inc)MI.push(`<li class="mstrip" data-gofin><span class="mic ${inc>0?'in':'out'}">${inc>0?'+':'−'}</span><span class="mnm"><b>${inc>0?'Income':'Expense'}</b>Financial plan</span><span class="mamt ${inc>0?'in':'out'}">${inc>0?'+':'−'}${rub(Math.abs(inc))} ₽</span></li>`)}
-  $('#focusView').innerHTML=(MI.length?`<div class="fh"><h2>Money today <span>${MI.length}</span></h2></div><ul class="mlist">${MI.join('')}</ul>`:'')+`<div class="fh"><h2>In progress <span>${D.length} of ${WIP}</span></h2><p class="fhint">Only your tasks (assignee “Я”). Up to ${WIP} of yours can be in progress at once. Drag to set the order.</p></div>
-  ${D.length?`<ol class="strips" id="strips">${(()=>{let i=0;const n=D.length;return groupsOf(D).map(g=>(g.epic?ghead(g.epic):'')+g.items.map(t=>strip(t,i++,n)).join('')).join('')})()}</ol>`:`<p class="fempty">Nothing in progress. Move a task to In progress on the Work or Personal tab.</p>`}
-  ${V.length?`<div class="fh"><h2>In review / On hold <span>${V.length}</span></h2></div><ul class="strips">${V.map(rstrip).join('')}</ul>`:''}
+  $('#focusView').innerHTML=(MI.length?`<div class="fh"><h2>Money today <span>${MI.length}</span></h2></div><ul class="mlist">${MI.join('')}</ul>`:'')+`<div class="fh"><h2>Focus <span>${D.length}</span></h2><p class="fhint">Tasks you switched on with the Focus toggle on a card. Drag to set the order.</p></div>
+  ${D.length?`<ol class="strips" id="strips">${(()=>{let i=0;const n=D.length;return groupsOf(D).map(g=>(g.epic?ghead(g.epic):'')+g.items.map(t=>strip(t,i++,n)).join('')).join('')})()}</ol>`:`<p class="fempty">Nothing in focus yet. Switch on the Focus toggle in the bottom-right corner of a task card.</p>`}
   ${F.length?`<div class="fh"><h2>Done today <span>${F.length}</span></h2></div><ul class="strips">${F.map(dstrip).join('')}</ul>`:''}`;
-  return `${D.length}/${WIP}`}
+  return D.length||''}
 async function reorder(ids){const changed=[];ids.forEach((id,i)=>{const t=byId(id);if(t&&t.forder!==i+1){t.forder=i+1;changed.push(t)}});render();for(const t of changed)await persist(t)}
 const SST=[['order','To order'],['ordered','Ordered'],['bought','Bought']];
 function sitem(x){return `<li class="sitem ${x.status}" data-sh="${esc(x.id)}"><span class="nm">${esc(x.title)}</span><span class="seg" role="group" aria-label="Status">${SST.map(([k,n])=>`<button data-st="${k}" aria-pressed="${x.status===k}">${n}</button>`).join('')}</span><button class="sdel" data-sdel="${esc(x.id)}" aria-label="Remove">×</button></li>`}
@@ -876,7 +895,7 @@ function renderDaily(){
   const badge=left(daySub==='morning'?m:e);
   if(tab!=='daily')return badge;
   const live=tasks.filter(t=>!t.epic&&t.status!=='done'&&mine(t));
-  const focusN=doingList().length,todayN=live.filter(t=>t.due===TODAY).length,overN=live.filter(t=>t.due&&t.due<TODAY).length;
+  const focusN=focusList().length,todayN=live.filter(t=>t.due===TODAY).length,overN=live.filter(t=>t.due&&t.due<TODAY).length;
   const doneN=tasks.filter(t=>!t.epic&&t.status==='done'&&t.doneAt===TODAY&&mine(t)).length;
   const q=QUOTES[dPick(QUOTES.length,7,2*dayNum)],q2=QUOTES[dPick(QUOTES.length,7,2*dayNum+1)],j=JOKES[dPick(JOKES.length,11,dayNum)];
   const prevIn=document.getElementById('dAddIn'),prevV=prevIn?prevIn.value:'';
@@ -1024,13 +1043,14 @@ function renderFin(){
   return''}
 
 /* ===== Vacancy tracker (Job Search → Vacancies) ===== */
-const VST=[['found','Found'],['applied','Applied'],['contacted','Contacted by HR'],['hr','HR passed'],['interview_set','Interview set'],['interview','Interview done'],['final_set','Final interview set'],['final','Final interview done'],['offer','Offer'],['rejected','Rejected'],['noanswer','No answer']];
+const VST=[['found','Found'],['applied','Applied'],['contacted','Contacted by HR'],['hr','HR done'],['interview_set','Interview set'],['interview','Interview done'],['final_set','Final interview set'],['final','Final interview done'],['offer','Offer'],['rejected','Rejected'],['noanswer','No answer']];
 const VSTN=Object.fromEntries(VST);
 const VCLOSED=new Set(['offer','rejected','noanswer']);
 const VSTAGE={found:0,applied:1,contacted:2,hr:3,interview_set:4,interview:5,final_set:6,final:7,offer:8};
 const VCH=[['hh','hh.ru'],['site','Company site'],['recruiter','Recruiter direct'],['hunter','Headhunter'],['referral','Referral'],['linkedin','LinkedIn'],['habr','Habr Career'],['getmatch','getmatch'],['tg','Telegram'],['other','Other']];
 const VCHN=Object.fromEntries(VCH);
 /* Channel icons: the sites' own favicons (a channel without an icon shows its name) */
+const VCOLS=[166,320,52,52,76,70,172,98,166,88],VCOLS_M=[136,310,44,44,56,64,172,84,150,84];
 const VCHI={hh:'https://hh.ru/favicon.ico',getmatch:'https://getmatch.ru/favicon.ico'};
 const vChan=k=>VCHI[k]?`<img class="vchi" src="${VCHI[k]}" alt="${esc(VCHN[k])}" title="${esc(VCHN[k])}" width="20" height="20" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(VCHN[k]||'—');
 const VCAT={A:'A · dream: tailored resume, cover letter, referral',B:'B · solid: generic resume, short cover letter',C:'C · backup: one-click apply'};
@@ -1065,7 +1085,7 @@ function vRow(v){
 function vTable(list){
   const H=[['company','Company'],['role','Role'],['url','Link'],['cat','Cat.'],['channel','Channel'],['applied','Applied'],['status','Status'],['salary','Salary'],['next','Next step'],['next_date','Next date']];
   const sk=vsort.k==='next'?'next_date':vsort.k;
-  return `<div class="ftable vtable"><table class="vtab"><colgroup>${[166,320,52,52,76,70,172,98,166,88].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${H.map(([k,n])=>`<th><button type="button" data-vs="${k}" class="${sk===k?'on':''}">${n}${sk===k?(vsort.dir>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${list.map(vRow).join('')}</tbody></table></div>`}
+  return `<div class="ftable vtable"><table class="vtab"><colgroup>${(matchMedia('(max-width:600px)').matches?VCOLS_M:VCOLS).map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${H.map(([k,n])=>`<th><button type="button" data-vs="${k}" class="${sk===k?'on':''}">${n}${sk===k?(vsort.dir>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${list.map(vRow).join('')}</tbody></table></div>`}
 const HH_TASK='trig_01CC1NHr36Rqrv9SrHgwnDkf';
 let vsync=null,vsyncAt=0,vsyncErr='';
 const vsyncBusy=()=>vsyncAt&&Date.now()-vsyncAt<600000&&!(vsync&&Date.parse(vsync.lastRun||'')>vsyncAt);
@@ -1481,6 +1501,7 @@ $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();rende
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a||null;render()});
 const board=$('#board');
 $('#focusView').addEventListener('click',e=>{
+  const uf=e.target.closest('[data-unfocus]');if(uf){setFocus(+uf.dataset.unfocus,false);return}
   const b=e.target.closest('[data-fdo]');if(b){move(+b.dataset.f,b.dataset.fdo);return}
   const u=e.target.closest('[data-up],[data-down]');if(u){const ids=focusFlat().map(t=>t.id),id=+(u.dataset.up||u.dataset.down),k=ids.indexOf(id),to=u.dataset.up?k-1:k+1;if(to<0||to>=ids.length)return;ids.splice(k,1);ids.splice(to,0,id);reorder(ids);return}
   const c=e.target.closest('[data-fid]');if(c)openForm(byId(+c.dataset.fid))});
@@ -1514,6 +1535,7 @@ $('#tagpop').addEventListener('click',e=>{const t=byId(tpId);if(!t)return;const 
   else if(l){const g=l.dataset.addlabel;t.tags=[...new Set([...(t.tags||[]),g])];closeTagPop();render();persist(t)}});
 document.addEventListener('mousedown',e=>{if($('#tagpop').classList.contains('open')&&!e.target.closest('#tagpop')&&!e.target.closest('[data-addtag]'))closeTagPop()});
 board.addEventListener('click',e=>{
+  const fz=e.target.closest('[data-focus]');if(fz){e.stopPropagation();const t=byId(+fz.dataset.focus);if(t)setFocus(t.id,!t.focus);return}
   const ad=e.target.closest('[data-addtag]');if(ad){e.stopPropagation();if(tpId===+ad.dataset.addtag)closeTagPop();else openTagPop(+ad.dataset.addtag,ad);return}
   const ra=e.target.closest('[data-rmarea]');if(ra){const t=byId(+ra.dataset.rmarea);if(t){t.area='';render();persist(t);toast(`Area removed · now ${KEY(t)}`)}return}
   const rt=e.target.closest('[data-rmtag]');if(rt){const t=byId(+rt.dataset.rmtag);if(t){t.tags=(t.tags||[]).filter((_,i)=>i!==+rt.dataset.ti);render();persist(t)}return}
