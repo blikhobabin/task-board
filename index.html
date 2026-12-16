@@ -74,6 +74,7 @@ header p{margin:4px 0 0;font-size:15px}
 .ftog:hover{filter:brightness(1.08)}.ftog:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
 .sact .ftog{align-self:center;margin-left:4px}
 .sepic{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.sepic .spg{display:contents}.sprog .segbar{width:90px;margin:0}.sprog .ec{font-size:11.5px;color:var(--muted);font-weight:400}
 .sepic .ep{font-weight:700;color:light-dark(#8a2bbf,#d7a6ff)}.sepic .et{font-weight:600;color:var(--ink)}.sepic .segbar{width:90px;margin:0}
 .fst{display:inline-block;padding:0 6px;border-radius:999px;font-size:10.5px;font-weight:600;line-height:16px;background:var(--line);color:var(--muted)}
 .fst.s-doing{background:rgba(10,132,255,.15);color:light-dark(#0a6fd6,#6cb8ff)}.fst.s-review{background:rgba(255,159,10,.16);color:light-dark(#b25d00,#ffb340)}
@@ -227,7 +228,9 @@ header .row{max-width:none}
 .sub{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .count{display:inline-flex;align-items:baseline;gap:6px;padding:5px 12px;border-radius:999px;background:var(--fade);color:#fff;font-size:12px;box-shadow:0 6px 18px rgba(10,132,255,.3)}
 .count b{font-size:15px}
-.status{font-size:12px;color:var(--muted);padding:0 max(4vw,16px);max-width:1400px;margin:-4px auto 10px}
+/* Loading / sync status: small floating pill at the bottom of the screen, so it doesn't take space under the tabs */
+.status{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;max-width:min(560px,calc(100vw - 32px));margin:0;padding:7px 14px;border-radius:999px;font-size:12px;line-height:1.35;text-align:center;color:var(--muted);background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 24px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);pointer-events:none;animation:stIn .3s ease}
+@keyframes stIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
 .status.warn{color:var(--red)}
 .card.epic{padding:12px 12px 8px;background:linear-gradient(160deg,rgba(191,90,242,.10),transparent 55%),var(--card)}
 .card.epic,.card.epic:hover{border:1.25px solid transparent;background:linear-gradient(160deg,rgba(191,90,242,.08),transparent 55%) padding-box,linear-gradient(light-dark(#fdfdff,#2a2b37),light-dark(#fdfdff,#2a2b37)) padding-box,linear-gradient(135deg,#0a84ff,#bf5af2) border-box;box-shadow:0 4px 16px rgba(10,132,255,.12)}
@@ -300,7 +303,7 @@ header .row{max-width:none}
 .ckd{width:24px;height:24px;border-radius:50%;background:var(--fade);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
 .strip .fwhen.fw-d{margin-top:6px}.strip .fwhen.fw-m{display:none}
 .strip .fwhen:empty{display:none!important}
-@media(max-width:700px){.strip.tg .sx{padding-right:30px}.strip.tg .sact{padding-top:0}.strip{display:flex;flex-wrap:wrap;align-items:flex-start}.sx{flex-basis:calc(100% - 90px)}.sact{width:100%;justify-content:flex-end;order:6}.strip .fwhen.fw-d{display:none}.strip .fwhen.fw-m{display:block;margin-right:auto;align-self:flex-end;line-height:1.1}}
+@media(max-width:700px){.strip.tg .sx{padding-right:30px}.strip.tg .sact{padding-top:0}.sepic.nd .spg{display:none}.strip .fwhen.fw-m.sprog{display:flex;align-items:center;gap:8px;align-self:center}.strip{display:flex;flex-wrap:wrap;align-items:flex-start}.sx{flex-basis:calc(100% - 90px)}.sact{width:100%;justify-content:flex-end;order:6}.strip .fwhen.fw-d{display:none}.strip .fwhen.fw-m{display:block;margin-right:auto;align-self:flex-end;line-height:1.1}}
 /* reorder by finger: grab the number/grip, no long press */
 #strips .strip .lead{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;padding:8px 6px;margin:-8px -6px}
 #strips .strip.lift{position:relative;z-index:5;opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.22);transition:none}
@@ -462,7 +465,12 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .fcx{position:absolute;left:12px;right:12px;bottom:6px;height:16px}.fcx span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted)}
 .fcl{position:absolute;top:10px;right:16px;display:flex;gap:14px;font-size:11px;color:var(--muted)}
 .ftable{margin-top:16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);overflow:clip}
-@media(max-width:900px){.ftable{overflow-x:auto}}
+/* Narrow screens: the table scrolls sideways, the Day / month column stays pinned on the left */
+@media(max-width:900px){.ftable{overflow-x:auto;overscroll-behavior-x:contain}
+.ftab tr>th:first-child{position:sticky;left:0;z-index:2;background:light-dark(#f7f8fc,#262739);box-shadow:1px 0 0 var(--line),6px 0 10px -8px rgba(0,0,0,.25)}
+.ftab thead tr>th:first-child{z-index:3;background:light-dark(#f2f3f8,#222333)}
+.ftab .fmon>th:first-child{background:linear-gradient(light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14)),light-dark(rgba(10,132,255,.07),rgba(10,132,255,.14))),light-dark(#f7f8fc,#262739)}
+.ftab .fday.today>th:first-child{background:linear-gradient(rgba(255,159,10,.12),rgba(255,159,10,.12)),light-dark(#f7f8fc,#262739)}}
 .ftab tbody tr:last-child th,.ftab tbody tr:last-child td{border-bottom:0}
 .ftab{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 .ftab th,.ftab td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -922,8 +930,8 @@ function strip(t,i,n){const [w,c]=when(t);
   const ep=t.parent&&byId(t.parent),eks=ep?kids(ep.id):[],edn=eks.filter(k=>k.status==='done').length;
   return `<li class="strip tg${t.status==='review'?' review':''}${t.epic?' epic':''}" draggable="true" data-fid="${t.id}" tabindex="0">
   <span class="lead"><span class="grip" title="Drag to reorder">${GRIP}</span><span class="num">${i+1}</span></span>
-  <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta"><span class="fst s-${t.status}">${FSTL[t.status]||''}</span> ${KEY(t)} · ${meta(t,true)}</div>${ep?`<div class="sepic"><span class="ep">Epic · ${KEY(ep)}</span><span class="et">${esc(ep.title)}</span>${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></div>`:''}<div class="fwhen fw-d ${c}">${w}</div></div>
-  <span class="sact"><span class="fwhen fw-m ${c}">${w}</span>${act}</span><button class="ftog on" data-unfocus="${t.id}" role="switch" aria-checked="true" aria-label="Remove from Focus" title="Remove from Focus"><i></i></button></li>`}
+  <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta"><span class="fst s-${t.status}">${FSTL[t.status]||''}</span> ${KEY(t)} · ${meta(t,true)}</div>${ep?`<div class="sepic${w?'':' nd'}"><span class="ep">Epic · ${KEY(ep)}</span><span class="et">${esc(ep.title)}</span><span class="spg">${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></span></div>`:''}<div class="fwhen fw-d ${c}">${w}</div></div>
+  <span class="sact">${ep&&!w?`<span class="fwhen fw-m sprog">${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></span>`:`<span class="fwhen fw-m ${c}">${w}</span>`}${act}</span><button class="ftog on" data-unfocus="${t.id}" role="switch" aria-checked="true" aria-label="Remove from Focus" title="Remove from Focus"><i></i></button></li>`}
 function rstrip(t){const [w,c]=when(t);return `<li class="strip review" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="rv">⟳</span></span><div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div><div class="fwhen fw-d ${c}">${w}</div></div><span class="sact"><span class="fwhen fw-m ${c}">${w}</span><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button></span></li>`}
 function dstrip(t){return `<li class="strip done" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="ckd">✓</span></span><div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div></div><span class="sact"><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Reopen</button></span></li>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-gofin]')){const b=document.querySelector('.tab[data-tab="fin"]');if(b)b.click()}});
