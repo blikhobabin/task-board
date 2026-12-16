@@ -51,6 +51,7 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - Instead the first column is a separate table: `.vsplit > .vfix` (fixed, first column) + `.vscroll` (the rest, scrolls sideways).
   Vacancies build both halves in `vTable()`; Financial splits the rendered table in `finSplit()`.
 - `vSyncRows()` (runs after every `render()`, on resize and font load) sets each row pair to the same whole-pixel height.
+- No divider between the two halves on purpose: the user wants it to look like one whole table. Don't add a border/shadow there.
 
 ## Company logos
 - `vacancies/*.logo` holds a path like `logos/<hh logo id>.png`; the files live in `logos/` in this repo (72×72 PNG).
