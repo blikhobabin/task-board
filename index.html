@@ -1369,7 +1369,7 @@ function render(){
   $('#nDaily').textContent=renderDaily()||'';$('#dailyView').style.display=isD?'block':'none';
   const inTab=isF||isS?tasks:tasks.filter(t=>spaceOf(t)===tab);
   $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
-  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||isA?'none':'';
+  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||tab==='focus'||isA?'none':'';
   $('#nFocus').textContent=renderFocus();
   const isV=tab==='job'&&jobSub==='vac',isCo=tab==='job'&&jobSub==='co';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';renderCo();$('#coView').style.display=isCo?'block':'none';
   $('#focusView').style.display=isF?'block':'none';$('#board').style.display=isF||isS?'none':'';document.querySelector('.bar').style.display=isF||isS?'none':'';$('#q').style.display=isF||isS?'none':'';
