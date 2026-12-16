@@ -662,6 +662,34 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 .tk-item::before{content:'';align-self:center;width:8px;height:8px;margin-right:4px;border-radius:50%;background:linear-gradient(135deg,#34c759,#00c7be);box-shadow:0 0 8px rgba(52,199,89,.6)}
 @media(max-width:600px){.ticker{margin-left:20px;margin-right:20px}.ticker.on{height:46px;margin-top:10px}}
 </style>
+<style id="qa-css">
+/* Quick add (voice / typed phrase) */
+.qbtn{width:36px;min-width:36px;padding:0!important;flex:none;color:var(--ink)}
+.qbtn svg{display:block}
+.shopadd .qbtn{height:36px}
+.qdlg{width:min(600px,100%)}
+.qin{position:relative}
+.qin textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;padding:12px 56px 12px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
+.qmic{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0a84ff,#bf5af2);box-shadow:0 4px 14px rgba(94,92,230,.35)}
+.qmic.on{background:#ff375f;animation:qPulse 1.2s ease-in-out infinite}
+@keyframes qPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,55,95,.45)}50%{box-shadow:0 0 0 10px rgba(255,55,95,0)}}
+.qhint{margin:6px 2px 10px;font-size:12.5px;color:var(--muted);min-height:1em}
+.qprev{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;background:light-dark(rgba(247,248,251,.7),rgba(40,42,58,.5))}
+.qprev .qt{font-weight:600;font-size:16px;margin:0 0 8px;word-break:break-word}
+.qprev .qt.none{color:var(--muted);font-weight:400}
+.qprev .qd{font-size:13px;color:var(--muted);margin:8px 0 0;white-space:pre-wrap;word-break:break-word}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qc{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 9px;border-radius:999px;background:light-dark(#fff,rgba(255,255,255,.08));border:1px solid var(--line);white-space:nowrap}
+.qc b{font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.qc .pri{display:inline-flex}.qc .pri svg{width:14px;height:14px}
+.qitems{margin:0;padding-left:18px}.qitems li{margin:2px 0}
+.qhelp{font-size:13px;color:var(--ink)}
+.qhelp summary{cursor:pointer;color:var(--muted);font-size:13px}
+.qhelp dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}
+.qhelp dt{font-weight:600;color:var(--muted)}.qhelp dd{margin:0}
+.qhelp p{margin:8px 0}.qex{color:var(--muted)}
+@media(max-width:600px){.qhelp dl{grid-template-columns:1fr}.qhelp dt{margin-top:6px}}
+</style>
 <style id="ptr-css">
 /* Pull to refresh on touch screens: pull down at the top of any tab, hold, release */
 .ptr{position:fixed;left:50%;top:0;z-index:200;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;
@@ -679,7 +707,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
 <div class="tabrow"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div>
-  <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn" id="add">+ New task</button></div></div>
+  <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn ghost qbtn" id="qBtn" type="button" title="Quick add by voice" aria-label="Quick add by voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="add">+ New task</button></div></div>
 <div class="jobsub" id="jobSub" style="display:none"></div>
 <div class="bar">
   <div class="chips" id="chips"></div>
@@ -694,7 +722,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 <section id="vacView" aria-label="Vacancy tracker"></section>
 <section id="coView" aria-label="Company tracker"></section>
 <section id="shopView" aria-label="Shopping list">
-  <form id="shopAdd" class="shopadd"><input id="shopIn" placeholder="Add an item and press Enter" aria-label="New item" autocomplete="off"><button class="btn" type="submit">+ Add</button></form>
+  <form id="shopAdd" class="shopadd"><input id="shopIn" placeholder="Add an item and press Enter" aria-label="New item" autocomplete="off"><button class="btn ghost qbtn" id="qBtnShop" type="button" title="Add by voice" aria-label="Add by voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" type="submit">+ Add</button></form>
   <div id="shopList"></div>
 </section>
 <p class="note">Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.</p>
@@ -750,6 +778,26 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
   <div class="two"><label class="f">Next step date<input id="vNd" type="date"></label></div>
   <label class="f">Notes<textarea id="vNotes"></textarea></label>
   <p class="cmmsg" id="vMsg" style="color:var(--red);margin:0 0 6px"></p>
+</form></div>
+<div class="veil" id="qveil"><form class="dlg qdlg" id="qform">
+  <div class="dhead"><h2>Quick add</h2><div class="dhb"><button type="button" class="btn ghost" id="qEdit">Edit details</button><button type="button" class="btn ghost" id="qCancel">Cancel</button><button class="btn" type="submit" id="qGo">Create</button></div></div>
+  <div class="qin"><textarea id="qText" rows="3" placeholder="работа, парсинг, проверить выгрузку, до пятницы, срочно" aria-label="Task phrase" autocomplete="off"></textarea><button type="button" class="qmic" id="qMic" aria-label="Dictate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  <p class="qhint" id="qHint"></p>
+  <div class="qprev" id="qPrev"></div>
+  <details class="qhelp"><summary>How to say it</summary>
+    <p>Say the parts in any order. Commas help but aren’t required. Whatever isn’t recognised becomes the title.</p>
+    <dl>
+      <dt>Where</dt><dd>работа · личное · поиск работы · <i>купить …</i> → Shopping</dd>
+      <dt>Area</dt><dd>an existing one: парсинг, ML, AI, Crowd, финансы, дом… · a new one: <i>проект Х</i></dd>
+      <dt>Epic</dt><dd><i>в эпик Планирование</i> · a new epic: <i>новый эпик …</i></dd>
+      <dt>Due</dt><dd>сегодня, завтра, послезавтра, в пятницу, в следующий вторник, 25 декабря, 25.12, 30-го, через 3 дня, через неделю, до конца недели, на следующей неделе, до конца месяца</dd>
+      <dt>Priority</dt><dd>срочно / горит · важно / высокий · низкий / не срочно</dd>
+      <dt>Who</dt><dd>поручить Насте · для Насти · Настя сделает</dd>
+      <dt>Status</dt><dd>уже в работе · на паузе / жду ответа</dd>
+      <dt>Extra</dt><dd>в фокус · тег отчёты · <i>описание …</i> (everything after it goes to the description)</dd>
+    </dl>
+    <p class="qex">Examples:<br>«Работа, парсинг, проверить выгрузку конкурентов, до пятницы, срочно»<br>«Поручить Насте собрать метрики по ML до конца недели»<br>«Личное записаться к стоматологу 25 декабря»<br>«Купить молоко, хлеб и яйца»</p>
+  </details>
 </form></div>
 <div class="veil" id="cveil"><form class="dlg" id="cform">
   <div class="dhead"><h2 id="cTitle">Company</h2><div class="dhb"><button type="button" class="btn danger" id="cDel">Delete</button><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
@@ -1325,6 +1373,7 @@ function render(){
   const isV=tab==='job'&&jobSub==='vac',isCo=tab==='job'&&jobSub==='co';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';renderCo();$('#coView').style.display=isCo?'block':'none';
   $('#focusView').style.display=isF?'block':'none';$('#board').style.display=isF||isS?'none':'';document.querySelector('.bar').style.display=isF||isS?'none':'';$('#q').style.display=isF||isS?'none':'';
   if(isV||isCo){$('#board').style.display='none';document.querySelector('.bar').style.display='none';$('#q').style.display='none';$('#add').style.display='none';$('#stats').style.display='none'}
+  $('#qBtn').style.display=$('#add').style.display==='none'?'none':'';
   const vis=inTab.filter(t=>!(t.parent&&byId(t.parent))&&(match(t)||(t.epic&&kids(t.id).some(match))));
   $('#board').innerHTML=COLS.map(([k,n])=>{const list=vis.filter(t=>t.status===k).sort(ord);
     return `<section class="col ${k}" data-col="${k}"><h2><span>${n}</span><span>${k==='doing'?doingList().length+' / '+WIP+' mine':list.length}</span></h2>${list.map(card).join('')||`<div class="empty">${ready?'Drag a task here':''}</div>`}</section>`}).join('');
@@ -1481,6 +1530,207 @@ $('#del').addEventListener('click',async()=>{if(!editing)return;const db_=$('#de
   const deps=tasks.filter(t=>(t.blockedBy||[]).includes(id)||t.parent===id);tasks=tasks.filter(t=>t.id!==id);deps.forEach(t=>{t.blockedBy=t.blockedBy.filter(b=>b!==id);if(t.parent===id)t.parent=0});render();
   await remove(id);for(const t of deps)await persist(t);toast('Deleted '+delKey)});
 $('#add').addEventListener('click',()=>openForm(null));
+/* ===== Quick add: voice or typed phrase -> task / shopping items. No AI: keyword parser that tolerates loose phrasing. ===== */
+const QA=(()=>{
+  const LN='\\p{L}\\p{N}',B0=`(?<![${LN}])`,B1=`(?![${LN}])`,W='[\\p{L}\\p{N}]*';
+  const rx=s=>new RegExp(B0+'(?:'+s+')'+B1,'giu');
+  const rq=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const stem=w=>w.length>=6?rq(w.slice(0,-2))+W:w.length>=4?rq(w.slice(0,-1))+W:rq(w);
+  const FILL=/^(задач[аиуе]?|нов(?:ая|ую|ый|ое)|таск|добав(?:ь|ьте|ить)|созда(?:й|йте|ть)|запиш(?:и|ите)|записать|напомн(?:и|ите|ить)|пожалуйста|в|во|на|по|для|к|ко|и|а|это|мне|надо|нужно|сделать|сделай|дедлайн|срок|название|называется|тема|ещ[её]|так|значит|ну|короче|слушай|итак|плюс)$/u;
+  const MON=['январ','феврал','март','апрел','ма[йяе]','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+  const MONEN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const ORD=['перв','втор','трет','четверт','пят','шест','седьм','восьм','девят','десят','одиннадцат','двенадцат','тринадцат','четырнадцат','пятнадцат','шестнадцат','семнадцат','восемнадцат','девятнадцат','двадцат'];
+  const WD=[['воскресень[еяю]|sunday',0],['понедельник[аеу]?|monday',1],['вторник[аеу]?|tuesday',2],['сред[аыуе]|wednesday',3],['четверг[аеу]?|thursday',4],['пятниц[аыуе]|friday',5],['суббот[аыуе]|saturday',6]];
+  const NUM={'один':1,'одну':1,'одного':1,'два':2,'две':2,'пару':2,'пара':2,'три':3,'четыре':4,'пять':5,'шесть':6,'семь':7,'восемь':8,'девять':9,'десять':10,'несколько':3};
+  const ALIAS={'ml-стрим':['мл','ml','эмэль','эмель','машинн\\p{L}* обучени\\p{L}*','мл[\\s-]*стрим\\p{L}*','ml[\\s-]*стрим\\p{L}*'],'ai':['ии','аи','искусственн\\p{L}* интеллект\\p{L}*','нейросет\\p{L}*','эйай'],
+    'organizing':['организаци\\p{L}*','органайзинг\\p{L}*','порядок','наведение порядка'],'crowd':['крауд\\p{L}*','краудсорсинг\\p{L}*','кроуд\\p{L}*'],'парсинг':['парсинг\\p{L}*','parsing','парсер\\p{L}*'],
+    'планирование q1':['планировани\\p{L}*(?:\\s+(?:q1|ку\\s*1|первого\\s+квартала|на\\s+первый\\s+квартал))?','q1'],'орбита':['орбит\\p{L}*'],'финансы':['финанс\\p{L}*'],'дом':['по\\s+дому','дом','квартир\\p{L}*'],'job search':['поиск\\p{L}*\\s+работ\\p{L}*']};
+  const pad2=n=>String(n).padStart(2,'0');
+  const iso=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+  const D0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+  const plus=n=>{const d=D0();d.setDate(d.getDate()+n);return d};
+  const fut=(day,mon,yr)=>{const t=D0();let d=new Date(yr??t.getFullYear(),mon,day);if(yr==null&&d<t)d=new Date(t.getFullYear()+1,mon,day);return d.getMonth()===mon?d:null};
+  const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+
+  function parse(raw,ctx){
+    const src=String(raw||'').replace(/\s+/g,' ').trim();
+    const low=src.split('').map(c=>{const l=c.toLowerCase();return l.length===1?l:c}).join('').replace(/ё/g,'е');
+    const N=src.length,cut=new Array(N).fill(false),claim=new Array(N).fill(false);
+    const free=(a,b,arr=cut)=>{for(let i=a;i<b;i++)if(arr[i])return false;return true};
+    const mark=(a,b)=>{for(let i=a;i<b;i++)cut[i]=true};
+    const find=(s,arr)=>{const re=rx(s);let m;while((m=re.exec(low))){if(!m[0].length){re.lastIndex++;continue}if(free(m.index,m.index+m[0].length)&&(!arr||free(m.index,m.index+m[0].length,arr)))return m}return null};
+    const take=s=>{const m=find(s);if(m)mark(m.index,m.index+m[0].length);return m};
+    const wordsIn=(a,b)=>{let s='';for(let i=a;i<b;i++)s+=cut[i]?' ':low[i];return s.split(/[^\p{L}\p{N}]+/u).filter(Boolean)};
+    const onlyFill=ws=>ws.every(w=>FILL.test(w));
+    const sepBefore=i=>{for(let j=i-1;j>=0;j--)if(/[,;:\n]/.test(src[j])||(src[j]==='.'&&/\s/.test(src[j+1]||' ')))return j+1;return 0};
+    const sepAfter=i=>{for(let j=i;j<N;j++)if(/[,;:\n]/.test(src[j])||(src[j]==='.'&&/\s|$/.test(src[j+1]||'')))return j;return N};
+    const removable=(a,b)=>onlyFill(wordsIn(0,a))||onlyFill(wordsIn(b,N))||(onlyFill(wordsIn(sepBefore(a),a))&&onlyFill(wordsIn(b,sepAfter(b))));
+    const r={kind:'task',title:'',desc:'',space:'',area:'',parent:0,epic:false,pri:'',due:'',who:'',status:'',focus:false,tags:[],items:[],got:{}};
+    if(!src)return r;
+
+    // details: everything after the keyword goes to the description
+    {const m=find('описани\\p{L}*|подробност\\p{L}*|детали|комментари\\p{L}*|примечани\\p{L}*|заметк[аи]');if(m){r.desc=src.slice(m.index+m[0].length).replace(/^[\s:,.—–-]+/,'').trim();mark(m.index,N)}}
+
+    // shopping intent at the start
+    let shopM=null;{const m=find('купить|купи|прикупить|докупить|покупк\\p{L}*|в\\s+покупки|список\\s+покупок|в\\s+магазин\\p{L}*|shopping|buy|заказать|закажи');if(m&&onlyFill(wordsIn(0,m.index)))shopM=m}
+
+    // status, focus
+    if(take('в\\s+работе|в\\s+процессе|в\\s+прогрессе|уже\\s+(?:делаю|делаем|начал\\p{L}*|в\\s+работе)|начал\\p{L}*\\s+делать|сразу\\s+в\\s+работу|взять\\s+в\\s+работу|in\\s+progress'))r.status='doing';
+    else if(take('на\\s+ревью|на\\s+проверке|на\\s+паузе|на\\s+холде|на\\s+согласовании|на\\s+удержании|в\\s+ожидании|жду\\s+ответ\\p{L}*|on\\s+hold|in\\s+review'))r.status='review';
+    if(take('(?:добав\\p{L}*\\s+|поставь\\s+|отметь\\s+)?(?:в\\s+|во\\s+|на\\s+)?фокус\\p{L}*|в\\s+focus|focus'))r.focus=true;
+
+    // priority (low first: "не срочно" contains "срочно")
+    const PR=[['low','(?:приоритет\\p{L}*\\s+)?низк\\p{L}*(?:\\s+приоритет\\p{L}*)?|не\\s+срочн\\p{L}*|несрочн\\p{L}*|не\\s+горит|не\\s+важн\\p{L}*|неважн\\p{L}*|когда[\\s-]нибудь|при\\s+случае|low'],
+      ['highest','(?:очень\\s+|супер\\s*|прям\\s+)?срочн\\p{L}*|горит|asap|критичн\\p{L}*|(?:приоритет\\p{L}*\\s+)?(?:наивысш|максимальн|критическ)\\p{L}*(?:\\s+приоритет\\p{L}*)?|самый\\s+высокий(?:\\s+приоритет)?|highest|urgent'],
+      ['high','(?:приоритет\\p{L}*\\s+)?высок\\p{L}*(?:\\s+приоритет\\p{L}*)?|важн\\p{L}*|приоритетн\\p{L}*|high'],
+      ['medium','(?:приоритет\\p{L}*\\s+)?(?:средн|обычн)\\p{L}*(?:\\s+приоритет\\p{L}*)?|medium']];
+    for(const [k,s] of PR)if(take(s)){r.pri=k;break}
+    take('приоритет\\p{L}*');
+
+    // due date
+    const pre='(?:(?:до|к|ко|на|в|во|по|срок\\p{L}*|дедлайн\\p{L}*|дата|deadline|due|by)\\s+)*';
+    const dd=(s,f)=>{if(r.due)return;const re=rx(pre+'(?:'+s+')');let m;while((m=re.exec(low))){if(free(m.index,m.index+m[0].length)){const d=f(m);if(d){r.due=iso(d);mark(m.index,m.index+m[0].length)}return}}};
+    dd('послезавтра|day\\s+after\\s+tomorrow',()=>plus(2));
+    dd('сегодня|сегодняшн\\p{L}*|today|tonight',()=>plus(0));
+    dd('завтра|tomorrow',()=>plus(1));
+    dd('(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?',m=>{let y=m[3]?+m[3]:null;if(y!=null&&y<100)y+=2000;return fut(+m[1],+m[2]-1,y)});
+    dd('(\\d{1,2})(?:-?(?:го|е|ое|ого|ому|му|м|th|st|nd|rd))?\\s+('+MON.join('|')+')\\p{L}*(?:\\s+(\\d{4}))?',m=>{const i=MON.findIndex(x=>new RegExp('^'+x,'u').test(m[2]));return fut(+m[1],i,m[3]?+m[3]:null)});
+    dd('(?:(двадцать|тридцать)\\s+)?('+ORD.slice().sort((a,b)=>b.length-a.length).join('|')+')\\p{L}*\\s+('+MON.join('|')+')\\p{L}*',m=>{let n=ORD.indexOf(m[2])+1;if(m[2]==='тридцат'||m[1]==='тридцать')n=m[1]?30+n:30;else if(m[1]==='двадцать')n=20+n;const i=MON.findIndex(x=>new RegExp('^'+x,'u').test(m[3]));return fut(n,i,null)});
+    dd('('+MONEN.join('|')+')\\p{L}*\\s+(\\d{1,2})',m=>fut(+m[2],MONEN.indexOf(m[1]),null));
+    dd('через\\s+(\\d+|'+Object.keys(NUM).join('|')+')?\\s*(дн\\p{L}*|день|сутки|недел\\p{L}*|месяц\\p{L}*)',m=>{const n=m[1]?(+m[1]||NUM[m[1]]):1;const u=m[2];const d=D0();if(/^нед/.test(u))d.setDate(d.getDate()+7*n);else if(/^мес/.test(u))d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+n);return d});
+    dd('in\\s+(\\d+)\\s+(days?|weeks?)',m=>plus(+m[1]*(/^w/.test(m[2])?7:1)));
+    dd('(?:конц\\p{L}*|конец)\\s+(?:эт\\p{L}*\\s+)?недел\\p{L}*|(?:на\\s+)?этой\\s+неделе|end\\s+of\\s+(?:the\\s+)?week|this\\s+week',()=>{const t=D0(),k=(5-t.getDay()+7)%7;return plus(t.getDay()===6?1:t.getDay()===0?0:k)});
+    dd('(?:на\\s+)?следующ\\p{L}*\\s+недел\\p{L}*|next\\s+week',()=>{const t=D0();return plus(((8-t.getDay())%7||7)+4)});
+    dd('(?:конц\\p{L}*|конец)\\s+(?:эт\\p{L}*\\s+)?месяц\\p{L}*|end\\s+of\\s+(?:the\\s+)?month',()=>{const t=D0();return new Date(t.getFullYear(),t.getMonth()+1,0)});
+    dd('(?:конц\\p{L}*|конец)\\s+(?:эт\\p{L}*\\s+)?год\\p{L}*|нов\\p{L}*\\s+год\\p{L}*|end\\s+of\\s+(?:the\\s+)?year',()=>{const t=D0();return new Date(t.getFullYear(),11,31)});
+    dd('(?:(следующ\\p{L}*|эт\\p{L}*|ближайш\\p{L}*|next|this)\\s+)?('+WD.map(w=>w[0]).join('|')+')',m=>{const w=WD.find(x=>rx(x[0]).test(m[2]));if(!w)return null;const t=D0();let k=(w[1]-t.getDay()+7)%7;if(k===0)k=7;if(m[1]&&/^(следующ|next)/.test(m[1])&&k<7)k+=7;return plus(k)});
+    dd('(\\d{1,2})(?:-?(?:го|е|ое|ого|ому|му))?\\s+числ\\p{L}*|(\\d{1,2})-?(?:го|ого|му|ому)',m=>{const n=+(m[1]||m[2]),t=D0();if(n<1||n>31)return null;let d=new Date(t.getFullYear(),t.getMonth(),n);if(d<t)d=new Date(t.getFullYear(),t.getMonth()+1,n);return d});
+    take('дедлайн\\p{L}*|срок\\p{L}*|deadline');
+
+    // who
+    for(const nm of ctx.people||[]){const st=rq(nm.toLowerCase().replace(/ё/g,'е').slice(0,Math.max(3,nm.length-1)))+W;
+      const m=take('(?:для|поручи\\p{L}*|назнач\\p{L}*|ответственн\\p{L}*|исполнител\\p{L}*|отда\\p{L}*|переда\\p{L}*|пусть|на)\\s+'+st+'|'+st+'\\s+(?:сделает|делает|займется|возьмет|отвечает)');if(m){r.who=nm;break}}
+    if(!r.who){const m=find('(?:поручи\\p{L}*|назнач\\p{L}*|ответственн\\p{L}*|исполнител\\p{L}*)\\s+([\\p{L}]{3,})');if(m){r.who=cap(src.substr(m.index+m[0].length-m[1].length,m[1].length));mark(m.index,m.index+m[0].length)}}
+    if(take('(?:я\\s+сам|сам\\p{L}*|для\\s+себя|мне\\s+самому)'))r.who=r.who||'Я';
+
+    // tags
+    {let m;while((m=find('(?:тег|тэг|метк[аиу]|хештег|хэштег|tag)\\s+([\\p{L}\\p{N}_-]+)'))){r.tags.push(src.substr(m.index+m[0].length-m[1].length,m[1].length));mark(m.index,m.index+m[0].length)}}
+    {const re=/#([\p{L}\p{N}_-]+)/gu;let m;while((m=re.exec(src))){if(free(m.index,m.index+m[0].length)){r.tags.push(m[1]);mark(m.index,m.index+m[0].length)}}}
+
+    // new epic
+    if(take('(?:создай|создать|сделай|сделать|новый|новым|это)\\s+эпик\\p{L}*|эпиком|как\\s+эпик|new\\s+epic'))r.epic=true;
+
+    // contextual parts: kept in the title unless they sit at the start, at the end or in their own comma segment
+    const cands=[];
+    const cand=(s,val,explicit)=>{const m=find(s,claim);if(!m)return null;for(let i=m.index;i<m.index+m[0].length;i++)claim[i]=true;const c={a:m.index,b:m.index+m[0].length,val,explicit,m};cands.push(c);return c};
+    // epic parent
+    for(const e of ctx.epics||[]){const ws=e.title.toLowerCase().replace(/ё/g,'е').split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1);if(!ws.length)continue;
+      for(let k=ws.length;k>=1&&!r.parent;k--){const body=ws.slice(0,k).map(stem).join('[\\s,.-]+');
+        let c=cand('(?:(?:в|к|для|из|во)\\s+)?эпик\\p{L}*\\s+(?:про\\s+|по\\s+)?'+body,{epic:e},true);
+        if(!c&&k===ws.length&&k>=2)c=cand(body,{epic:e},false);
+        if(c){r.parent=e.id;r.got.epic=c}}
+      if(r.parent)break}
+    // space
+    const SP=[['job','поиск\\p{L}*\\s+работ\\p{L}*|job\\s*search|ищу\\s+работу|смен\\p{L}*\\s+работ\\p{L}*|карьер\\p{L}*|вакансии'],['personal','личн\\p{L}*|personal|для\\s+себя|семь[яиею]|семейн\\p{L}*|по\\s+жизни'],['work','(?:в|на|по|для)?\\s*(?:работ(?:а|у|е|ы|ой)|рабоч\\p{L}*)|work|по\\s+x5|x5']];
+    for(const [k,s] of SP){const c=cand(s,{space:k},false);if(c&&!r.space){r.space=k;r.got.space=c}}
+    if(shopM&&!r.space&&!r.due&&!r.parent&&!r.who&&!r.pri)r.kind='shop';
+    // area
+    if(r.kind==='task'){
+      const areas=ctx.areas||[];const lowA=a=>a.toLowerCase().replace(/ё/g,'е');
+      const exp=find('(?:область|проект|раздел|категори\\p{L}*|направлени\\p{L}*|area|рубрик\\p{L}*)\\s+([\\p{L}\\p{N}-]+)',claim);
+      if(exp){const w=exp[1],hit=areas.find(a=>rx(stem(lowA(a.name).split(/\s+/)[0])).test(w)||(ALIAS[lowA(a.name)]||[]).some(s=>rx(s).test(w)));
+        for(let i=exp.index;i<exp.index+exp[0].length;i++)claim[i]=true;
+        const c={a:exp.index,b:exp.index+exp[0].length,val:{area:hit?hit.name:cap(src.substr(exp.index+exp[0].length-w.length,w.length))},explicit:true};cands.push(c);r.area=c.val.area;r.got.area=c}
+      else{let best=null;
+        for(const a of areas){const pats=[lowA(a.name).split(/\s+/).map(stem).join('\\s+'),...(ALIAS[lowA(a.name)]||[])];
+          for(const s of pats){const m=find(s,claim);if(m&&(!best||m[0].length>best.m[0].length||(m[0].length===best.m[0].length&&m.index<best.m.index)))best={m,a}}}
+        if(best){const m=best.m;for(let i=m.index;i<m.index+m[0].length;i++)claim[i]=true;const c={a:m.index,b:m.index+m[0].length,val:{area:best.a.name},explicit:false};cands.push(c);r.area=best.a.name;r.got.area=c}}
+    }
+    // drop contextual words that are not part of the title (repeat: removing one can free its neighbour)
+    for(let ch=true;ch;){ch=false;for(const c of cands){if(c.done)continue;if(c.explicit||removable(c.a,c.b)){mark(c.a,c.b);c.done=true;ch=true}}}
+
+    // resolve space
+    const ep=r.parent&&(ctx.epics||[]).find(e=>e.id===r.parent);
+    if(!r.space&&ep)r.space=ep.space;
+    if(!r.space&&r.area){const a=(ctx.areas||[]).find(x=>x.name===r.area);if(a&&a.spaces){const sp=a.spaces.includes(ctx.tab)?ctx.tab:a.spaces[0];r.space=sp}}
+    if(ep&&!r.area)r.area=ep.area||'';
+    if(!r.space)r.space=['work','personal','job'].includes(ctx.tab)?ctx.tab:'work';
+    if(r.space==='job'&&!r.area&&ctx.jobArea)r.area=ctx.jobArea;
+    if(r.epic)r.parent=0;
+    if(ctx.tab==='shop'&&r.kind==='task'&&!r.got.space&&!r.due&&!r.parent&&!r.area&&!r.who&&!r.pri&&!r.status&&!r.epic)r.kind='shop';
+
+    // leftover text
+    if(shopM&&r.kind==='shop')mark(shopM.index,shopM.index+shopM[0].length);
+    let t='';for(let i=0;i<N;i++)t+=cut[i]?' ':src[i];
+    t=t.replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').replace(/([,;:.])(?:\s*[,;:.])+/g,'$1');
+    const lead=new RegExp('^(?:[\\s,.;:—–-]+|(?:'+FILL.source.slice(1,-1).replace(/^\(|\)$/g,'')+')'+B1+')','iu');
+    for(let p=null;p!==t;){p=t;t=t.replace(lead,'')}
+    for(let p=null;p!==t;){p=t;t=t.replace(/[\s,.;:—–-]+$/u,'').replace(new RegExp(B0+'(?:и|а|пожалуйста|в|на|к|до|по|для)$','iu'),'')}
+    if(r.kind==='shop'){r.items=t.split(/\s*(?:,|;|\n|\.\s)\s*|\s+(?:и|а\s+также|ещ[её]|плюс|and)\s+/iu).map(s=>s.replace(/^[\s.,—–-]+|[\s.,—–-]+$/g,'').trim()).filter(Boolean).map(cap)}
+    r.title=cap(t.trim());
+    return r;
+  }
+  return {parse};
+})();
+
+function qaCtx(){
+  const am=new Map();for(const t of tasks){const a=(t.area||'').trim();if(!a)continue;const sp=spaceOf(t);if(!am.has(a))am.set(a,{});am.get(a)[sp]=(am.get(a)[sp]||0)+1}
+  const areas=[...am].map(([name,c])=>({name,spaces:Object.keys(c).sort((x,y)=>c[y]-c[x])}));
+  const people=[...new Set(tasks.map(t=>(t.who||'').trim()).filter(w=>w&&w!=='Я'))];
+  const epics=tasks.filter(t=>t.epic&&t.status!=='done').map(t=>({id:t.id,title:t.title,space:spaceOf(t),area:t.area||''}));
+  const ja={};tasks.filter(t=>spaceOf(t)==='job'&&t.area).forEach(t=>ja[t.area]=(ja[t.area]||0)+1);
+  const jobArea=Object.keys(ja).sort((a,b)=>ja[b]-ja[a])[0]||'';
+  return {areas,people,epics,jobArea,tab}}
+let qaRes=null,qaRec=null,qaBase='';
+const QSP={work:'Work',personal:'Personal',job:'Job Search'};
+const qFmt=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+function qaRender(){
+  const r=qaRes=QA.parse($('#qText').value,qaCtx());const box=$('#qPrev');
+  if(!$('#qText').value.trim()){box.innerHTML='<p class="qt none">Say or type a task. The preview shows how it will be filed.</p>';$('#qGo').disabled=true;$('#qEdit').style.display='';return}
+  const c=(k,v)=>`<span class="qc"><b>${k}</b> ${v}</span>`;
+  if(r.kind==='shop'){$('#qEdit').style.display='none';$('#qGo').disabled=!r.items.length;$('#qGo').textContent=r.items.length>1?`Add ${r.items.length} items`:'Add item';
+    box.innerHTML=`<div class="qchips" style="margin-bottom:8px">${c('To','Shopping')}</div>`+(r.items.length?`<ul class="qitems">${r.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="qt none">What to buy?</p>');return}
+  $('#qEdit').style.display='';$('#qGo').textContent='Create';$('#qGo').disabled=!r.title;
+  const ep=r.parent&&byId(r.parent);
+  box.innerHTML=`<p class="qt${r.title?'':' none'}">${r.title?esc(r.title):'Title is empty: say what to do'}</p><div class="qchips">`+
+    (r.epic?c('Type','Epic'):'')+c('Board',QSP[r.space]||'Work')+(r.area?c('Area',esc(r.area)):'')+(ep?c('Epic',esc(KEY(ep)+' '+ep.title)):'')+
+    c('Due',r.due?qFmt(r.due):'none')+c('Priority',picon(r.pri||'medium')+' '+PRI[r.pri||'medium'])+(r.who&&r.who!=='Я'?c('Who',esc(r.who)):'')+
+    (r.status?c('Status',r.status==='doing'?'In progress':'On hold'):'')+(r.focus?c('Focus','yes'):'')+(r.tags.length?c('Tags',esc(r.tags.join(', '))):'')+
+    `</div>${r.desc?`<p class="qd">${esc(r.desc)}</p>`:''}`}
+const QSR=window.SpeechRecognition||window.webkitSpeechRecognition;let qaSRok=!!QSR;
+function qaHint(t){$('#qHint').textContent=t||(qaSRok?'Tap the mic and speak. You can also type or use the mic on your keyboard.':'Use the mic on your keyboard to dictate, or just type.')}
+function qaStop(){if(qaRec){try{qaRec.stop()}catch(e){}}qaRec=null;$('#qMic').classList.remove('on')}
+function qaListen(){
+  if(qaRec){qaStop();return}
+  if(!qaSRok){$('#qText').focus();qaHint();return}
+  let rec;try{rec=new QSR()}catch(e){qaSRok=false;$('#qText').focus();qaHint();return}
+  qaRec=rec;rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
+  const cur=$('#qText').value.trim();qaBase=cur?cur+' ':'';
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('#qText').value=qaBase+t.trim();qaRender()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){qaSRok=false;qaHint('Voice input isn’t available here. Use the mic on your keyboard instead.');$('#qText').focus()}else if(e.error==='no-speech')qaHint('Didn’t hear anything. Tap the mic and try again.');qaStop()};
+  rec.onend=()=>{if(qaRec===rec)qaStop()};
+  try{rec.start();$('#qMic').classList.add('on');qaHint('Listening… tap the mic again to stop.')}catch(e){qaStop();qaSRok=false;qaHint();$('#qText').focus()}}
+function qaOpen(){$('#qText').value='';qaHint();qaRender();$('#qveil').classList.add('open');if(qaSRok)qaListen();else setTimeout(()=>$('#qText').focus(),50)}
+function qaClose(){qaStop();$('#qveil').classList.remove('open')}
+async function qaCreate(){qaStop();const r=QA.parse($('#qText').value,qaCtx());
+  if(r.kind==='shop'){if(!r.items.length)return;qaClose();for(const title of r.items){const x={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,status:'order',at:Date.now()};shop.push(x);shopSave(x)}render();toast(r.items.length>1?`Added ${r.items.length} items to Shopping`:`Added to Shopping: ${r.items[0]}`);return}
+  if(!r.title){$('#qText').focus();return}
+  qaClose();const id=Math.max(0,...tasks.map(t=>t.id))+1;
+  const t={id,title:r.title,desc:r.desc||'',area:r.area||'',who:r.who||'Я',status:'todo',pri:r.pri||'medium',due:r.due||'',tags:r.tags,blockedBy:[],epic:r.epic,parent:r.epic?0:(r.parent||0),space:r.space};
+  tasks.push(t);render();await persist(t);
+  if(r.status)move(id,r.status);if(r.focus)setFocus(id,true);
+  toast(`Created ${KEY(t)}${['work','personal','job'].includes(tab)&&tab!==r.space?' in '+QSP[r.space]:''}`)}
+$('#qBtn').addEventListener('click',qaOpen);$('#qBtnShop').addEventListener('click',qaOpen);
+$('#qText').addEventListener('input',()=>{if(qaRec){qaStop();qaHint()}qaRender()});
+$('#qText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();qaCreate()}});
+$('#qMic').addEventListener('click',qaListen);
+$('#qform').addEventListener('submit',e=>{e.preventDefault();qaCreate()});
+$('#qCancel').addEventListener('click',qaClose);
+$('#qveil').addEventListener('click',e=>{if(e.target.id==='qveil')qaClose()});
+$('#qEdit').addEventListener('click',()=>{const r=QA.parse($('#qText').value,qaCtx());qaClose();
+  openForm(null,{title:r.title,desc:r.desc,area:r.area,who:r.who||'Я',status:r.status||'todo',pri:r.pri||'medium',due:r.due,tags:r.tags,epic:r.epic,parent:r.epic?0:r.parent,space:r.space})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qveil').classList.contains('open')){e.stopImmediatePropagation();qaClose()}},true);
+
 {const tl=today.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});$('#todayLbl').textContent=tl;
  const ck=$('#clock'),tick=()=>{const d=new Date();ck.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};tick();setInterval(tick,1000)}
 const finN=v=>{const n=+String(v).replace(/[^\d]/g,'');return n>0?n:0};const finS=v=>{const t=String(v).trim(),n=finN(t);return /^[-−]/.test(t)?-n:n};

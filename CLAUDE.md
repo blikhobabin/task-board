@@ -39,3 +39,9 @@ Focus, Daily, Work, Calendar | Personal, Job Search (Tasks / Vacancy tracker / C
 
 ## Testing
 Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a mock that implements `createClient` → `auth.getSession/signInWithPassword/onAuthStateChange`, `from('docs').select().order().range()`, `upsert`, `delete().eq()`, `channel().on().subscribe()`, `storage.from().upload/remove`, keeping rows in `window.__rows`.
+
+## Quick add (voice)
+- Mic button `#qBtn` (in `.tools`) and `#qBtnShop` (Shopping form) open `#qveil`: textarea + live preview + Create / Edit details.
+- Voice: Web Speech API (`webkitSpeechRecognition`, ru-RU) when available; otherwise the user dictates with the keyboard mic.
+- Parsing is local, no AI: `QA.parse(text, qaCtx())`. Keywords for board, area (existing areas + ALIAS), epic, due, priority, who, status, focus, tags, description; words that stay unrecognised become the title. Board/area/epic words are kept in the title unless they sit at the start, at the end or in their own comma segment.
+- Shopping: phrase starting with «купить…» (and no task signals) or any phrase typed on the Shopping tab → items split by commas / «и».
