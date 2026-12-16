@@ -305,7 +305,10 @@ header .row{max-width:none}
 .strip .fwhen:empty{display:none!important}
 @media(max-width:700px){.strip.tg .sx{padding-right:30px}.strip.tg .sact{padding-top:0}.sepic.nd .spg{display:none}.strip .fwhen.fw-m.sprog{display:flex;align-items:center;gap:8px;align-self:center}.strip{display:flex;flex-wrap:wrap;align-items:flex-start}.sx{flex-basis:calc(100% - 90px)}.sact{width:100%;justify-content:flex-end;order:6}.strip .fwhen.fw-d{display:none}.strip .fwhen.fw-m{display:block;margin-right:auto;align-self:flex-end;line-height:1.1}}
 /* reorder by finger: grab the number/grip, no long press */
-#strips .strip .lead{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;padding:8px 6px;margin:-8px -6px}
+/* Focus list: no numbers. An invisible grab zone in the top-left corner reorders by finger (mouse drags the whole card) */
+#strips .strip{grid-template-columns:minmax(0,1fr) 290px}
+#strips .strip .lead{position:absolute;left:0;top:0;width:56px;height:52px;margin:0;padding:0;z-index:2;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#strips .strip .sx{flex-basis:100%}
 #strips .strip.lift{position:relative;z-index:5;opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.22);transition:none}
 #strips.sorting .strip:not(.lift){transition:transform .15s ease}
 .segbar{display:flex;gap:3px;height:7px}.segbar span{flex:1;border-radius:99px;background:var(--line)}.segbar span.on{background:linear-gradient(90deg,#34c759,#5ed886);box-shadow:0 0 0 1px rgba(52,199,89,.15)}
@@ -933,7 +936,7 @@ function strip(t,i,n){const [w,c]=when(t);
     :`<button class="btn ghost" data-fdo="review" data-f="${t.id}">Review / Hold</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button>`;
   const ep=t.parent&&byId(t.parent),eks=ep?kids(ep.id):[],edn=eks.filter(k=>k.status==='done').length;
   return `<li class="strip tg${t.status==='review'?' review':''}${t.epic?' epic':''}" draggable="true" data-fid="${t.id}" tabindex="0">
-  <span class="lead"><span class="grip" title="Drag to reorder">${GRIP}</span><span class="num">${i+1}</span></span>
+  <span class="lead" aria-hidden="true"></span>
   <div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta"><span class="fst s-${t.status}">${FSTL[t.status]||''}</span> ${KEY(t)} · ${meta(t,true)}</div>${ep?`<div class="sepic${w?'':' nd'}"><span class="ep">Epic · ${KEY(ep)}</span><span class="et">${esc(ep.title)}</span><span class="spg">${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></span></div>`:''}<div class="fwhen fw-d ${c}">${w}</div></div>
   <span class="sact">${ep&&!w?`<span class="fwhen fw-m sprog">${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></span>`:`<span class="fwhen fw-m ${c}">${w}</span>`}${act}</span><button class="ftog on" data-unfocus="${t.id}" role="switch" aria-checked="true" aria-label="Remove from Focus" title="Remove from Focus"><i></i></button></li>`}
 function rstrip(t){const [w,c]=when(t);return `<li class="strip review" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="rv">⟳</span></span><div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div><div class="fwhen fw-d ${c}">${w}</div></div><span class="sact"><span class="fwhen fw-m ${c}">${w}</span><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button></span></li>`}
