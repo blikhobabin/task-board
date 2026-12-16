@@ -233,6 +233,7 @@ header .row{max-width:none}
 .subs{list-style:none;margin:4px 0 0;padding:0;border-top:1px solid var(--line)}
 .subrow{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.35;cursor:pointer}
 .subrow:last-child{border-bottom:0}.subrow .st{flex:1}.subrow em{font-style:normal;color:var(--pink-ink);font-size:11px}.subrow .lbl{color:var(--em-ink);font-size:11px}
+.subrow .ftog{align-self:center}
 .sstart{border:1px solid var(--line);background:var(--glass);border-radius:999px;font-size:11px;padding:0 10px;height:24px;color:var(--em-ink);flex:none}
 .subrow.ok .st{text-decoration:line-through;color:var(--muted)}
 .ck{width:18px;height:18px;flex:none;border-radius:50%;border:1.5px solid var(--muted);background:transparent;font-size:11px;line-height:1;padding:0;color:#fff;display:inline-flex;align-items:center;justify-content:center}
@@ -787,7 +788,7 @@ const kids=id=>tasks.filter(x=>x.parent===id);
 const ord=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.id-b.id;
 let expanded=new Set();
 const SL={doing:'in progress',review:'in review / on hold'};
-function sub(k){const bl=openBlockers(k);return `<li class="subrow${k.status==='done'?' ok':''}" data-sid="${k.id}"><button class="ck" data-ck="${k.id}" aria-label="Mark done">${k.status==='done'?'✓':''}</button><span class="st">${picon(k.pri)} ${KEY(k)} ${esc(k.title)}${SL[k.status]?` <span class="lbl">· ${SL[k.status]}</span>`:''}${bl.length?` <em>· blocked by ${bl.map(b=>KEY(b)).join(', ')}</em>`:''}</span><span class="due${overdue(k)?' over':''}">${k.due?fmt(k.due):''}</span>${k.status==='todo'?`<button class="sstart" data-sstart="${k.id}">Start</button>`:''}</li>`}
+function sub(k){const bl=openBlockers(k);return `<li class="subrow${k.status==='done'?' ok':''}" data-sid="${k.id}"><button class="ck" data-ck="${k.id}" aria-label="Mark done">${k.status==='done'?'✓':''}</button><span class="st">${picon(k.pri)} ${KEY(k)} ${esc(k.title)}${SL[k.status]?` <span class="lbl">· ${SL[k.status]}</span>`:''}${bl.length?` <em>· blocked by ${bl.map(b=>KEY(b)).join(', ')}</em>`:''}</span><span class="due${overdue(k)?' over':''}">${k.due?fmt(k.due):''}</span>${k.status==='todo'?`<button class="sstart" data-sstart="${k.id}">Start</button>`:''}${k.status!=='done'?ftog(k):''}</li>`}
 const segBar=(ks,sm)=>{const n=Math.max(ks.length,1);return `<div class="segbar${sm?' sm':''}" role="img" aria-label="${ks.filter(k=>k.status==='done').length} of ${ks.length} subtasks done">${(()=>{const d=ks.filter(k=>k.status==='done').length;return Array.from({length:n},(_,i)=>`<span class="${i<d?'on':''}"></span>`).join('')})()}</div>`};
 const chips=t=>`<div class="tags">${t.area&&pfx(t)==='A'?`<span class="tag area" title="Area">${esc(t.area)}<button class="tx" data-rmarea="${t.id}" aria-label="Remove area">×</button></span>`:''}${(t.tags||[]).map((g,i)=>`<span class="tag">${esc(g)}<button class="tx" data-rmtag="${t.id}" data-ti="${i}" aria-label="Remove tag">×</button></span>`).join('')}<button class="tadd" data-addtag="${t.id}" aria-label="Add tag" title="Add tag">+</button></div>`;
 function epicCard(t){const ks=kids(t.id).sort(ord),done=ks.filter(k=>k.status==='done').length,pct=ks.length?Math.round(done/ks.length*100):0,open=expanded.has(t.id);
