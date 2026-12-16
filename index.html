@@ -672,6 +672,8 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 }
 /* Home-screen app on iPhone: iOS blurs a strip under the status bar even when the inset is 0, so leave room for it */
 @media(max-width:600px) and (display-mode:standalone){body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + 18px)}}
+/* Touch screens: no row highlight (a tapped row would stay highlighted until the next tap) */
+@media(hover:none){.vtab tbody tr:hover,.vtab tbody tr.hov,.ctab tbody tr:hover{background:none}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
@@ -1222,7 +1224,7 @@ function vSyncRows(){document.querySelectorAll('.vsplit').forEach(sp=>{const [a,
   A.forEach((r,i)=>{const o=B[i];if(!o)return;const h=Math.max(r.getBoundingClientRect().height,o.getBoundingClientRect().height)/(parseFloat(getComputedStyle(document.documentElement).zoom)||1);r.style.height=o.style.height=Math.ceil(h-0.01)+'px'})})}
 {const _r=render;render=function(){const out=_r.apply(this,arguments);vSyncRows();return out}}
 addEventListener('resize',vSyncRows);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(vSyncRows);
-$('#vacView').addEventListener('mouseover',e=>{const r=e.target.closest('[data-vid]');const id=r?r.dataset.vid:'';document.querySelectorAll('#vacView tr.hov').forEach(x=>{if(x.dataset.vid!==id)x.classList.remove('hov')});if(id)document.querySelectorAll(`#vacView tr[data-vid="${CSS.escape(id)}"]`).forEach(x=>x.classList.add('hov'))});
+$('#vacView').addEventListener('mouseover',e=>{if(!matchMedia('(hover:hover)').matches)return;const r=e.target.closest('[data-vid]');const id=r?r.dataset.vid:'';document.querySelectorAll('#vacView tr.hov').forEach(x=>{if(x.dataset.vid!==id)x.classList.remove('hov')});if(id)document.querySelectorAll(`#vacView tr[data-vid="${CSS.escape(id)}"]`).forEach(x=>x.classList.add('hov'))});
 $('#vacView').addEventListener('mouseleave',()=>document.querySelectorAll('#vacView tr.hov').forEach(x=>x.classList.remove('hov')));
 const HH_TASK='trig_01CC1NHr36Rqrv9SrHgwnDkf';
 let vsync=null,vsyncAt=0,vsyncErr='';
