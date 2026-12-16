@@ -667,6 +667,9 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 }
 /* Home-screen app on iPhone: iOS blurs a strip under the status bar even when the inset is 0, so leave room for it */
 @media(max-width:600px) and (display-mode:standalone){body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + 18px)}}
+/* iPhone/iPad (WebKit touch): back to shared (collapsed) borders, as in the first pinned-column version. With separate borders
+   Safari rounds the pinned cells on their own layer and their row lines sit half a pixel off the rest of the row. */
+@supports (-webkit-touch-callout:none){.vtab,.ftab{border-collapse:collapse}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
