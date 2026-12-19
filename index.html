@@ -2264,7 +2264,9 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
       if(ver0&&v&&v!==ver0){try{localStorage.setItem('tb-reload',JSON.stringify({tab,t:Date.now(),pull:1}))}catch(e){}location.reload();return}
       if(v)ver0=v;await freshData()}catch(e){console.warn('refresh',e);ok=false}
     await sleep(Math.max(0,650-(Date.now()-t0)));finish(ok)};
-  const blocked=t=>document.querySelector('.veil.open,#login.open,.tagpop.open')||(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],#strips .lead,.tabbar'));
+  /* no refresh while a popup is open, and not from inside a box that is itself scrolled down (cheat sheet, lists) */
+  const innerScrolled=t=>{for(let e=t;e&&e!==document.body&&e.nodeType===1;e=e.parentElement)if(e.scrollTop>0)return true;return false};
+  const blocked=t=>document.querySelector('.veil.open,#login.open,.tagpop.open,.qhpop.open')||(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],#strips .lead,.tabbar,.qhpop'))||innerScrolled(t);
   addEventListener('touchstart',e=>{if(busy||root.classList.contains('ptr-anim')||e.touches.length!==1||scrollY>0||blocked(e.target)){y0=null;return}
     y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;dir=null;armed=false;holdAt=0},{passive:true});
   addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;
