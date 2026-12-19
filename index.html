@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Task Manager">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#eef1f7" id="themeColor">
 <title>My tasks</title>
 <link rel="preconnect" href="https://jxcrjejwsbdmbievuyee.supabase.co" crossorigin>
@@ -680,6 +680,13 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 @media(hover:none){.vtab tbody tr:hover,.vtab tbody tr.hov,.ctab tbody tr:hover{background:none}}
 @media(max-width:600px){.tabbar{top:calc(env(safe-area-inset-top,0px)/.78 - 4px)}.toolrow{padding-top:10px}}
 @media(max-width:600px) and (display-mode:standalone){.tabbar{top:calc(env(safe-area-inset-top,0px)/.78 + 6px)}}
+/* Home-screen app: the page runs under the status bar (black-translucent), so the tab's own background shows behind the
+   clock and battery. The status bar text is always white there, so light tabs get a soft shade under it. */
+.sbscrim{display:none}
+@media(display-mode:standalone){.sbscrim{display:block;position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 14px);z-index:7;pointer-events:none;
+  background:linear-gradient(rgba(12,14,36,.32),rgba(12,14,36,.12) 70%,rgba(12,14,36,0))}
+  body.mood-evening .sbscrim{display:none}}
+@media(max-width:600px) and (display-mode:standalone){.sbscrim{height:calc(env(safe-area-inset-top,0px)/.78 + 14px)}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
@@ -879,6 +886,7 @@ html.ptr-anim .ptr-in{transition:opacity .3s ease,top .42s cubic-bezier(.2,.8,.2
 <button type="button" class="qfab" id="qFab" title="Quick add: say or type a task, purchase, achievement, income or expense" aria-label="Quick add by voice"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button type="button" class="qhelpb" id="qHelpB" aria-label="Voice commands: what can I say" aria-expanded="false" title="What can I say?">?</button>
 <div class="qhshade" id="qHelpShade" aria-hidden="true"></div>
+<div class="sbscrim" aria-hidden="true"></div>
 <div class="qhpop" id="qHelp" role="dialog" aria-label="Voice commands"><div class="qhhead"><b>Voice commands</b><button type="button" class="qhx-close" id="qHelpX" aria-label="Close">×</button></div><div class="qhx" id="qHelpPop"></div></div>
 <div class="veil" id="cveil"><form class="dlg" id="cform">
   <div class="dhead"><h2 id="cTitle">Company</h2><div class="dhb"><button type="button" class="btn danger" id="cDel">Delete</button><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
