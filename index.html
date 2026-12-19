@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Task Manager">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0c0f33">
+<meta name="theme-color" content="#eef1f7" id="themeColor">
 <title>My tasks</title>
 <link rel="preconnect" href="https://jxcrjejwsbdmbievuyee.supabase.co" crossorigin>
 <script src="vendor/supabase.js" defer onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s)"></script>
@@ -732,16 +732,16 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 <style id="qfab-css">
 /* Quick add: one floating mic button in the bottom-right corner (all tabs except Focus) + a "?" with the voice cheat sheet */
 body{padding-bottom:92px}
-.qfab{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:9;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;
+.qfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;width:52px;height:52px;border-radius:50%;border:0;padding:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0a84ff,#bf5af2);
   box-shadow:0 10px 28px rgba(94,92,230,.42),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
 .qfab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(94,92,230,.5),inset 0 1px 0 rgba(255,255,255,.35)}
 .qfab:active{transform:scale(.94)}
 .qfab svg{display:block}
-.qhelpb{position:fixed;right:calc(max(22px,env(safe-area-inset-right)) + 68px);bottom:calc(22px + env(safe-area-inset-bottom) + 14px);z-index:9;width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;
+.qhelpb{position:fixed;right:calc(max(18px,env(safe-area-inset-right)) + 60px);bottom:calc(18px + env(safe-area-inset-bottom) + 12px);z-index:9;width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;
   font:600 15px/1 inherit;color:var(--muted);border:1px solid var(--edge);background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent}
 .qhelpb:hover,.qhelpb[aria-expanded=true]{color:var(--ink)}
-.qhpop{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom) + 72px);z-index:9;width:min(400px,calc(100vw - 32px));max-height:min(72vh,620px);overflow:auto;display:none;
+.qhpop{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom) + 64px);z-index:9;width:min(400px,calc(100vw - 32px));max-height:min(72vh,620px);overflow:auto;display:none;
   padding:14px 16px 16px;border-radius:20px;border:1px solid var(--edge);background:light-dark(rgba(255,255,255,.9),rgba(34,36,50,.92));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   box-shadow:0 18px 50px rgba(0,0,0,.18),inset 0 1px 0 var(--edge)}
 .qhpop.open{display:block;animation:qhIn .18s ease}
@@ -758,25 +758,27 @@ body{padding-bottom:92px}
 .qhx .qh-k{color:var(--muted);margin-top:4px}
 .qhelp .qhx{margin-top:8px}
 @media(max-width:600px){
-  .qfab{right:16px;bottom:calc(18px + env(safe-area-inset-bottom)/.78);width:62px;height:62px}
-  .qhelpb{right:88px;bottom:calc(18px + env(safe-area-inset-bottom)/.78 + 16px);width:32px;height:32px}
-  .qhpop{right:12px;left:12px;width:auto;bottom:calc(18px + env(safe-area-inset-bottom)/.78 + 74px);max-height:70vh}
-  .toast{bottom:calc(96px + env(safe-area-inset-bottom)/.78)}
+  /* phone: tucked into the corner, just above the home bar */
+  .qfab{right:12px;bottom:calc(env(safe-area-inset-bottom)/.78*.55 + 10px);width:54px;height:54px}
+  .qfab svg{width:24px;height:24px}
+  .qhelpb{right:76px;bottom:calc(env(safe-area-inset-bottom)/.78*.55 + 23px);width:28px;height:28px;font-size:14px}
+  .qhpop{right:12px;left:12px;width:auto;bottom:calc(env(safe-area-inset-bottom)/.78*.55 + 74px);max-height:70vh}
+  .toast{bottom:calc(env(safe-area-inset-bottom)/.78*.55 + 80px)}
 }
 </style>
 <style id="ptr-css">
 /* Pull to refresh (touch screens). The page slides down; in the gap a ring fills as you pull and while you hold,
    then spins while fresh data loads, shows a check, and the page slides back up. */
 .ptr{position:fixed;left:0;right:0;top:0;height:0;z-index:200;pointer-events:none}
-.ptr-in{position:absolute;left:50%;top:0;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;opacity:0;transform:translate(-50%,-50%);
+.ptr-in{position:absolute;left:50%;top:0;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:50%;opacity:0;transform:translate(-50%,-50%);
   background:light-dark(rgba(255,255,255,.78),rgba(40,42,58,.78));box-shadow:0 6px 20px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
 .ptr-in svg{width:30px;height:30px;display:block;flex:none}
 .ptr .tr{stroke:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.14))}
 .ptr .pg{stroke:url(#ptrG)}
 .ptr .ok{opacity:0;transition:opacity .2s}
-.ptr-t{font-size:13px;font-weight:400;color:var(--ink);white-space:nowrap;min-width:118px}
+.ptr-t{display:none}
 .ptr.spin svg{animation:ptrSpin .85s linear infinite}
-.ptr.done .pg{stroke:#34c759}.ptr.done .ok{opacity:1}
+.ptr.done .pg{stroke:#34c759}
 .ptr.fail .pg{stroke:#ff9f0a}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 .ptr-move{transform:translateY(var(--ptr,0px))}
@@ -1462,7 +1464,8 @@ function render(){
   $('#count').innerHTML=days>0?`<b>${days}</b> ${days===1?'day':'days'} to the meeting`:(days===0?'Meeting is <b>today</b>':'Meeting is over');
   const match=t=>(!area||t.area===area)&&(!q||(t.title+' '+t.desc+' '+(t.tags||[]).join(' ')+' '+t.area+' '+KEY(t)).toLowerCase().includes(q));
   const isA=tab==='ach'||tab==='fin';
-  const isD=tab==='daily';document.body.classList.toggle('mood-morning',isD&&daySub==='morning');document.body.classList.toggle('mood-evening',(isD&&daySub==='evening')||['ach','personal','job','shop','fin'].includes(tab));const isC=tab==='calendar'||isD||isA;const isF=tab==='focus',isS=tab==='shop'||isC;
+  const isD=tab==='daily';document.body.classList.toggle('mood-morning',isD&&daySub==='morning');document.body.classList.toggle('mood-evening',(isD&&daySub==='evening')||['ach','personal','job','shop','fin'].includes(tab));
+  {/* the strip behind the clock / battery takes the tab's background colour */const tc=$('#themeColor'),c=getComputedStyle(document.documentElement).backgroundColor;if(tc&&c&&tc.content!==c)tc.content=c}const isC=tab==='calendar'||isD||isA;const isF=tab==='focus',isS=tab==='shop'||isC;
   $('#nDaily').textContent=renderDaily()||'';$('#dailyView').style.display=isD?'block':'none';
   const inTab=isF||isS?tasks:tasks.filter(t=>spaceOf(t)===tab);
   $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
@@ -1913,21 +1916,25 @@ const QSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* iPhone home-screen app: the speech API exists but never returns text, so use the keyboard mic there */
 const qaIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const qaStandalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-let qaSRok=!!QSR&&!(qaIOS&&qaStandalone),qaDog=0;
-function qaHint(t){$('#qMic').style.display=qaSRok?'':'none';$('#qHint').textContent=t||(qaSRok?'Tap the mic and speak. You can also type or use the mic on your keyboard.':'Tap the mic on your keyboard (bottom right) and speak, or just type.')}
+/* iOS: recognition hangs in "continuous" mode, so one phrase per tap there. If it never starts on this device,
+   remember that and use the keyboard mic from then on. */
+let qaSRok=!!QSR&&(()=>{try{return localStorage.getItem('tb-sr-bad')!=='1'}catch(e){return true}})(),qaDog=0;
+const qaSRbad=()=>{qaSRok=false;try{localStorage.setItem('tb-sr-bad','1')}catch(e){}};
+function qaHint(t){$('#qMic').style.display=qaSRok?'':'none';$('#qHint').textContent=t||(qaSRok?'Tap the mic and speak. You can also type or use the mic on your keyboard.':(qaIOS?'Tap 🎤 on the keyboard and speak. No 🎤 key? Turn on Settings → General → Keyboard → Enable Dictation.':'Use the mic on your keyboard, or just type.'))}
 function qaStop(){clearTimeout(qaDog);if(qaRec){try{qaRec.abort()}catch(e){}}qaRec=null;$('#qMic').classList.remove('on')}
 function qaListen(){
   if(qaRec){qaStop();return}
   if(!qaSRok){$('#qText').focus();qaHint();return}
   let rec;try{rec=new QSR()}catch(e){qaSRok=false;$('#qText').focus();qaHint();return}
-  qaRec=rec;rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
+  qaRec=rec;rec.lang='ru-RU';rec.interimResults=true;rec.continuous=!qaIOS;rec.maxAlternatives=1;let started=false;rec.onaudiostart=()=>{started=true};
   const cur=$('#qText').value.trim();qaBase=cur?cur+' ':'';
   let heard=false;
   rec.onresult=e=>{heard=true;clearTimeout(qaDog);let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('#qText').value=qaBase+t.trim();qaRender()};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){qaSRok=false;qaHint('Voice input isn’t available here. Use the mic on your keyboard instead.');$('#qText').focus()}else if(e.error==='no-speech')qaHint('Didn’t hear anything. Tap the mic and try again.');qaStop()};
-  rec.onend=()=>{if(qaRec===rec)qaStop()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){qaSRbad();qaHint('Voice input isn’t available here. Use the mic on your keyboard instead.');$('#qText').focus()}else if(e.error==='no-speech')qaHint('Didn’t hear anything. Tap the mic and try again.');qaStop()};
+  rec.onend=()=>{if(qaRec===rec){qaStop();qaHint(heard?'Got it. Check the preview and tap the button, or tap the mic to say more.':'')}};
   try{rec.start();$('#qMic').classList.add('on');qaHint('Listening… tap the mic again to stop.');
-    qaDog=setTimeout(()=>{if(qaRec===rec&&!heard){qaStop();qaSRok=false;qaHint('Voice input doesn’t respond here. Tap the field and use the mic on your keyboard.')}},6000)}catch(e){qaStop();qaSRok=false;qaHint();$('#qText').focus()}}
+    qaDog=setTimeout(()=>{if(qaRec!==rec||heard)return;if(!started){qaStop();qaSRbad();qaHint('Voice input doesn’t start here. Tap the field and use the mic on your keyboard.');return}
+      qaDog=setTimeout(()=>{if(qaRec===rec&&!heard){qaStop();qaHint('Didn’t catch that. Tap the mic and try again.')}},6000)},4000)}catch(e){qaStop();qaSRok=false;qaHint();$('#qText').focus()}}
 function qaOpen(){$('#qText').value='';qaHint();qaRender();$('#qveil').classList.add('open');if(qaSRok)qaListen();else $('#qText').focus()}
 function qaClose(){qaStop();$('#qveil').classList.remove('open')}
 async function qaCreate(){qaStop();const r=QA.any($('#qText').value,qaCtx());
