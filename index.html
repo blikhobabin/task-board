@@ -734,6 +734,14 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 .qhelp p{margin:8px 0}.qex{color:var(--muted)}
 @media(max-width:600px){.qhelp dl{grid-template-columns:1fr}.qhelp dt{margin-top:6px}}
 </style>
+<style id="conf-css">
+/* small "Are you sure?" dialog */
+.confveil{align-items:center}
+.confdlg{width:min(380px,100%);padding:22px 22px 18px;text-align:left}
+.confdlg h2{margin:0 0 8px;font-size:18px}
+.confdlg p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.45}
+.confb{display:flex;justify-content:flex-end;gap:8px}.confb .btn{margin:0!important}
+</style>
 <style id="qfab-css">
 /* Quick add: one floating mic button in the bottom-right corner (all tabs except Focus) + a "?" with the voice cheat sheet */
 body{padding-bottom:92px}
@@ -886,6 +894,10 @@ html.ptr-anim .ptr-in{transition:opacity .3s ease,top .42s cubic-bezier(.2,.8,.2
 <div class="qhshade" id="qHelpShade" aria-hidden="true"></div>
 <div class="sbscrim" aria-hidden="true"></div>
 <div class="qhpop" id="qHelp" role="dialog" aria-label="Voice commands"><div class="qhhead"><b>Voice commands</b><button type="button" class="qhx-close" id="qHelpX" aria-label="Close">×</button></div><div class="qhx" id="qHelpPop"></div></div>
+<div class="veil confveil" id="confveil"><div class="dlg confdlg" role="alertdialog" aria-modal="true" aria-labelledby="confT" aria-describedby="confM">
+  <h2 id="confT"></h2><p id="confM"></p>
+  <div class="confb"><button type="button" class="btn ghost" id="confNo">Cancel</button><button type="button" class="btn danger" id="confYes">Delete</button></div>
+</div></div>
 <div class="veil" id="cveil"><form class="dlg" id="cform">
   <div class="dhead"><h2 id="cTitle">Company</h2><div class="dhb"><button type="button" class="btn danger" id="cDel">Delete</button><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
   <div class="two">
@@ -1981,10 +1993,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qveil').classLi
  const ck=$('#clock'),tick=()=>{const d=new Date();ck.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};tick();setInterval(tick,1000)}
 const finN=v=>{const n=Math.round(+String(v).replace(/[\s\u00a0\u202f]/g,'').replace(',','.').replace(/[^\d.]/g,'')||0);return n>0?n:0};const finS=v=>{const t=String(v).trim(),n=finN(t);return /^[-−]/.test(t)?-n:n};
 async function saveSched(){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc('finance/schedule').set(JSON.parse(JSON.stringify(fin)))}catch(e){toast('Couldn’t save the schedule')}}
+/* askConfirm({title,text,ok}) → Promise<boolean>: the red button = yes; Esc / Cancel / tap outside = no. Cancel has the focus, so Enter cancels. */
+function askConfirm(o){return new Promise(res=>{const v=$('#confveil');$('#confT').textContent=o.title||'Are you sure?';$('#confM').textContent=o.text||'';$('#confYes').textContent=o.ok||'Delete';
+  const done=ok=>{v.classList.remove('open');document.removeEventListener('keydown',key,true);$('#confYes').onclick=$('#confNo').onclick=v.onclick=null;res(ok)};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();done(false)}};
+  $('#confYes').onclick=()=>done(true);$('#confNo').onclick=()=>done(false);v.onclick=e=>{if(e.target===v)done(false)};
+  document.addEventListener('keydown',key,true);v.classList.add('open');setTimeout(()=>$('#confNo').focus(),30)})}
 function finCommit(val){const ed=finEdit;finEdit=null;if(!ed||!fin){render();return}const n=finN(val);
   if(ed.tot){const l=fin.loans.find(x=>x.k===ed.tot);if(l)l.total=n}
   else if(ed.inc){let r=fin.rows.find(x=>x.d===ed.inc);if(!r){r={d:ed.inc,inc:0,mark:{},pay:{}};fin.rows.push(r);fin.rows.sort((a,b)=>a.d<b.d?-1:1)}r.inc=finS(val)}
-  else{let r=fin.rows.find(x=>x.d===ed.iso);if(!r){r={d:ed.iso,inc:0,mark:{},pay:{}};fin.rows.push(r);fin.rows.sort((a,b)=>a.d<b.d?-1:1)}
+  else{let r=fin.rows.find(x=>x.d===ed.iso);
+    const had=r&&((r.pay&&r.pay[ed.k])||(r.mark&&r.mark[ed.k]));
+    if(!n&&had){/* clearing a loan payment: ask first */render();const l=(fin.loans||[]).find(x=>x.k===ed.k)||{};const amt=r.pay&&r.pay[ed.k];
+      askConfirm({title:'Delete this payment?',text:`${l.bank||l.name||'Loan'}${l.name&&l.bank&&l.name!==l.bank?' · '+l.name:''}, ${fmt(ed.iso)}${amt?': '+rub(amt)+' ₽':''}. It will disappear from the schedule and the balance forecast.`,ok:'Delete payment'})
+        .then(ok=>{if(!ok)return;r.pay=r.pay||{};r.mark=r.mark||{};delete r.pay[ed.k];delete r.mark[ed.k];render();saveSched();toast('Payment deleted')});return}
+    if(!r){r={d:ed.iso,inc:0,mark:{},pay:{}};fin.rows.push(r);fin.rows.sort((a,b)=>a.d<b.d?-1:1)}
     r.pay=r.pay||{};r.mark=r.mark||{};if(n)r.pay[ed.k]=n;else delete r.pay[ed.k];delete r.mark[ed.k]}
   render();saveSched()}
 $('#finView').addEventListener('keydown',e=>{if(e.target.id!=='finEd')return;if(e.key==='Enter'){e.preventDefault();finCommit(e.target.value)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finEdit=null;render()}});
