@@ -748,12 +748,12 @@ body{padding-bottom:92px}
 .qhelpb{position:fixed;right:calc(max(18px,env(safe-area-inset-right)) + 60px);bottom:calc(18px + env(safe-area-inset-bottom) + 12px);z-index:9;width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;
   font:600 15px/1 inherit;color:var(--muted);border:1px solid var(--edge);background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent}
 .qhelpb:hover,.qhelpb[aria-expanded=true]{color:var(--ink)}
-.qhpop{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom) + 64px);z-index:9;width:min(400px,calc(100vw - 32px));max-height:min(72vh,620px);overflow:auto;display:none;
+.qhpop{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom) + 64px);z-index:9;width:min(400px,calc(100vw - 32px));max-height:min(72vh,620px);overflow:auto;display:none;
   padding:14px 16px 16px;border-radius:20px;border:1px solid var(--edge);background:light-dark(rgba(255,255,255,.9),rgba(34,36,50,.92));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   box-shadow:0 18px 50px rgba(0,0,0,.18),inset 0 1px 0 var(--edge)}
 .qhpop.open{display:block;animation:qhIn .18s ease}
 /* the page behind the cheat sheet is dimmed and blurred so the card stands out */
-.qhshade{position:fixed;inset:0;z-index:8;display:none;background:light-dark(rgba(20,22,40,.18),rgba(0,0,0,.35));-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%)}
+.qhshade{touch-action:none;position:fixed;inset:0;z-index:8;display:none;background:light-dark(rgba(20,22,40,.18),rgba(0,0,0,.35));-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%)}
 .qhshade.open{display:block;animation:qhFade .18s ease}
 @keyframes qhFade{from{opacity:0}to{opacity:1}}
 @keyframes qhIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -2238,6 +2238,17 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
 })();
 
 
+/* ===== New version check. GitHub Pages lets phones keep index.html for 10 minutes, so after a deploy the app could run old code.
+   The running page knows its own Last-Modified (document.lastModified); if the server has a newer one, load again past the cache. */
+const docLM=Date.parse(document.lastModified)||0;
+const appOutdated=()=>fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{const lm=Date.parse(r.headers.get('last-modified')||'')||0;return lm>docLM+1000}).catch(()=>false);
+const freshUrl=()=>location.pathname+'?v='+Date.now().toString(36)+location.hash;
+setTimeout(async()=>{if(!await appOutdated())return;
+  let n=0;try{const g=JSON.parse(sessionStorage.getItem('tb-upd')||'{}');n=g.t&&Date.now()-g.t<300000?g.n:0;sessionStorage.setItem('tb-upd',JSON.stringify({t:Date.now(),n:n+1}))}catch(e){}
+  if(n>=2)return;/* never loop */
+  if(document.querySelector('.veil.open')||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))return;
+  try{localStorage.setItem('tb-reload',JSON.stringify({tab,t:Date.now()}))}catch(e){}location.replace(freshUrl())},2500);
+
 /* ===== Pull to refresh (phone / tablet, also as a Home Screen app where Safari has no reload button) =====
    Pull past TH and hold ~0.45 s, or pull far (TH2). Gestures that start on the tab bar or go sideways are ignored.
    Refresh = fetch all data again (no page reload); a full reload happens only when a new version of the app is out. */
@@ -2251,9 +2262,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
   const inn=el.firstChild,pg=el.querySelector('.pg'),lab=el.querySelector('.ptr-t'),C=2*Math.PI*10.5;pg.style.strokeDasharray=C;pg.style.strokeDashoffset=C;
   const TH=183,TH2=283,HOLD=450,REF=64,sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const shiftOf=d=>d<=180?d*0.45:Math.min(140,81+(d-180)*0.3);
-  let y0=null,x0=0,dy=0,dir=null,armed=false,holdAt=0,raf=0,busy=false,movers=[],ver0='';
-  const verNow=()=>fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):'').catch(()=>'');
-  setTimeout(()=>verNow().then(v=>{ver0=v}),4000);
+  let y0=null,x0=0,dy=0,dir=null,armed=false,holdAt=0,raf=0,busy=false,movers=[];
   const grab=()=>{movers=[...document.body.children].filter(x=>!/^(SCRIPT|STYLE|LINK)$/.test(x.tagName)&&getComputedStyle(x).position!=='fixed');movers.forEach(x=>x.classList.add('ptr-move'))};
   const release=()=>{movers.forEach(x=>x.classList.remove('ptr-move'));movers=[];root.style.removeProperty('--ptr');root.classList.remove('ptr-anim')};
   const padTop=()=>parseFloat(getComputedStyle(document.body).paddingTop)||0;
@@ -2268,9 +2277,8 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
   const freshData=()=>Promise.race([(async()=>{for(let i=0;i<300&&!(db&&db.refresh);i++)await sleep(50);if(!db||!db.refresh)throw new Error('no store');return db.refresh()})(),sleep(15000).then(()=>{throw new Error('timeout')})]);
   const refreshing=()=>{busy=true;root.classList.add('ptr-anim');place(REF);el.classList.add('spin');ring(0.28);lab.textContent='Refreshing…'};
   const run=async()=>{refreshing();const t0=Date.now();let ok=true;
-    try{const v=await verNow();
-      if(ver0&&v&&v!==ver0){try{localStorage.setItem('tb-reload',JSON.stringify({tab,t:Date.now(),pull:1}))}catch(e){}location.reload();return}
-      if(v)ver0=v;await freshData()}catch(e){console.warn('refresh',e);ok=false}
+    try{if(await appOutdated()){try{localStorage.setItem('tb-reload',JSON.stringify({tab,t:Date.now(),pull:1}))}catch(e){}location.replace(freshUrl());return}
+      await freshData()}catch(e){console.warn('refresh',e);ok=false}
     await sleep(Math.max(0,650-(Date.now()-t0)));finish(ok)};
   /* no refresh while a popup is open, and not from inside a box that is itself scrolled down (cheat sheet, lists) */
   const innerScrolled=t=>{for(let e=t;e&&e!==document.body&&e.nodeType===1;e=e.parentElement)if(e.scrollTop>0)return true;return false};
