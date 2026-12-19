@@ -56,3 +56,8 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 ## Company logos
 - `vacancies/*.logo` holds a path like `logos/<hh logo id>.png`; the files live in `logos/` in this repo (72×72 PNG).
 - hh.ru blocks hot-linking its logo URLs for visitors without hh cookies, and api.hh.ru answers 403 to anonymous calls, so logos are saved into the repo instead of linking to hh.
+
+## Pull to refresh (touch screens)
+- Pull past ~183px and hold 0.45 s, or pull ~283px. Ignored on the tab bar and for sideways swipes.
+- The page (body children that are not fixed) slides down via `.ptr-move` + `--ptr`; the `.ptr` pill shows progress / spinner / check.
+- Refresh is soft: `db.refresh()` re-fetches all docs. A full `location.reload()` only when the HEAD ETag of index.html changed (new version); then `tb-reload` in localStorage brings back the same tab and the pulled look until data is in.
