@@ -745,6 +745,10 @@ body{padding-bottom:92px}
   padding:14px 16px 16px;border-radius:20px;border:1px solid var(--edge);background:light-dark(rgba(255,255,255,.9),rgba(34,36,50,.92));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   box-shadow:0 18px 50px rgba(0,0,0,.18),inset 0 1px 0 var(--edge)}
 .qhpop.open{display:block;animation:qhIn .18s ease}
+/* the page behind the cheat sheet is dimmed and blurred so the card stands out */
+.qhshade{position:fixed;inset:0;z-index:8;display:none;background:light-dark(rgba(20,22,40,.18),rgba(0,0,0,.35));-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%)}
+.qhshade.open{display:block;animation:qhFade .18s ease}
+@keyframes qhFade{from{opacity:0}to{opacity:1}}
 @keyframes qhIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .qhhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .qhhead b{font-size:15px}
@@ -874,6 +878,7 @@ html.ptr-anim .ptr-in{transition:opacity .3s ease,top .42s cubic-bezier(.2,.8,.2
 </form></div>
 <button type="button" class="qfab" id="qFab" title="Quick add: say or type a task, purchase, achievement, income or expense" aria-label="Quick add by voice"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button type="button" class="qhelpb" id="qHelpB" aria-label="Voice commands: what can I say" aria-expanded="false" title="What can I say?">?</button>
+<div class="qhshade" id="qHelpShade" aria-hidden="true"></div>
 <div class="qhpop" id="qHelp" role="dialog" aria-label="Voice commands"><div class="qhhead"><b>Voice commands</b><button type="button" class="qhx-close" id="qHelpX" aria-label="Close">×</button></div><div class="qhx" id="qHelpPop"></div></div>
 <div class="veil" id="cveil"><form class="dlg" id="cform">
   <div class="dhead"><h2 id="cTitle">Company</h2><div class="dhb"><button type="button" class="btn danger" id="cDel">Delete</button><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
@@ -1881,8 +1886,8 @@ const QA_HELP=`<p class="qh-tip">Say it in your own words, in any order. Commas 
   <div class="qh-k">«Откликнулся» marks it Applied, otherwise To apply. Channel: hh, getmatch, LinkedIn, Telegram.</div></section>
 <section style="--qc:#5e5ce6"><h4><i></i>Company tracker</h4><span class="qh-ex">«Проверил Озон»</span><div class="qh-k">Marks the company’s career site as checked today.</div></section>`;
 $('#qHelpIn').innerHTML=QA_HELP;$('#qHelpPop').innerHTML=QA_HELP;
-function qhClose(){$('#qHelp').classList.remove('open');$('#qHelpB').setAttribute('aria-expanded','false')}
-$('#qHelpB').addEventListener('click',e=>{e.stopPropagation();const o=!$('#qHelp').classList.contains('open');$('#qHelp').classList.toggle('open',o);$('#qHelpB').setAttribute('aria-expanded',String(o))});
+function qhClose(){$('#qHelp').classList.remove('open');$('#qHelpShade').classList.remove('open');$('#qHelpB').setAttribute('aria-expanded','false')}
+$('#qHelpB').addEventListener('click',e=>{e.stopPropagation();const o=!$('#qHelp').classList.contains('open');$('#qHelp').classList.toggle('open',o);$('#qHelpShade').classList.toggle('open',o);$('#qHelpB').setAttribute('aria-expanded',String(o))});
 $('#qHelpX').addEventListener('click',qhClose);
 document.addEventListener('click',e=>{if($('#qHelp').classList.contains('open')&&!e.target.closest('#qHelp,#qHelpB'))qhClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')qhClose()});
