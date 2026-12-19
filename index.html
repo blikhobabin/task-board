@@ -733,8 +733,10 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 .qhelp dt{font-weight:600;color:var(--muted)}.qhelp dd{margin:0}
 .qhelp p{margin:8px 0}.qex{color:var(--muted)}
 @media(max-width:600px){.qhelp dl{grid-template-columns:1fr}.qhelp dt{margin-top:6px}}
-#fBal[type=number],.fein[type=number]{-moz-appearance:textfield;appearance:textfield}
-#fBal::-webkit-inner-spin-button,#fBal::-webkit-outer-spin-button,.fein::-webkit-inner-spin-button,.fein::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.fpm{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);font:600 15px/1 inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.fpm:active{transform:scale(.94)}
+.fpmw{display:flex;align-items:center;gap:6px}.fpmw .fein{min-width:0;flex:1}
+.fpw:has(.fpm){display:inline-flex;align-items:center}.fpw .fpm{margin-right:6px;width:34px;height:34px;border-radius:10px;font-size:17px}
 </style>
 <style id="qfab-css">
 /* Quick add: one floating mic button in the bottom-right corner (all tabs except Focus) + a "?" with the voice cheat sheet */
@@ -1213,13 +1215,13 @@ function renderFin(){
   const rowsHtml=byM.map(g=>{const open=finOpen.has(g.m);const tot=k=>g.days.reduce((a,x)=>a+((x.r.pay||{})[k]||0),0);
     const totAll=g.days.reduce((a,x)=>a+x.paySum,0),inc=g.days.reduce((a,x)=>a+(+x.r.inc||0),0),endB=g.days[g.days.length-1].bal;
     return `<tr class="fmon" data-fm="${g.m}"><th scope="row"><span class="chev">${open?'▾':'▸'}</span>${mname(g.m)}</th><td class="fn">${cell(totAll)}</td>${L.map(l=>`<td class="fn">${cell(tot(l.k))}</td>`).join('')}<td class="fn ${inc<0?'neg':'pos'}">${inc?rubS(inc):''}</td><td class="fn ${endB<0?'neg':''}">${rubS(endB)}</td></tr>`+
-    (open?g.days.filter(x=>!fp.hide||x.iso===TODAY||x.paySum||x.r.inc||Object.keys(x.r.mark||{}).length).map(x=>{const dd=new Date(x.iso+'T00:00');return `<tr class="fday${x.iso===TODAY?' today':''}${dd.getDay()%6===0?' wk':''}"><th scope="row">${dd.getDate()} <small>${dd.toLocaleDateString('ru-RU',{weekday:'short'})}</small></th><td class="fn">${cell(x.paySum)}</td>${L.map(l=>{const v=(x.r.pay||{})[l.k],mk=(x.r.mark||{})[l.k];if(finEdit&&finEdit.iso===x.iso&&finEdit.k===l.k)return `<td class="fn fed"><input class="fein" id="finEd" inputmode="numeric" value="${v?rub(v):''}" aria-label="Payment, rubles"></td>`;return `<td class="fn fcell${v?' paid':''}" data-fe="${x.iso}|${l.k}" title="Click to edit">${v?rub(v):mk?`<span class="fmark" title="Payment due, amount not set">${esc(mk)}</span>`:''}</td>`}).join('')}${finEdit&&finEdit.inc===x.iso?`<td class="fn fed"><input class="fein" id="finEd" type="number" step="1" value="${x.r.inc?Math.round(x.r.inc):''}" aria-label="Income or expense, rubles (minus for expense)"></td>`:`<td class="fn fcell ${x.r.inc<0?'neg':'pos'}" data-fi="${x.iso}" title="Click to edit. Use a minus for an expense">${x.r.inc?rubS(x.r.inc):''}</td>`}<td class="fn ${x.bal<0?'neg':''}">${rubS(x.bal)}</td></tr>`}).join(''):'')}).join('');
+    (open?g.days.filter(x=>!fp.hide||x.iso===TODAY||x.paySum||x.r.inc||Object.keys(x.r.mark||{}).length).map(x=>{const dd=new Date(x.iso+'T00:00');return `<tr class="fday${x.iso===TODAY?' today':''}${dd.getDay()%6===0?' wk':''}"><th scope="row">${dd.getDate()} <small>${dd.toLocaleDateString('ru-RU',{weekday:'short'})}</small></th><td class="fn">${cell(x.paySum)}</td>${L.map(l=>{const v=(x.r.pay||{})[l.k],mk=(x.r.mark||{})[l.k];if(finEdit&&finEdit.iso===x.iso&&finEdit.k===l.k)return `<td class="fn fed"><input class="fein" id="finEd" inputmode="numeric" value="${v?rub(v):''}" aria-label="Payment, rubles"></td>`;return `<td class="fn fcell${v?' paid':''}" data-fe="${x.iso}|${l.k}" title="Click to edit">${v?rub(v):mk?`<span class="fmark" title="Payment due, amount not set">${esc(mk)}</span>`:''}</td>`}).join('')}${finEdit&&finEdit.inc===x.iso?`<td class="fn fed"><span class="fpmw"><button type="button" class="fpm" data-fpm="inc" aria-label="Switch between income and expense">±</button><input class="fein" id="finEd" inputmode="numeric" value="${x.r.inc?rubS(x.r.inc):''}" aria-label="Income or expense, rubles (minus for expense)"></span></td>`:`<td class="fn fcell ${x.r.inc<0?'neg':'pos'}" data-fi="${x.iso}" title="Click to edit. Use a minus for an expense">${x.r.inc?rubS(x.r.inc):''}</td>`}<td class="fn ${x.bal<0?'neg':''}">${rubS(x.bal)}</td></tr>`}).join(''):'')}).join('');
   $('#finView').innerHTML=`
   <section class="fup"><h2>Next 7 days</h2>
     ${up.length?`<div class="fcards">${up.map(u=>`<div class="fpay${u.x.iso===TODAY?' now':''}">${badge(u.l)}<div class="fpx"><div class="fpn">${esc(u.l.bank)}</div><div class="fpd">${rel(u.x.iso)} · ${fmt(u.x.iso)}</div></div><div class="fpa">${u.amt?rub(u.amt)+' ₽':'<span class="fmark">amount not set</span>'}</div></div>`).join('')}</div>`:'<p class="fempty">No loan payments in the next 7 days.</p>'}
     ${inc7.length?`<p class="finc">${inc7.map(x=>`<span class="${x.r.inc<0?'neg':'pos'}">${x.r.inc<0?'Expense':'Income'} ${rubS(x.r.inc)} ₽ · ${fmt(x.iso)}</span>`).join('')}</p>`:''}</section>
   <section class="fparams">
-    <label class="fpbal ${(days[0]?days[0].bal:0)<0?'neg':'pos'}"><span>Balance today</span><span class="fpw"><input ${fBalEd?`type="number" step="1" value="${days[0]?Math.round(days[0].bal):''}"`:`type="text" inputmode="numeric" value="${days[0]?rubS(days[0].bal):''}"`} id="fBal" aria-label="Balance today, rubles"><i>₽</i></span></label>
+    <label class="fpbal ${(days[0]?days[0].bal:0)<0?'neg':'pos'}"><span>Balance today</span><span class="fpw"><button type="button" class="fpm" data-fpm="bal" aria-label="Change the sign of the balance">±</button><input type="text" inputmode="numeric" id="fBal" value="${days[0]?rubS(days[0].bal):''}" aria-label="Balance today, rubles"><i>₽</i></span></label>
     <label><span>Daily spend</span><span class="fpw"><input type="text" inputmode="numeric" id="fDaily" value="${rub(+fp.daily||0)}" aria-label="Daily spend, rubles"><i>₽</i></span></label>
   </section>
   ${finChart(days)}
@@ -1999,11 +2001,13 @@ $('#finView').addEventListener('click',e=>{if(e.target.id==='finEd')return;const
 });
 $('#finView').addEventListener('change',e=>{if(e.target.id==='fHide'){fp.hide=e.target.checked;render();saveFin();return}
 });
-/* Balance can be negative: while editing, the field is a number input, which gives the iPhone keyboard with a minus */
-const fBalEdit=el=>{if(!el||el.id!=='fBal'||el.type==='number')return;fBalEd=true;const n=fpNum(el.value);el.type='number';el.step='1';el.value=n==null?'':String(n)};
-$('#finView').addEventListener('pointerdown',e=>fBalEdit(e.target));
-$('#finView').addEventListener('focusin',e=>fBalEdit(e.target));
-$('#finView').addEventListener('focusout',e=>{if(e.target.id!=='fBal')return;fBalEd=false;setTimeout(()=>{if(document.activeElement&&document.activeElement.id==='fBal')return;render()},0)});
+/* iPhone's number pad has no minus key: a ± button flips the sign. It keeps the focus, so the keyboard stays open. */
+$('#finView').addEventListener('pointerdown',e=>{if(e.target.closest('.fpm'))e.preventDefault()});
+$('#finView').addEventListener('mousedown',e=>{if(e.target.closest('.fpm'))e.preventDefault()});
+$('#finView').addEventListener('click',e=>{const b=e.target.closest('.fpm');if(!b)return;e.stopPropagation();
+  const el=b.dataset.fpm==='bal'?$('#fBal'):$('#finEd');if(!el)return;const v=String(el.value).trim();
+  el.value=/^[-−]/.test(v)?v.replace(/^[-−]\s*/,''):'−'+v;el.dispatchEvent(new Event('input',{bubbles:true}));
+  if(document.activeElement!==el&&b.dataset.fpm==='inc')el.focus()},true);
 let fpT=null;const fpNum=v=>{v=String(v).replace(/−/g,'-').replace(/[^\d-]/g,'');const neg=v.startsWith('-');v=v.replace(/-/g,'');return v===''?null:(neg?-1:1)*+v};
 $('#finView').addEventListener('input',e=>{const el=e.target;if(el.id!=='fBal'&&el.id!=='fDaily')return;
   const n=fpNum(el.value);const raw=String(el.value).trim();
