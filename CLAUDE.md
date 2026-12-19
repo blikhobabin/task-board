@@ -41,10 +41,10 @@ Focus, Daily, Work, Calendar | Personal, Job Search (Tasks / Vacancy tracker / C
 Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a mock that implements `createClient` → `auth.getSession/signInWithPassword/onAuthStateChange`, `from('docs').select().order().range()`, `upsert`, `delete().eq()`, `channel().on().subscribe()`, `storage.from().upload/remove`, keeping rows in `window.__rows`.
 
 ## Quick add (voice)
-- Mic button `#qBtn` (in `.tools`) and `#qBtnShop` (Shopping form) open `#qveil`: textarea + live preview + Create / Edit details.
-- Voice: Web Speech API (`webkitSpeechRecognition`, ru-RU) when available; otherwise the user dictates with the keyboard mic.
-- Parsing is local, no AI: `QA.parse(text, qaCtx())`. Keywords for board, area (existing areas + ALIAS), epic, due, priority, who, status, focus, tags, description; words that stay unrecognised become the title. Board/area/epic words are kept in the title unless they sit at the start, at the end or in their own comma segment.
-- Shopping: phrase starting with «купить…» (and no task signals) or any phrase typed on the Shopping tab → items split by commas / «и».
+- One floating mic button `#qFab` (bottom-right, every tab except Focus) opens `#qveil`: textarea + live preview + Create. `#qHelpB` ("?") opens the cheat sheet `#qHelp`; the same text (`QA_HELP`) sits in the dialog under "What can I say?".
+- Voice: Web Speech API (`webkitSpeechRecognition`, ru-RU) when it works; in the iPhone home-screen app the keyboard mic is used instead.
+- Parsing is local, no AI. `QA.any(text, qaCtx())` picks the target: company check («проверил Озон») → vacancy («вакансия …», «откликнулся на вакансию …») → achievement («ачивка …», «получил ачивку …»; default on the Achievements tab) → money (needs an amount: «доход/зарплата/премия …» = income, «расход/потратил …» = expense, both added to that day's `inc` in finance/schedule; «баланс/остаток …» = today's balance in finance/params) → otherwise `QA.parse` (tasks / shopping).
+- `QA.parse`: keywords for board, area (existing areas + ALIAS), epic, due, priority, who, status, focus, tags, description; leftover words become the title. Shopping: «купить …» or any phrase on the Shopping tab.
 
 ## Tables with a fixed first column (Vacancies, Financial)
 - Do NOT use `position:sticky` on table cells: on iPhone the sticky cells are drawn on their own layer and row lines drift by half a pixel.

@@ -703,7 +703,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 .qbtn{width:36px;min-width:36px;padding:0!important;flex:none;color:var(--ink)}
 .qbtn svg{display:block}
 .shopadd .qbtn{height:36px}
-.tools .qbtn{margin-left:auto}.tools .qbtn+#add{margin-left:0}
+
 .qdlg{width:min(600px,100%)}
 .qin{position:relative}
 .qin textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;padding:12px 56px 12px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
@@ -726,6 +726,43 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 .qhelp dt{font-weight:600;color:var(--muted)}.qhelp dd{margin:0}
 .qhelp p{margin:8px 0}.qex{color:var(--muted)}
 @media(max-width:600px){.qhelp dl{grid-template-columns:1fr}.qhelp dt{margin-top:6px}}
+#fBal[type=number],.fein[type=number]{-moz-appearance:textfield;appearance:textfield}
+#fBal::-webkit-inner-spin-button,#fBal::-webkit-outer-spin-button,.fein::-webkit-inner-spin-button,.fein::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+</style>
+<style id="qfab-css">
+/* Quick add: one floating mic button in the bottom-right corner (all tabs except Focus) + a "?" with the voice cheat sheet */
+body{padding-bottom:92px}
+.qfab{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:9;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0a84ff,#bf5af2);
+  box-shadow:0 10px 28px rgba(94,92,230,.42),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
+.qfab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(94,92,230,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.qfab:active{transform:scale(.94)}
+.qfab svg{display:block}
+.qhelpb{position:fixed;right:calc(max(22px,env(safe-area-inset-right)) + 68px);bottom:calc(22px + env(safe-area-inset-bottom) + 14px);z-index:9;width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;
+  font:600 15px/1 inherit;color:var(--muted);border:1px solid var(--edge);background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent}
+.qhelpb:hover,.qhelpb[aria-expanded=true]{color:var(--ink)}
+.qhpop{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom) + 72px);z-index:9;width:min(400px,calc(100vw - 32px));max-height:min(72vh,620px);overflow:auto;display:none;
+  padding:14px 16px 16px;border-radius:20px;border:1px solid var(--edge);background:light-dark(rgba(255,255,255,.9),rgba(34,36,50,.92));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 18px 50px rgba(0,0,0,.18),inset 0 1px 0 var(--edge)}
+.qhpop.open{display:block;animation:qhIn .18s ease}
+@keyframes qhIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.qhhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.qhhead b{font-size:15px}
+.qhx-close{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}
+.qhx{font-size:13px;line-height:1.45}
+.qhx .qh-tip{color:var(--muted);margin:2px 0 10px}
+.qhx section{padding:9px 0;border-top:1px solid var(--line)}
+.qhx h4{margin:0 0 5px;font-size:12.5px;display:flex;align-items:center;gap:7px}
+.qhx h4 i{width:8px;height:8px;border-radius:50%;background:var(--qc);flex:none}
+.qhx .qh-ex{display:block;margin:3px 0;padding:5px 9px;border-radius:10px;background:light-dark(rgba(10,132,255,.07),rgba(255,255,255,.06));font-style:normal}
+.qhx .qh-k{color:var(--muted);margin-top:4px}
+.qhelp .qhx{margin-top:8px}
+@media(max-width:600px){
+  .qfab{right:16px;bottom:calc(18px + env(safe-area-inset-bottom)/.78);width:62px;height:62px}
+  .qhelpb{right:88px;bottom:calc(18px + env(safe-area-inset-bottom)/.78 + 16px);width:32px;height:32px}
+  .qhpop{right:12px;left:12px;width:auto;bottom:calc(18px + env(safe-area-inset-bottom)/.78 + 74px);max-height:70vh}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom)/.78)}
+}
 </style>
 <style id="ptr-css">
 /* Pull to refresh (touch screens). The page slides down; in the gap a ring fills as you pull and while you hold,
@@ -737,7 +774,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 .ptr .tr{stroke:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.14))}
 .ptr .pg{stroke:url(#ptrG)}
 .ptr .ok{opacity:0;transition:opacity .2s}
-.ptr-t{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;min-width:118px}
+.ptr-t{font-size:13px;font-weight:400;color:var(--ink);white-space:nowrap;min-width:118px}
 .ptr.spin svg{animation:ptrSpin .85s linear infinite}
 .ptr.done .pg{stroke:#34c759}.ptr.done .ok{opacity:1}
 .ptr.fail .pg{stroke:#ff9f0a}
@@ -754,7 +791,7 @@ html.ptr-anim .ptr-in{transition:opacity .3s ease,top .42s cubic-bezier(.2,.8,.2
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
 <div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
 <div class="tabrow toolrow">
-  <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn ghost qbtn" id="qBtn" type="button" title="Quick add by voice" aria-label="Quick add by voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="add">+ New task</button></div></div>
+  <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn" id="add">+ New task</button></div></div>
 <div class="jobsub" id="jobSub" style="display:none"></div>
 <div class="bar">
   <div class="chips" id="chips"></div>
@@ -769,7 +806,7 @@ html.ptr-anim .ptr-in{transition:opacity .3s ease,top .42s cubic-bezier(.2,.8,.2
 <section id="vacView" aria-label="Vacancy tracker"></section>
 <section id="coView" aria-label="Company tracker"></section>
 <section id="shopView" aria-label="Shopping list">
-  <form id="shopAdd" class="shopadd"><input id="shopIn" placeholder="Add an item and press Enter" aria-label="New item" autocomplete="off"><button class="btn ghost qbtn" id="qBtnShop" type="button" title="Add by voice" aria-label="Add by voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" type="submit">+ Add</button></form>
+  <form id="shopAdd" class="shopadd"><input id="shopIn" placeholder="Add an item and press Enter" aria-label="New item" autocomplete="off"><button class="btn" type="submit">+ Add</button></form>
   <div id="shopList"></div>
 </section>
 <p class="note" id="dbNote">Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.</p>
@@ -831,21 +868,11 @@ html.ptr-anim .ptr-in{transition:opacity .3s ease,top .42s cubic-bezier(.2,.8,.2
   <div class="qin"><textarea id="qText" rows="3" placeholder="работа, парсинг, проверить выгрузку, до пятницы, срочно" aria-label="Task phrase" autocomplete="off"></textarea><button type="button" class="qmic" id="qMic" aria-label="Dictate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
   <p class="qhint" id="qHint"></p>
   <div class="qprev" id="qPrev"></div>
-  <details class="qhelp"><summary>How to say it</summary>
-    <p>Say the parts in any order. Commas help but aren’t required. Whatever isn’t recognised becomes the title.</p>
-    <dl>
-      <dt>Where</dt><dd>работа · личное · поиск работы · <i>купить …</i> → Shopping</dd>
-      <dt>Area</dt><dd>an existing one: парсинг, ML, AI, Crowd, финансы, дом… · a new one: <i>проект Х</i></dd>
-      <dt>Epic</dt><dd><i>в эпик Планирование</i> · a new epic: <i>новый эпик …</i></dd>
-      <dt>Due</dt><dd>сегодня, завтра, послезавтра, в пятницу, в следующий вторник, 25 декабря, 25.12, 30-го, через 3 дня, через неделю, до конца недели, на следующей неделе, до конца месяца</dd>
-      <dt>Priority</dt><dd>срочно / горит · важно / высокий · низкий / не срочно</dd>
-      <dt>Who</dt><dd>поручить Насте · для Насти · Настя сделает</dd>
-      <dt>Status</dt><dd>уже в работе · на паузе / жду ответа</dd>
-      <dt>Extra</dt><dd>в фокус · тег отчёты · <i>описание …</i> (everything after it goes to the description)</dd>
-    </dl>
-    <p class="qex">Examples:<br>«Работа, парсинг, проверить выгрузку конкурентов, до пятницы, срочно»<br>«Поручить Насте собрать метрики по ML до конца недели»<br>«Личное записаться к стоматологу 25 декабря»<br>«Купить молоко, хлеб и яйца»</p>
-  </details>
+  <details class="qhelp"><summary>What can I say?</summary><div class="qhx" id="qHelpIn"></div></details>
 </form></div>
+<button type="button" class="qfab" id="qFab" title="Quick add: say or type a task, purchase, achievement, income or expense" aria-label="Quick add by voice"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button type="button" class="qhelpb" id="qHelpB" aria-label="Voice commands: what can I say" aria-expanded="false" title="What can I say?">?</button>
+<div class="qhpop" id="qHelp" role="dialog" aria-label="Voice commands"><div class="qhhead"><b>Voice commands</b><button type="button" class="qhx-close" id="qHelpX" aria-label="Close">×</button></div><div class="qhx" id="qHelpPop"></div></div>
 <div class="veil" id="cveil"><form class="dlg" id="cform">
   <div class="dhead"><h2 id="cTitle">Company</h2><div class="dhb"><button type="button" class="btn danger" id="cDel">Delete</button><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
   <div class="two">
@@ -1077,7 +1104,7 @@ function renderAch(){const got=achs.filter(a=>a.done).length;const badge=achs.le
   const ni=$('#achIn');if(ni){ni.value=prevV;if(prevF)ni.focus()}
   return badge}
 async function achSave(a){if(!db){toast('Storage unavailable');return}try{await db.doc('achievements/'+a.id).set({id:a.id,title:a.title,type:a.type,done:!!a.done,doneAt:a.doneAt||'',at:a.at})}catch(e){toast('Couldn’t save')}}
-let fin=null,fp={daily:4000,ov:null},finOpen=null,finSaveT=null,finEdit=null;
+let fin=null,fp={daily:4000,ov:null},finOpen=null,finSaveT=null,finEdit=null,fBalEd=false;
 const rub=n=>(Math.round(n)).toLocaleString('ru-RU').replace(/,/g,' ');
 const rubS=n=>(n<0?'−':'')+rub(Math.abs(n));
 const LOANS_DEF=[{k:'gpb'},{k:'ozon'},{k:'tcard'},{k:'ttolya'}];
@@ -1171,13 +1198,13 @@ function renderFin(){
   const rowsHtml=byM.map(g=>{const open=finOpen.has(g.m);const tot=k=>g.days.reduce((a,x)=>a+((x.r.pay||{})[k]||0),0);
     const totAll=g.days.reduce((a,x)=>a+x.paySum,0),inc=g.days.reduce((a,x)=>a+(+x.r.inc||0),0),endB=g.days[g.days.length-1].bal;
     return `<tr class="fmon" data-fm="${g.m}"><th scope="row"><span class="chev">${open?'▾':'▸'}</span>${mname(g.m)}</th><td class="fn">${cell(totAll)}</td>${L.map(l=>`<td class="fn">${cell(tot(l.k))}</td>`).join('')}<td class="fn ${inc<0?'neg':'pos'}">${inc?rubS(inc):''}</td><td class="fn ${endB<0?'neg':''}">${rubS(endB)}</td></tr>`+
-    (open?g.days.filter(x=>!fp.hide||x.iso===TODAY||x.paySum||x.r.inc||Object.keys(x.r.mark||{}).length).map(x=>{const dd=new Date(x.iso+'T00:00');return `<tr class="fday${x.iso===TODAY?' today':''}${dd.getDay()%6===0?' wk':''}"><th scope="row">${dd.getDate()} <small>${dd.toLocaleDateString('ru-RU',{weekday:'short'})}</small></th><td class="fn">${cell(x.paySum)}</td>${L.map(l=>{const v=(x.r.pay||{})[l.k],mk=(x.r.mark||{})[l.k];if(finEdit&&finEdit.iso===x.iso&&finEdit.k===l.k)return `<td class="fn fed"><input class="fein" id="finEd" inputmode="numeric" value="${v?rub(v):''}" aria-label="Payment, rubles"></td>`;return `<td class="fn fcell${v?' paid':''}" data-fe="${x.iso}|${l.k}" title="Click to edit">${v?rub(v):mk?`<span class="fmark" title="Payment due, amount not set">${esc(mk)}</span>`:''}</td>`}).join('')}${finEdit&&finEdit.inc===x.iso?`<td class="fn fed"><input class="fein" id="finEd" inputmode="numeric" value="${x.r.inc?rubS(x.r.inc):''}" aria-label="Income or expense, rubles (minus for expense)"></td>`:`<td class="fn fcell ${x.r.inc<0?'neg':'pos'}" data-fi="${x.iso}" title="Click to edit. Use a minus for an expense">${x.r.inc?rubS(x.r.inc):''}</td>`}<td class="fn ${x.bal<0?'neg':''}">${rubS(x.bal)}</td></tr>`}).join(''):'')}).join('');
+    (open?g.days.filter(x=>!fp.hide||x.iso===TODAY||x.paySum||x.r.inc||Object.keys(x.r.mark||{}).length).map(x=>{const dd=new Date(x.iso+'T00:00');return `<tr class="fday${x.iso===TODAY?' today':''}${dd.getDay()%6===0?' wk':''}"><th scope="row">${dd.getDate()} <small>${dd.toLocaleDateString('ru-RU',{weekday:'short'})}</small></th><td class="fn">${cell(x.paySum)}</td>${L.map(l=>{const v=(x.r.pay||{})[l.k],mk=(x.r.mark||{})[l.k];if(finEdit&&finEdit.iso===x.iso&&finEdit.k===l.k)return `<td class="fn fed"><input class="fein" id="finEd" inputmode="numeric" value="${v?rub(v):''}" aria-label="Payment, rubles"></td>`;return `<td class="fn fcell${v?' paid':''}" data-fe="${x.iso}|${l.k}" title="Click to edit">${v?rub(v):mk?`<span class="fmark" title="Payment due, amount not set">${esc(mk)}</span>`:''}</td>`}).join('')}${finEdit&&finEdit.inc===x.iso?`<td class="fn fed"><input class="fein" id="finEd" type="number" step="1" value="${x.r.inc?Math.round(x.r.inc):''}" aria-label="Income or expense, rubles (minus for expense)"></td>`:`<td class="fn fcell ${x.r.inc<0?'neg':'pos'}" data-fi="${x.iso}" title="Click to edit. Use a minus for an expense">${x.r.inc?rubS(x.r.inc):''}</td>`}<td class="fn ${x.bal<0?'neg':''}">${rubS(x.bal)}</td></tr>`}).join(''):'')}).join('');
   $('#finView').innerHTML=`
   <section class="fup"><h2>Next 7 days</h2>
     ${up.length?`<div class="fcards">${up.map(u=>`<div class="fpay${u.x.iso===TODAY?' now':''}">${badge(u.l)}<div class="fpx"><div class="fpn">${esc(u.l.bank)}</div><div class="fpd">${rel(u.x.iso)} · ${fmt(u.x.iso)}</div></div><div class="fpa">${u.amt?rub(u.amt)+' ₽':'<span class="fmark">amount not set</span>'}</div></div>`).join('')}</div>`:'<p class="fempty">No loan payments in the next 7 days.</p>'}
     ${inc7.length?`<p class="finc">${inc7.map(x=>`<span class="${x.r.inc<0?'neg':'pos'}">${x.r.inc<0?'Expense':'Income'} ${rubS(x.r.inc)} ₽ · ${fmt(x.iso)}</span>`).join('')}</p>`:''}</section>
   <section class="fparams">
-    <label class="fpbal ${(days[0]?days[0].bal:0)<0?'neg':'pos'}"><span>Balance today</span><span class="fpw"><input type="text" inputmode="numeric" id="fBal" value="${days[0]?rubS(days[0].bal):''}" aria-label="Balance today, rubles"><i>₽</i></span></label>
+    <label class="fpbal ${(days[0]?days[0].bal:0)<0?'neg':'pos'}"><span>Balance today</span><span class="fpw"><input ${fBalEd?`type="number" step="1" value="${days[0]?Math.round(days[0].bal):''}"`:`type="text" inputmode="numeric" value="${days[0]?rubS(days[0].bal):''}"`} id="fBal" aria-label="Balance today, rubles"><i>₽</i></span></label>
     <label><span>Daily spend</span><span class="fpw"><input type="text" inputmode="numeric" id="fDaily" value="${rub(+fp.daily||0)}" aria-label="Daily spend, rubles"><i>₽</i></span></label>
   </section>
   ${finChart(days)}
@@ -1444,7 +1471,7 @@ function render(){
   const isV=tab==='job'&&jobSub==='vac',isCo=tab==='job'&&jobSub==='co';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';renderCo();$('#coView').style.display=isCo?'block':'none';
   $('#focusView').style.display=isF?'block':'none';$('#board').style.display=isF||isS?'none':'';document.querySelector('.bar').style.display=isF||isS?'none':'';$('#q').style.display=isF||isS?'none':'';
   if(isV||isCo){$('#board').style.display='none';document.querySelector('.bar').style.display='none';$('#q').style.display='none';$('#add').style.display='none';$('#stats').style.display='none'}
-  $('#qBtn').style.display=$('#add').style.display==='none'?'none':'';
+  $('#qFab').style.display=$('#qHelpB').style.display=tab==='focus'?'none':'';if(tab==='focus')qhClose();
   const vis=inTab.filter(t=>!(t.parent&&byId(t.parent))&&(match(t)||(t.epic&&kids(t.id).some(match))));
   $('#board').innerHTML=COLS.map(([k,n])=>{const list=vis.filter(t=>t.status===k).sort(ord);
     return `<section class="col ${k}" data-col="${k}"><h2><span>${n}</span><span>${k==='doing'?doingList().length+' / '+WIP+' mine':list.length}</span></h2>${list.map(card).join('')||`<div class="empty">${ready?'Drag a task here':''}</div>`}</section>`}).join('');
@@ -1748,6 +1775,85 @@ const QA=(()=>{
   }
   return {parse};
 })();
+/* Quick add, more targets: achievements, finance (income / expense / today's balance), vacancies, company checks.
+   Anything else goes to QA.parse (tasks / shopping). */
+QA.any=function(raw,ctx){
+  const src=String(raw||'').replace(/\s+/g,' ').trim(),low=src.toLowerCase().replace(/ё/g,'е');
+  const LN='\\p{L}\\p{N}',B0=`(?<![${LN}])`,B1=`(?![${LN}])`;
+  const rx=(s,f='iu')=>new RegExp(B0+'(?:'+s+')'+B1,f);
+  const LEAD='^(?:(?:добав\\p{L}*|запиш\\p{L}*|записать|внеси|внести|создай|создать|нов(?:ая|ый|ое|ую)|отметь|отметить|поставь|ну|так|слушай|короче|итак)\\s+)*';
+  const tidy=t=>String(t).replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').replace(/^[\s,.;:—–-]+|[\s,.;:—–-]+$/g,'').trim();
+  const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+  const cutOut=(t,a,b)=>t.slice(0,a)+' '+t.slice(b);
+  const sub=t=>QA.parse(t,{...ctx,tab:'none'});
+  const amount=t=>{const L=t.toLowerCase().replace(/ё/g,'е');
+    const re=new RegExp(B0+'((?:минус|minus)\\s+|[-−]\\s*)?(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?(?:\\s*(тыс\\p{L}*|тыщ\\p{L}*|к|k|млн|миллион\\p{L}*))?(?![\\p{L}\\p{N}])(?!\\s*(?:-?(?:го|е|ое|ого|ому|му)(?![\\p{L}])|январ|феврал|март|апрел|ма[йяе](?![\\p{L}])|июн|июл|август|сентябр|октябр|ноябр|декабр|числ|дн|день|недел|месяц|час|минут|[:.]\\d))(?:\\s*(?:₽|руб\\p{L}*|р\\.))?','giu');
+    let best=null,m;while((m=re.exec(L))){let v=+m[2].replace(/\D/g,'')+(m[3]?+('0.'+m[3]):0);const u=(m[4]||'').toLowerCase();
+      if(/^(тыс|тыщ|к|k)/.test(u))v*=1000;else if(/^(млн|миллион)/.test(u))v*=1e6;
+      const c={v:Math.round(v),neg:!!m[1],a:m.index,b:m.index+m[0].length};if(c.v>0&&(!best||c.v>best.v))best=c}
+    return best};
+  if(!src)return QA.parse(src,ctx);
+
+  // 1. company tracker: «проверил Озон»
+  {const m=low.match(new RegExp(LEAD+'(?:проверил\\p{L}*|проверила|посмотрел\\p{L}*|чекнул\\p{L}*)\\s+(?:(?:ваканси\\p{L}*|сайт\\p{L}*|карьерн\\p{L}*)\\s+)*(?:(?:в|во|у|на)\\s+)?(.+)$','iu'));
+    if(m){const rest=m[1];
+      const TR={a:'а',b:'б',c:'к',d:'д',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'дж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'к',r:'р',s:'с',t:'т',u:'у',v:'в',w:'в',x:'кс',y:'и',z:'з'};
+      const ALIAS={wildberries:['вайлдберриз','вб','wb','рвб'],rwb:['вайлдберриз','вб'],'т-банк':['тинькофф','тбанк','т\\s*банк'],сбер:['сбербанк'],'альфа-банк':['альфа','альфабанк'],ozon:['озон'],yandex:['яндекс'],яндекс:['яндекс']};
+      const pat=x=>x.length>=5?x.slice(0,-1).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\p{L}*':x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const hit=(ctx.cos||[]).find(c=>{const nm=c.name.toLowerCase().replace(/ё/g,'е');const w=nm.split(/[^\p{L}\p{N}-]+/u).filter(x=>x.length>1);
+        const pats=[];for(const x of w){pats.push(pat(x));if(/^[a-z]+$/.test(x))pats.push(pat([...x].map(ch=>TR[ch]||ch).join('')));for(const a of ALIAS[x]||[])pats.push(a)}
+        return pats.some(p=>rx(p).test(rest))});
+      if(hit)return {kind:'cocheck',co:hit}}}
+
+  // 2. vacancy: «вакансия Ozon, Head of Pricing», «откликнулся на вакансию Авито продакт»
+  {const m=low.match(new RegExp(LEAD+'(?:(откликнул\\p{L}*|подал\\p{L}*(?:\\s+резюме)?|отклик)\\s+(?:на\\s+)?)?(?:ваканси\\p{L}*|vacancy)'+B1,'iu'));
+    if(m){let t=src.slice(m[0].length);let applied=!!m[1];
+      const ap=t.toLowerCase().match(new RegExp(B0+'(?:уже\\s+)?(?:откликнул\\p{L}*|подал\\p{L}*(?:\\s+резюме)?|отклик)'+B1,'iu'));if(ap){applied=true;t=cutOut(t,ap.index,ap.index+ap[0].length)}
+      let channel='';const CH=[['hh','(?:на\\s+|через\\s+|с\\s+)?(?:hh(?:\\.ru)?|хх|хэдхантер\\p{L}*|хедхантер\\p{L}*|headhunter)'],['getmatch','(?:на\\s+|через\\s+|с\\s+)?(?:getmatch|гетм[эае]тч\\p{L}*)'],['linkedin','(?:на\\s+|через\\s+|в\\s+)?(?:linkedin|линкедин\\p{L}*)'],['tg','(?:в\\s+|через\\s+)?(?:телеграм\\p{L}*|telegram)'],['habr','(?:на\\s+|через\\s+)?(?:хабр\\p{L}*|habr)'],['recruiter','(?:через\\s+)?рекрутер\\p{L}*'],['referral','(?:по\\s+)?рекомендаци\\p{L}*']];
+      for(const [k,s] of CH){const q=t.toLowerCase().replace(/ё/g,'е').match(rx(s));if(q){channel=k;t=cutOut(t,q.index,q.index+q[0].length);break}}
+      t=tidy(t);let company='',role='';
+      const lab=t.match(/^(?:компани\p{L}*\s+)?(.+?)\s*[,;]\s*(?:(?:роль|должность|позиция|на\s+позицию)\s+)?(.+)$/iu);
+      const inC=t.match(/^(?:(?:на\s+)?(?:роль|должность|позицию|позиция)\s+)?(.+?)\s+(?:в|во)\s+(?:компани\p{L}*\s+)?(\S+(?:\s+\S+)?)$/iu);
+      const lbl=t.match(/^(?:компани\p{L}*\s+)?(.+?)\s+(?:роль|должность|позиция|на\s+позицию)\s+(.+)$/iu);
+      if(lab){company=lab[1];role=lab[2]}else if(lbl){company=lbl[1];role=lbl[2]}else if(inC){role=inC[1];company=inC[2]}
+      else{const w=t.split(' ');company=w.shift()||'';role=w.join(' ')}
+      company=cap(tidy(company.replace(/^компани\p{L}*\s+/iu,'')));role=cap(tidy(role));
+      return {kind:'vac',company,role,status:applied?'applied':'found',channel}}}
+
+  // 3. achievement: «ачивка выиграть турнир до 450», «получил ачивку …»
+  {const m=low.match(new RegExp(LEAD+'(?:(получил\\p{L}*|открыл\\p{L}*|разблокировал\\p{L}*|выполнил\\p{L}*|заработал\\p{L}*)\\s+)?(?:ачивк\\p{L}*|ачив\\p{L}*|достижени\\p{L}*|achievement)'+B1,'iu'));
+    const onAch=ctx.tab==='ach'&&!low.match(new RegExp(LEAD+'(?:купить|купи|покупк|ваканси)','iu'));
+    if(m||onAch){let t=m?src.slice(m[0].length):src;let done=!!(m&&m[1]);
+      const dn=t.toLowerCase().replace(/ё/g,'е').match(rx('(?:уже\\s+)?(?:получил\\p{L}*|выполнен\\p{L}*|выполнил\\p{L}*|открыт\\p{L}*|разблокирован\\p{L}*|готово|сделано)'));if(dn){done=true;t=cutOut(t,dn.index,dn.index+dn[0].length)}
+      const TY=[['tt','теннис\\p{L}*|пинг[\\s-]?понг\\p{L}*|настольн\\p{L}*|турнир\\p{L}*|ртф|rttf|рейтинг\\p{L}*'],['fam','семь[яиеюй]|семейн\\p{L}*|дочк\\p{L}*|дочер\\p{L}*|дет[иейям]\\p{L}*|жен[аеуыой]|серафим\\p{L}*|полин\\p{L}*|нин[аеуыой]|родител\\p{L}*|мам\\p{L}*|пап\\p{L}*'],
+        ['work','работ\\p{L}*|рабоч\\p{L}*|x5|икс\\s*пять|офис\\p{L}*|карьер\\p{L}*|повышени\\p{L}*'],['me','личн\\p{L}*|для\\s+себя|здоров\\p{L}*']];
+      /* words that only name the category; they are dropped from the title when said first or last */
+      const LBL=[['tt','(?:(?:по|в|для)\\s+)?(?:настольн\\p{L}*\\s+)?теннис\\p{L}*'],['fam','(?:(?:для|в|про)\\s+)?(?:семь[яиеюй]|семейн\\p{L}*)'],['work','(?:(?:по|для)\\s+работ\\p{L}*|работа|рабоч\\p{L}*)'],['me','(?:личн\\p{L}*|для\\s+себя)']];
+      let type='',tl=t.toLowerCase().replace(/ё/g,'е');
+      const ex=tl.match(rx('(?:тип|категори\\p{L}*|раздел)\\s+(\\p{L}+)'));
+      if(ex){for(const [k,s] of TY)if(rx(s).test(ex[1])){type=k;break}if(type)t=cutOut(t,ex.index,ex.index+ex[0].length)}
+      if(!type)for(const [k,s] of LBL){const q=t.toLowerCase().replace(/ё/g,'е').match(rx(s));if(q){const before=tidy(t.slice(0,q.index)),after=tidy(t.slice(q.index+q[0].length));
+        if(!before||!after){type=k;t=cutOut(t,q.index,q.index+q[0].length);break}}}
+      if(!type){tl=t.toLowerCase().replace(/ё/g,'е');for(const [k,s] of TY)if(rx(s).test(tl)){type=k;break}}
+      return {kind:'ach',title:cap(tidy(t)),type:type||ctx.achType||'me',done}}}
+
+  // 4. finance: today's balance, income / expense on a date
+  {const am=amount(src);
+    if(am){const BAL='(?:баланс\\p{L}*|остат\\p{L}*)(?:\\s+(?:на\\s+(?:карт\\p{L}*|счет\\p{L}*)|сегодня))*|balance';
+      const INC='(?:приш(?:ла|ло|ли|ел)\\s+|придет\\s+|придут\\s+)?(?:доход\\p{L}*|поступлени\\p{L}*|поступит|поступило|зарплат\\p{L}*|зп|преми\\p{L}*|бонус\\p{L}*|аванс\\p{L}*|кэшб[эе]к\\p{L}*|кешб[эе]к\\p{L}*|возврат\\p{L}*|приход\\p{L}*|income)';
+      const EXP='расход\\p{L}*|трат\\p{L}*|потратил\\p{L}*|потрачу|потратить|списани\\p{L}*|списал\\p{L}*|expense';
+      const strip=(t,q)=>cutOut(t,q.index,q.index+q[0].length);
+      let t=cutOut(src,am.a,am.b);const tl=()=>t.toLowerCase().replace(/ё/g,'е');
+      let q=tl().match(rx(BAL));if(q){t=strip(t,q);const r=sub(t);return {kind:'bal',amount:am.neg?-am.v:am.v,note:r.title}}
+      let sign=0;q=tl().match(rx('(?:в\\s+)?(?:'+EXP+')'));if(q){sign=-1;t=strip(t,q)}else{q=tl().match(rx('(?:в\\s+)?(?:'+INC+')'));if(q){sign=1;t=strip(t,q)}}
+      if(sign){if(am.neg)sign=-1;const fq=t.toLowerCase().replace(/ё/g,'е').match(rx('(?:в\\s+)?финанс\\p{L}*'));if(fq)t=strip(t,fq);
+        let date='';const MO=['январ','феврал','март','апрел','ма[йея]','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+        const mq=t.toLowerCase().replace(/ё/g,'е').match(rx('(?:в|на|к)\\s+(?:начал\\p{L}*\\s+)?('+MO.join('|')+')\\p{L}*'));
+        if(mq&&!/\d/.test(t.slice(Math.max(0,mq.index-4),mq.index))){const i=MO.findIndex(x=>new RegExp('^'+x,'u').test(mq[1]));const td=new Date(ctx.today+'T00:00');let y=td.getFullYear();if(i<td.getMonth())y++;date=`${y}-${String(i+1).padStart(2,'0')}-01`;if(date<ctx.today)date=ctx.today;t=strip(t,mq)}
+        const r=sub(t);return {kind:'fin',amount:sign*am.v,date:date||r.due||ctx.today,note:r.title}}}}
+
+  return QA.parse(src,ctx)};
+
 
 function qaCtx(){
   const am=new Map();for(const t of tasks){const a=(t.area||'').trim();if(!a)continue;const sp=spaceOf(t);if(!am.has(a))am.set(a,{});am.get(a)[sp]=(am.get(a)[sp]||0)+1}
@@ -1756,17 +1862,47 @@ function qaCtx(){
   const epics=tasks.filter(t=>t.epic&&t.status!=='done').map(t=>({id:t.id,title:t.title,space:spaceOf(t),area:t.area||''}));
   const ja={};tasks.filter(t=>spaceOf(t)==='job'&&t.area).forEach(t=>ja[t.area]=(ja[t.area]||0)+1);
   const jobArea=Object.keys(ja).sort((a,b)=>ja[b]-ja[a])[0]||'';
-  return {areas,people,epics,jobArea,tab}}
+  return {areas,people,epics,jobArea,tab,today:TODAY,achType,cos:cos.map(c=>({id:c.id,name:c.name}))}}
 let qaRes=null,qaRec=null,qaBase='';
 const QSP={work:'Work',personal:'Personal',job:'Job Search'};
 const qFmt=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const QA_HELP=`<p class="qh-tip">Say it in your own words, in any order. Commas help but aren’t needed. Check the preview, then tap Create.</p>
+<section style="--qc:#0a84ff"><h4><i></i>Task</h4><span class="qh-ex">«Работа, парсинг, проверить выгрузку, до пятницы, срочно»</span><span class="qh-ex">«Поручить Насте собрать метрики по ML до конца недели»</span>
+  <div class="qh-k">Board: работа · личное · поиск работы. Area by name (парсинг, ML, AI…) or «проект Х». Epic: «в эпик …», «новый эпик …». Due: сегодня, завтра, в пятницу, 25 декабря, через 3 дня, до конца месяца. Priority: срочно · важно · не срочно. Status: уже в работе · на паузе. Also: в фокус · тег Х · описание … (the rest goes to the description).</div></section>
+<section style="--qc:#34c759"><h4><i></i>Shopping</h4><span class="qh-ex">«Купить молоко, хлеб и яйца»</span><div class="qh-k">On the Shopping tab you can skip «купить».</div></section>
+<section style="--qc:#ff9f0a"><h4><i></i>Achievement</h4><span class="qh-ex">«Ачивка выиграть турнир до 450»</span><span class="qh-ex">«Получил ачивку повышение на работе»</span>
+  <div class="qh-k">«Получил …» adds it unlocked. Type is guessed: работа · теннис · семья · личное. On the Achievements tab you can skip «ачивка».</div></section>
+<section style="--qc:#bf5af2"><h4><i></i>Money</h4><span class="qh-ex">«Доход 50 000 25 декабря»</span><span class="qh-ex">«Расход 3 000 завтра» · «Потратил 15к»</span><span class="qh-ex">«Баланс 120 000» · «Остаток минус 20 000»</span>
+  <div class="qh-k">Income and expense go to that day in Financial (today if no date). Words: доход, зарплата, премия, аванс · расход, потратил. «Баланс» sets today’s balance.</div></section>
+<section style="--qc:#ff375f"><h4><i></i>Vacancy</h4><span class="qh-ex">«Вакансия Ozon, Head of Pricing»</span><span class="qh-ex">«Откликнулся на вакансию руководитель ценообразования в Магнит на hh»</span>
+  <div class="qh-k">«Откликнулся» marks it Applied, otherwise To apply. Channel: hh, getmatch, LinkedIn, Telegram.</div></section>
+<section style="--qc:#5e5ce6"><h4><i></i>Company tracker</h4><span class="qh-ex">«Проверил Озон»</span><div class="qh-k">Marks the company’s career site as checked today.</div></section>`;
+$('#qHelpIn').innerHTML=QA_HELP;$('#qHelpPop').innerHTML=QA_HELP;
+function qhClose(){$('#qHelp').classList.remove('open');$('#qHelpB').setAttribute('aria-expanded','false')}
+$('#qHelpB').addEventListener('click',e=>{e.stopPropagation();const o=!$('#qHelp').classList.contains('open');$('#qHelp').classList.toggle('open',o);$('#qHelpB').setAttribute('aria-expanded',String(o))});
+$('#qHelpX').addEventListener('click',qhClose);
+document.addEventListener('click',e=>{if($('#qHelp').classList.contains('open')&&!e.target.closest('#qHelp,#qHelpB'))qhClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')qhClose()});
+const QAT={work:'Work',tt:'Table tennis',me:'Personal',fam:'Family'};
+const qMoney=n=>(n<0?'−':'+')+rub(Math.abs(n))+' ₽';
 function qaRender(){
-  const r=qaRes=QA.parse($('#qText').value,qaCtx());const box=$('#qPrev');
-  if(!$('#qText').value.trim()){box.innerHTML='<p class="qt none">Say or type a task. The preview shows how it will be filed.</p>';$('#qGo').disabled=true;$('#qEdit').style.display='';return}
+  const r=qaRes=QA.any($('#qText').value,qaCtx());const box=$('#qPrev');
+  if(!$('#qText').value.trim()){box.innerHTML='<p class="qt none">Say or type what to add. The preview shows where it will go.</p>';$('#qGo').disabled=true;$('#qGo').textContent='Create';$('#qEdit').style.display='none';return}
   const c=(k,v)=>`<span class="qc"><b>${k}</b> ${v}</span>`;
-  if(r.kind==='shop'){$('#qEdit').style.display='none';$('#qGo').disabled=!r.items.length;$('#qGo').textContent=r.items.length>1?`Add ${r.items.length} items`:'Add item';
+  $('#qEdit').style.display=r.kind==='task'?'':'none';
+  if(r.kind==='shop'){$('#qGo').disabled=!r.items.length;$('#qGo').textContent=r.items.length>1?`Add ${r.items.length} items`:'Add item';
     box.innerHTML=`<div class="qchips" style="margin-bottom:8px">${c('To','Shopping')}</div>`+(r.items.length?`<ul class="qitems">${r.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="qt none">What to buy?</p>');return}
-  $('#qEdit').style.display='';$('#qGo').textContent='Create';$('#qGo').disabled=!r.title;
+  if(r.kind==='ach'){$('#qGo').disabled=!r.title;$('#qGo').textContent='Add achievement';
+    box.innerHTML=`<p class="qt${r.title?'':' none'}">${r.title?esc(r.title):'Name the achievement'}</p><div class="qchips">${c('To','Achievements')}${c('Type',QAT[r.type]||'Personal')}${c('Status',r.done?'Unlocked 🎉':'Locked')}</div>`;return}
+  if(r.kind==='fin'){$('#qGo').disabled=!fin;$('#qGo').textContent=r.amount<0?'Add expense':'Add income';
+    box.innerHTML=`<p class="qt">${r.amount<0?'Expense':'Income'} ${qMoney(r.amount)}</p><div class="qchips">${c('To','Financial')}${c('Date',qFmt(r.date))}</div>${fin?'':'<p class="qd">Financial data isn’t loaded yet.</p>'}`;return}
+  if(r.kind==='bal'){$('#qGo').disabled=false;$('#qGo').textContent='Set balance';
+    box.innerHTML=`<p class="qt">Balance today ${(r.amount<0?'−':'')+rub(Math.abs(r.amount))} ₽</p><div class="qchips">${c('To','Financial')}</div>`;return}
+  if(r.kind==='vac'){$('#qGo').disabled=!r.company;$('#qGo').textContent='Add vacancy';
+    box.innerHTML=`<p class="qt${r.company?'':' none'}">${r.company?esc(r.company)+(r.role?' — '+esc(r.role):''):'Name the company'}</p><div class="qchips">${c('To','Vacancies')}${c('Status',r.status==='applied'?'Applied':'To apply')}${r.channel?c('Channel',esc(VCHN[r.channel]||r.channel)):''}</div>`;return}
+  if(r.kind==='cocheck'){$('#qGo').disabled=false;$('#qGo').textContent='Mark checked';
+    box.innerHTML=`<p class="qt">${esc(r.co.name)}</p><div class="qchips">${c('To','Company tracker')}${c('Career site','checked today')}</div>`;return}
+  $('#qGo').textContent='Create';$('#qGo').disabled=!r.title;
   const ep=r.parent&&byId(r.parent);
   box.innerHTML=`<p class="qt${r.title?'':' none'}">${r.title?esc(r.title):'Title is empty: say what to do'}</p><div class="qchips">`+
     (r.epic?c('Type','Epic'):'')+c('Board',QSP[r.space]||'Work')+(r.area?c('Area',esc(r.area)):'')+(ep?c('Epic',esc(KEY(ep)+' '+ep.title)):'')+
@@ -1794,28 +1930,38 @@ function qaListen(){
     qaDog=setTimeout(()=>{if(qaRec===rec&&!heard){qaStop();qaSRok=false;qaHint('Voice input doesn’t respond here. Tap the field and use the mic on your keyboard.')}},6000)}catch(e){qaStop();qaSRok=false;qaHint();$('#qText').focus()}}
 function qaOpen(){$('#qText').value='';qaHint();qaRender();$('#qveil').classList.add('open');if(qaSRok)qaListen();else $('#qText').focus()}
 function qaClose(){qaStop();$('#qveil').classList.remove('open')}
-async function qaCreate(){qaStop();const r=QA.parse($('#qText').value,qaCtx());
+async function qaCreate(){qaStop();const r=QA.any($('#qText').value,qaCtx());
   if(r.kind==='shop'){if(!r.items.length)return;qaClose();for(const title of r.items){const x={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,status:'order',at:Date.now()};shop.push(x);shopSave(x)}render();toast(r.items.length>1?`Added ${r.items.length} items to Shopping`:`Added to Shopping: ${r.items[0]}`);return}
+  if(r.kind==='ach'){if(!r.title)return;qaClose();const a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:r.title,type:r.type,done:r.done,doneAt:r.done?TODAY:'',at:Date.now()};
+    achs.push(a);render();achSave(a);if(r.done){fireworks();toast('Achievement unlocked: '+a.title)}else toast('Achievement added: '+a.title);return}
+  if(r.kind==='fin'){if(!fin){toast('Financial data isn’t loaded yet');return}qaClose();let row=fin.rows.find(x=>x.d===r.date);
+    if(!row){row={d:r.date,inc:0,mark:{},pay:{}};fin.rows.push(row);fin.rows.sort((a,b)=>a.d<b.d?-1:1)}
+    row.inc=(+row.inc||0)+r.amount;render();saveSched();toast(`${r.amount<0?'Expense':'Income'} ${qMoney(r.amount)} on ${qFmt(r.date)}`);return}
+  if(r.kind==='bal'){qaClose();fp.ov={date:TODAY,amount:r.amount};render();saveFin();toast(`Balance today: ${(r.amount<0?'−':'')+rub(Math.abs(r.amount))} ₽`);return}
+  if(r.kind==='vac'){if(!r.company)return;qaClose();
+    const d={id:'v'+Date.now().toString(36),company:r.company,role:r.role,url:'',cat:'',channel:r.channel,applied:r.status==='applied'?TODAY:'',status:r.status,contact:'',salary:'',salType:'',next:'',next_date:'',notes:'',statusAt:TODAY,maxStage:VSTAGE[r.status]||0,created:TODAY};
+    vacs=[...vacs,d];render();toast(`Vacancy added: ${d.company}`);if(db)try{await db.doc('vacancies/'+d.id).set(d)}catch(err){toast('Couldn’t save the vacancy')}return}
+  if(r.kind==='cocheck'){qaClose();const c=cos.find(x=>x.id===r.co.id);if(c){cSave(c.checked===cNow()?c:{...c,prevChecked:c.checked||'',checked:cNow()});toast(`${c.name}: checked today`)}return}
   if(!r.title){$('#qText').focus();return}
   qaClose();const id=Math.max(0,...tasks.map(t=>t.id))+1;
   const t={id,title:r.title,desc:r.desc||'',area:r.area||'',who:r.who||'Я',status:'todo',pri:r.pri||'medium',due:r.due||'',tags:r.tags,blockedBy:[],epic:r.epic,parent:r.epic?0:(r.parent||0),space:r.space};
   tasks.push(t);render();await persist(t);
   if(r.status)move(id,r.status);if(r.focus)setFocus(id,true);
   toast(`Created ${KEY(t)}${['work','personal','job'].includes(tab)&&tab!==r.space?' in '+QSP[r.space]:''}`)}
-$('#qBtn').addEventListener('click',qaOpen);$('#qBtnShop').addEventListener('click',qaOpen);
+$('#qFab').addEventListener('click',()=>{qhClose();qaOpen()});
 $('#qText').addEventListener('input',()=>{if(qaRec){qaStop();qaHint()}qaRender()});
 $('#qText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();qaCreate()}});
 $('#qMic').addEventListener('click',qaListen);
 $('#qform').addEventListener('submit',e=>{e.preventDefault();qaCreate()});
 $('#qCancel').addEventListener('click',qaClose);
 $('#qveil').addEventListener('click',e=>{if(e.target.id==='qveil')qaClose()});
-$('#qEdit').addEventListener('click',()=>{const r=QA.parse($('#qText').value,qaCtx());qaClose();
+$('#qEdit').addEventListener('click',()=>{const r=QA.any($('#qText').value,qaCtx());if(r.kind!=='task')return;qaClose();
   openForm(null,{title:r.title,desc:r.desc,area:r.area,who:r.who||'Я',status:r.status||'todo',pri:r.pri||'medium',due:r.due,tags:r.tags,epic:r.epic,parent:r.epic?0:r.parent,space:r.space})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qveil').classList.contains('open')){e.stopImmediatePropagation();qaClose()}},true);
 
 {const tl=today.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});$('#todayLbl').textContent=tl;
  const ck=$('#clock'),tick=()=>{const d=new Date();ck.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};tick();setInterval(tick,1000)}
-const finN=v=>{const n=+String(v).replace(/[^\d]/g,'');return n>0?n:0};const finS=v=>{const t=String(v).trim(),n=finN(t);return /^[-−]/.test(t)?-n:n};
+const finN=v=>{const n=Math.round(+String(v).replace(/[\s\u00a0\u202f]/g,'').replace(',','.').replace(/[^\d.]/g,'')||0);return n>0?n:0};const finS=v=>{const t=String(v).trim(),n=finN(t);return /^[-−]/.test(t)?-n:n};
 async function saveSched(){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc('finance/schedule').set(JSON.parse(JSON.stringify(fin)))}catch(e){toast('Couldn’t save the schedule')}}
 function finCommit(val){const ed=finEdit;finEdit=null;if(!ed||!fin){render();return}const n=finN(val);
   if(ed.tot){const l=fin.loans.find(x=>x.k===ed.tot);if(l)l.total=n}
@@ -1825,7 +1971,7 @@ function finCommit(val){const ed=finEdit;finEdit=null;if(!ed||!fin){render();ret
   render();saveSched()}
 $('#finView').addEventListener('keydown',e=>{if(e.target.id!=='finEd')return;if(e.key==='Enter'){e.preventDefault();finCommit(e.target.value)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finEdit=null;render()}});
 $('#finView').addEventListener('focusout',e=>{if(e.target.id==='finEd'&&finEdit)finCommit(e.target.value)});
-$('#finView').addEventListener('input',e=>{if(e.target.id!=='finEd')return;const neg=finEdit&&finEdit.inc&&/^\s*[-−]/.test(e.target.value),n=finN(e.target.value),f=(neg?'−':'')+(n?rub(n):'');if(e.target.value!==f){e.target.value=f;e.target.setSelectionRange(f.length,f.length)}});
+$('#finView').addEventListener('input',e=>{if(e.target.id!=='finEd'||e.target.type==='number')return;const neg=finEdit&&finEdit.inc&&/^\s*[-−]/.test(e.target.value),n=finN(e.target.value),f=(neg?'−':'')+(n?rub(n):'');if(e.target.value!==f){e.target.value=f;e.target.setSelectionRange(f.length,f.length)}});
 $('#finView').addEventListener('click',e=>{if(e.target.id==='finEd')return;const fe=e.target.closest('[data-fe]');if(fe){const [iso,k]=fe.dataset.fe.split('|');finEdit={iso,k};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
   const fi=e.target.closest('[data-fi]');if(fi){finEdit={inc:fi.dataset.fi};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
   const ft=e.target.closest('[data-ft]');if(ft){finEdit={tot:ft.dataset.ft};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
@@ -1833,12 +1979,17 @@ $('#finView').addEventListener('click',e=>{if(e.target.id==='finEd')return;const
 });
 $('#finView').addEventListener('change',e=>{if(e.target.id==='fHide'){fp.hide=e.target.checked;render();saveFin();return}
 });
+/* Balance can be negative: while editing, the field is a number input, which gives the iPhone keyboard with a minus */
+const fBalEdit=el=>{if(!el||el.id!=='fBal'||el.type==='number')return;fBalEd=true;const n=fpNum(el.value);el.type='number';el.step='1';el.value=n==null?'':String(n)};
+$('#finView').addEventListener('pointerdown',e=>fBalEdit(e.target));
+$('#finView').addEventListener('focusin',e=>fBalEdit(e.target));
+$('#finView').addEventListener('focusout',e=>{if(e.target.id!=='fBal')return;fBalEd=false;setTimeout(()=>{if(document.activeElement&&document.activeElement.id==='fBal')return;render()},0)});
 let fpT=null;const fpNum=v=>{v=String(v).replace(/−/g,'-').replace(/[^\d-]/g,'');const neg=v.startsWith('-');v=v.replace(/-/g,'');return v===''?null:(neg?-1:1)*+v};
 $('#finView').addEventListener('input',e=>{const el=e.target;if(el.id!=='fBal'&&el.id!=='fDaily')return;
   const n=fpNum(el.value);const raw=String(el.value).trim();
-  if(n!=null){const f=(raw.startsWith('-')||raw.startsWith('−'))&&n===0?'−':(n<0?'−':'')+rub(Math.abs(n));if(el.value!==f){el.value=f;el.setSelectionRange(f.length,f.length)}}
+  if(n!=null&&el.type!=='number'){const f=(raw.startsWith('-')||raw.startsWith('−'))&&n===0?'−':(n<0?'−':'')+rub(Math.abs(n));if(el.value!==f){el.value=f;el.setSelectionRange(f.length,f.length)}}
   clearTimeout(fpT);fpT=setTimeout(()=>{if(n==null)return;if(el.id==='fDaily')fp.daily=Math.max(0,n);else fp.ov={date:TODAY,amount:n};
-    const id=el.id,had=document.activeElement===el;render();saveFin();if(had){const ne=document.getElementById(id);if(ne){ne.focus();const L=ne.value.length;ne.setSelectionRange(L,L)}}},400)});
+    const id=el.id,had=document.activeElement===el;render();saveFin();if(had){const ne=document.getElementById(id);if(ne){ne.focus();try{const L=ne.value.length;ne.setSelectionRange(L,L)}catch(_){}}}},400)});
 $('#achView').addEventListener('click',async e=>{
   if(e.target.closest('#achToggle')){achOpen=!achOpen;render();if(achOpen)$('#achIn').focus();return}
   const ty=e.target.closest('[data-atype]');if(ty){achType=ty.dataset.atype;render();$('#achIn').focus();return}
