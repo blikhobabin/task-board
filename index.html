@@ -687,6 +687,13 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
   background:linear-gradient(rgba(12,14,36,.32),rgba(12,14,36,.12) 70%,rgba(12,14,36,0))}
   body.mood-evening .sbscrim{display:none}}
 @media(max-width:600px) and (display-mode:standalone){.sbscrim{height:calc(env(safe-area-inset-top,0px)/.78 + 14px)}}
+/* Phone (the app now runs under the status bar): dialogs start below the clock / notch, and the dialog header
+   (Save / Delete) sticks just below it when the dialog scrolls. --sat / --sab = safe areas. */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+@media(max-width:600px){.veil{padding-top:calc(var(--sat)/.78 + 12px);padding-bottom:calc(var(--sab)/.78 + 12px)}
+  .dhead{top:-12px}
+  body:has(.veil.open) .dlgscrim{display:block;position:fixed;left:0;right:0;top:0;height:calc(var(--sat)/.78);z-index:11;pointer-events:none;background:rgba(10,10,20,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+.dlgscrim{display:none}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
@@ -893,6 +900,7 @@ html.ptr-anim .ptr-in{transition:opacity .3s ease,top .42s cubic-bezier(.2,.8,.2
 <button type="button" class="qhelpb" id="qHelpB" aria-label="Voice commands: what can I say" aria-expanded="false" title="What can I say?">?</button>
 <div class="qhshade" id="qHelpShade" aria-hidden="true"></div>
 <div class="sbscrim" aria-hidden="true"></div>
+<div class="dlgscrim" aria-hidden="true"></div>
 <div class="qhpop" id="qHelp" role="dialog" aria-label="Voice commands"><div class="qhhead"><b>Voice commands</b><button type="button" class="qhx-close" id="qHelpX" aria-label="Close">×</button></div><div class="qhx" id="qHelpPop"></div></div>
 <div class="veil confveil" id="confveil"><div class="dlg confdlg" role="alertdialog" aria-modal="true" aria-labelledby="confT" aria-describedby="confM">
   <h2 id="confT"></h2><p id="confM"></p>
