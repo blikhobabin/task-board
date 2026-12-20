@@ -10,7 +10,7 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 
 ## Storage
 - Table `public.docs(owner uuid, path text, col text generated, data jsonb, updated_at)`, PK `(owner, path)`, RLS: only the signed-in owner. Realtime publication on `docs`. One user in `auth.users` (Boris). Sign-up is off.
-- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `vacancies/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `hhsync/state`.
+- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `notes/<id>`, `vacancies/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `hhsync/state`.
 - To write data via SQL: `insert into public.docs(owner,path,data) values ((select id from auth.users limit 1),'tasks/92','{...}'::jsonb) on conflict (owner,path) do update set data=excluded.data, updated_at=now();` The open board updates by realtime.
 - Images: public bucket `images` (random names). Legacy image ids map to `img/<id>.<ext>` via `LEGACY_IMG`.
 - Startup: `vendor/supabase.js` (refreshed by the `Vendor supabase-js` GitHub Action; CDN is only a fallback) loads with `defer`. `makeStore(conn)` shows the copy saved on the device (`localStorage` `tb-cache-<uid>`, `tb-last-uid`) at once, then replaces it with fresh data; network calls retry on Safari "Load failed".
@@ -20,15 +20,16 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 - Task: `id` (number), `title`, `desc`, `descImgs`, `area`, `who` ("Я" = Boris, also "Настя"), `status` todo/doing/review/done, `pri` highest/high/medium/low, `due` YYYY-MM-DD, `tags`, `blockedBy` [ids], `epic` bool, `parent` (epic id or 0), `space` work/personal/job, `forder`, `doneAt`. New id = max id + 1.
 - Vacancy: `id`, `company`, `role`, `url`, `cat` A/B/C, `channel` hh/site/recruiter/hunter/referral/linkedin/habr/getmatch/tg/other, `applied`, `status` found/applied/contacted (Contacted by HR)/hr (HR passed)/interview_set/interview (done)/final_set/final (done)/offer/rejected/declined/noanswer; `maxStage` = index in that funnel (found 0 … offer 8), `statusAt`, `maxStage`, `contact`, `salary`, `salType` gross/net, `next`, `next_date`, `notes`, `created`.
 - Company (Job Search → Company tracker): `id`, `name`, `type` mp/ecom/retail/deliv/fin, `url`, `checked` YYYY-MM-DD or '' (status is derived: '' never, ≤7 days ok, >7 due), `notes`, `ord` (tie-break order), `created`.
+- Note (Feed): `id` ('n…'), `text` (the first line is the title, like Apple Notes), `at` (added, ms), `upd` (last edited, ms).
 - `finance/schedule`: `loans` [{k, bank, name, term, rate, color, ink, short, logo, total}], `rows` [{d, pay:{k:amount}, mark:{k:"Х"}, inc, xl}] sorted by date (currently to 2027-03-31). `finance/params`: `daily` spend, `ov` {date, amount} = balance today, `hide`.
 - Balance forecast: start at `ov`, each next day minus `daily`, minus payments, plus `inc`. To extend the schedule, append rows (one per day is not required; missing days are filled).
 
 ## Tabs (order)
-Focus, Daily, Work, Calendar | Personal, Job Search (Tasks / Vacancy tracker / Company tracker), Shopping, Financial, Achievements. A thin separator between work and personal tabs.
+Focus, Daily, Work, Calendar, Feed | Personal, Job Search (Tasks / Vacancy tracker / Company tracker), Shopping, Financial, Achievements. A thin separator between work and personal tabs.
 
 ## Design the user likes
 - Apple-like "liquid glass": translucent blurred panels, rounded corners (header 26px, inner blocks concentric), soft gradients blue→purple (#0a84ff → #bf5af2) on primary buttons and accents.
-- Light tabs: Focus, Work, Calendar, morning Daily. Dark (`body.mood-evening`): evening Daily, Personal, Job Search, Shopping, Financial, Achievements. Use `light-dark()` so colors work in both.
+- Light tabs: Focus, Work, Calendar, Feed, morning Daily. Dark (`body.mood-evening`): evening Daily, Personal, Job Search, Shopping, Financial, Achievements. Use `light-dark()` so colors work in both.
 - Small, muted secondary text; numbers with thin spaces (70 000), `₽`, thousands on the chart as "−42,8к".
 - Subtle controls: barely visible ×/+ for Daily goals; destructive actions need a second click ("Delete?"). Save/Cancel/Delete in the sticky top-right of cards.
 - Clock block in the header: same height as the header text, Inter 300; white on dark tabs, shimmering blue→purple text on light tabs.
@@ -43,7 +44,7 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 ## Quick add (voice)
 - One floating mic button `#qFab` (bottom-right, every tab except Focus) opens `#qveil`: textarea + live preview + Create. `#qHelpB` ("?") opens the cheat sheet `#qHelp`; the same text (`QA_HELP`) sits in the dialog under "What can I say?".
 - Voice: Web Speech API (`webkitSpeechRecognition`, ru-RU) on desktop and Android. On iPhone/iPad it is not used at all (in the home-screen app it asks for the mic, then never returns text; WebKit bugs 225298, 321436): the card opens with the keyboard up and the hint points to the keyboard's 🎤 key.
-- Parsing is local, no AI. `QA.any(text, qaCtx())` picks the target: company check («проверил Озон») → vacancy («вакансия …», «откликнулся на вакансию …») → achievement («ачивка …», «получил ачивку …»; default on the Achievements tab) → money (needs an amount: «доход/зарплата/премия …» = income, «расход/потратил …» = expense, both added to that day's `inc` in finance/schedule; «баланс/остаток …» = today's balance in finance/params) → otherwise `QA.parse` (tasks / shopping).
+- Parsing is local, no AI. `QA.any(text, qaCtx())` picks the target: note («заметка …», «запиши в заметки …»; on the Feed tab any phrase that isn't a purchase, task, vacancy, money or company check) → company check («проверил Озон») → vacancy («вакансия …», «откликнулся на вакансию …») → achievement («ачивка …», «получил ачивку …»; default on the Achievements tab) → money (needs an amount: «доход/зарплата/премия …» = income, «расход/потратил …» = expense, both added to that day's `inc` in finance/schedule; «баланс/остаток …» = today's balance in finance/params) → otherwise `QA.parse` (tasks / shopping).
 - `QA.parse`: keywords for board, area (existing areas + ALIAS), epic, due, priority, who, status, focus, tags, description; leftover words become the title. Shopping: «купить …» or any phrase on the Shopping tab.
 
 ## Tables with a fixed first column (Vacancies, Financial)
@@ -61,3 +62,9 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - Pull past ~183px and hold 0.45 s, or pull ~283px. Ignored on the tab bar and for sideways swipes.
 - The page (body children that are not fixed) slides down via `.ptr-move` + `--ptr`; the `.ptr` pill shows progress / spinner / check.
 - Refresh is soft: `db.refresh()` re-fetches all docs. A full `location.reload()` only when the HEAD ETag of index.html changed (new version); then `tb-reload` in localStorage brings back the same tab and the pulled look until data is in.
+
+## Feed (notes)
+- Two views, switch remembered in `localStorage` `tb-feed-view`: Feed (full text, newest edit first, links clickable) and Notes (cards: title + 4-line snippet).
+- Every note shows "Added …" / "Edited …" (relative: just now, 12 min ago, today 14:05, yesterday, 3 days ago, 5 Nov). Not edited for 30+ days: the date turns amber.
+- The bar and the composer (`#nIn`, ⌘/Ctrl+Enter or Post) are built once by `feedShell()`; `renderFeed()` only redraws `#nList`, so realtime updates never interrupt typing (important on iPhone: re-creating a focused field closes the keyboard).
+- Tap a note → `#nveil` editor. Done, Esc or a tap outside saves if the text changed; an emptied note asks to be deleted; Delete asks to confirm (`askConfirm`; `.confveil` sits above other cards).

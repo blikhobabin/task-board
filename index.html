@@ -651,8 +651,39 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 .cdh .dn,.cdh .dw,.cdh .cmark{flex:none;white-space:nowrap}
 .cday .cdh{flex-wrap:wrap;row-gap:3px}
 /* calendar space filter: glass pill like the other switchers */
-.calbar .seg{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
-.calbar .seg button[aria-pressed=true]{background:var(--fade);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.3)}
+.calbar .seg,.fbar .seg{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.calbar .seg button[aria-pressed=true],.fbar .seg button[aria-pressed=true]{background:var(--fade);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.3)}
+</style>
+<style id="feed-css">
+/* Feed tab */
+#feedView{display:none;max-width:820px;margin:0 auto;padding:6px max(4vw,16px) 48px}
+#feedView.wide{max-width:1400px}
+.fbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 12px}
+.nsearch{flex:0 1 240px}
+.ncomp{border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);padding:12px 16px;margin:0 0 18px;transition:box-shadow .15s,border-color .15s}
+.ncomp:focus-within{border-color:rgba(10,132,255,.45);box-shadow:0 0 0 3px rgba(10,132,255,.12)}
+.ncomp textarea{display:block;width:100%;box-sizing:border-box;border:0;background:transparent;resize:none;padding:0;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);outline:none;min-height:22px;max-height:50vh;overflow:auto}
+.ncomp textarea:focus-visible{outline:none}
+.ncrow{display:none;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px}
+.ncomp:focus-within .ncrow,.ncomp.has .ncrow{display:flex}
+.nkey{font-size:12px;color:var(--muted)}
+@media(hover:none){.nkey{display:none}}
+.nfeed{display:flex;flex-direction:column;gap:12px}
+.npost{padding:16px 20px 18px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);cursor:pointer;outline-offset:3px}
+.npost h3{margin:0;font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.nbody{margin-top:6px;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.npost a{color:#0a84ff;text-decoration:none}.npost a:hover{text-decoration:underline}
+.nmeta{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+.nmeta.old,.ndates .old{color:light-dark(#b86e00,#ffb340)}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ncard{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:136px;text-align:left;padding:14px 16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);color:var(--ink);font:inherit;cursor:pointer}
+.ncard b{font-size:15px;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nsnip{font-size:13.5px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
+.ncard .nmeta{margin:auto 0 0;padding-top:4px}
+@media(hover:hover){.npost:hover,.ncard:hover{border-color:light-dark(rgba(10,132,255,.3),rgba(255,255,255,.25));box-shadow:inset 0 1px 0 var(--edge),0 8px 22px rgba(0,0,0,.07)}}
+.ndates{margin:0 0 12px;font-size:12px;color:var(--muted)}
+.ndlg #nText{display:block;width:100%;box-sizing:border-box;min-height:40vh;border:0;background:transparent;resize:none;padding:0;font:inherit;font-size:16px;line-height:1.55;color:var(--ink);outline:none;overflow:hidden}
+.ndlg #nText:focus-visible{outline:none}
 </style>
 <style id="mobile">
 /* Phone layout only: nothing here applies above 600px */
@@ -710,6 +741,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
   .veil .dhead{top:-10px}
   .veil .dhead::before{content:'';display:none;position:absolute;left:0;right:0;bottom:100%;height:calc(var(--sat)/.78 + 40px);background:inherit;pointer-events:none}
   .veil.scrolled .dhead{border-radius:0}.veil.scrolled .dhead::before{display:block}}
+@media(max-width:600px){#feedView{padding-left:20px!important;padding-right:20px!important}.fbar .seg{order:0}.nsearch{flex:1 1 140px;max-width:none}.npost{padding:14px 16px 16px}.ncard{min-height:0}.ncard .nmeta{margin-top:4px}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
@@ -759,7 +791,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 </style>
 <style id="conf-css">
 /* small "Are you sure?" dialog */
-.confveil{align-items:center}
+.confveil{align-items:center;z-index:12} /* above any other open card, e.g. deleting a note */
 .confdlg{width:min(380px,100%);padding:22px 22px 18px;text-align:left}
 .confdlg h2{margin:0 0 8px;font-size:18px}
 .confdlg p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.45}
@@ -831,7 +863,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
-<div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
+<div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><button class="tab" role="tab" data-tab="feed">Feed</button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
 <div class="tabrow toolrow">
   <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn" id="add">+ New task</button></div></div>
 <div class="jobsub" id="jobSub" style="display:none"></div>
@@ -851,6 +883,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <form id="shopAdd" class="shopadd"><input id="shopIn" placeholder="Add an item and press Enter" aria-label="New item" autocomplete="off"><button class="btn" type="submit">+ Add</button></form>
   <div id="shopList"></div>
 </section>
+<section id="feedView" aria-label="Feed"></section>
 <p class="note" id="dbNote">Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.</p>
 <p class="note acct" id="acct"></p>
 <div class="login" id="login"><form class="lgcard" id="lgForm"><h2>My tasks</h2><p>Sign in to open your board</p><input id="lgMail" type="email" autocomplete="username" placeholder="Email" required><input id="lgPass" type="password" autocomplete="current-password" placeholder="Password" required><p class="lgmsg" id="lgMsg"></p><button class="btn" id="lgBtn" type="submit">Sign in</button><p class="lghint" id="lgHint" aria-live="polite"></p></form></div>
@@ -932,6 +965,11 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <label class="f">Notes<textarea id="cNotes"></textarea></label>
   <p class="cmmsg" id="cMsg" style="color:var(--red);margin:0 0 6px"></p>
 </form></div>
+<div class="veil" id="nveil"><form class="dlg ndlg" id="nform">
+  <div class="dhead"><h2>Note</h2><div class="dhb"><button type="button" class="btn danger" id="nDel">Delete</button><button class="btn" type="submit">Done</button></div></div>
+  <p class="ndates" id="nDates"></p>
+  <textarea id="nText" aria-label="Note text" placeholder="The first line is the title"></textarea>
+</form></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="tagpop" id="tagpop" role="dialog" aria-label="Add tag"><input id="tagIn" placeholder="Find or create a tag" autocomplete="off"><div id="tagOpts"></div></div>
 <div class="lbox" id="lbox" role="dialog" aria-label="Image preview"><img id="lboxImg" alt=""></div>
@@ -957,7 +995,7 @@ const KEY=t=>{if(!t)return'';if(!keyMap.has(t.id))buildKeys();return keyMap.get(
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=new Date();today.setHours(0,0,0,0);
 const BIG=new Date('2026-12-07T00:00');
-const TABS=['daily','work','personal','job','focus','calendar','shop','fin','ach'];
+const TABS=['daily','work','personal','job','focus','calendar','shop','fin','ach','feed'];
 let achs=[],achType='work',achOpen=false;
 let calSpace='all',calDrag=null;
 let shop=[];
@@ -1155,6 +1193,52 @@ function renderAch(){const got=achs.filter(a=>a.done).length;const badge=achs.le
   const ni=$('#achIn');if(ni){ni.value=prevV;if(prevF)ni.focus()}
   return badge}
 async function achSave(a){if(!db){toast('Storage unavailable');return}try{await db.doc('achievements/'+a.id).set({id:a.id,title:a.title,type:a.type,done:!!a.done,doneAt:a.doneAt||'',at:a.at})}catch(e){toast('Couldn’t save')}}
+/* Feed: plain notes, notes/<id> = {id, text, at (added, ms), upd (last edited, ms)}.
+   The first line is the title (like Apple Notes). Two views: Feed (full text, newest edit first) and Notes (cards).
+   The bar and the composer are built once and never re-rendered, so typing isn't interrupted by realtime updates. */
+let notes=[],feedQ='',noteEdit=null;
+let feedView=(()=>{try{return localStorage.getItem('tb-feed-view')==='notes'?'notes':'feed'}catch(e){return 'feed'}})();
+const nLines=n=>String(n.text||'').replace(/\s+$/,'').replace(/^\s*\n/,'').split('\n');
+const nTitle=n=>nLines(n).shift().trim();
+const nBody=n=>nLines(n).slice(1).join('\n').replace(/^\s*\n/,'');
+const nTime=n=>n.upd||n.at||0;
+const NMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],NMON_L=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const linkify=s=>String(s).split(/(https?:\/\/[^\s"'<>]+)/g).map((p,i)=>{if(!(i%2))return esc(p);const c=p.replace(/[.,;:!?)\]]+$/,'');return `<a href="${esc(c)}" target="_blank" rel="noopener noreferrer">${esc(c)}</a>${esc(p.slice(c.length))}`}).join('');
+function nAgo(ms){const d=new Date(ms),now=new Date(),a=new Date(d),b=new Date(now);a.setHours(0,0,0,0);b.setHours(0,0,0,0);
+  const days=Math.round((b-a)/864e5),hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  if(days<=0){const m=Math.floor((now-d)/6e4);return m<1?'just now':m<60?m+' min ago':'today, '+hm}
+  if(days===1)return 'yesterday, '+hm;if(days<7)return days+' days ago';
+  return d.getDate()+' '+NMON[d.getMonth()]+(d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():'')}
+const nFull=ms=>{const d=new Date(ms);return `${d.getDate()} ${NMON_L[d.getMonth()]} ${d.getFullYear()}, ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`};
+const nEdited=n=>nTime(n)-(n.at||0)>60000;
+/* not touched for a month: the date turns amber, so it's clear the note may be out of date */
+const nStale=n=>Date.now()-nTime(n)>30*864e5;
+const nMeta=n=>`<span class="nmeta${nStale(n)?' old':''}" title="${nEdited(n)?'Edited':'Added'} ${esc(nFull(nTime(n)))}${nStale(n)?' · not edited for over a month':''}">${nEdited(n)?'Edited':'Added'} ${nAgo(nTime(n))}</span>`;
+const nGrow=el=>{if(!el)return;el.style.height='auto';el.style.height=el.scrollHeight+'px'};
+function feedShell(){if($('#nList'))return;const mac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
+  $('#feedView').innerHTML=`<div class="fbar"><span class="seg" role="group" aria-label="View"><button type="button" data-fv="feed">Feed</button><button type="button" data-fv="notes">Notes</button></span><input class="search nsearch" id="nQ" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off"></div>
+  <form class="ncomp" id="nComp"><textarea id="nIn" rows="1" placeholder="Write a note. The first line becomes its title." aria-label="New note"></textarea><div class="ncrow"><span class="nkey">${mac?'⌘':'Ctrl'} Enter</span><button class="btn" type="submit">Post</button></div></form>
+  <div id="nList"></div>`}
+function renderFeed(){if(tab!=='feed')return;feedShell();
+  document.querySelectorAll('#feedView [data-fv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===feedView)));
+  $('#feedView').classList.toggle('wide',feedView==='notes');
+  const q=feedQ.trim().toLowerCase().replace(/ё/g,'е');
+  const L=notes.filter(n=>!q||String(n.text).toLowerCase().replace(/ё/g,'е').includes(q)).sort((a,b)=>nTime(b)-nTime(a));
+  const post=n=>{const b=nBody(n);return `<article class="npost" data-nid="${esc(n.id)}" tabindex="0">${nMeta(n)}<h3>${linkify(nTitle(n))}</h3>${b?`<div class="nbody">${linkify(b)}</div>`:''}</article>`};
+  const card=n=>{const b=nBody(n);return `<button type="button" class="ncard" data-nid="${esc(n.id)}"><b>${esc(nTitle(n))}</b>${b?`<span class="nsnip">${esc(b)}</span>`:''}${nMeta(n)}</button>`};
+  $('#nList').innerHTML=!L.length?`<p class="fempty">${q?'Nothing found':'No notes yet. Write the first one above.'}</p>`:feedView==='feed'?`<div class="nfeed">${L.map(post).join('')}</div>`:`<div class="ngrid">${L.map(card).join('')}</div>`}
+async function noteSave(n){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc('notes/'+n.id).set({id:n.id,text:n.text,at:n.at,upd:n.upd})}catch(e){toast('Couldn’t save. Try again.')}}
+function noteAdd(text){const t=Date.now(),n={id:'n'+t.toString(36)+Math.random().toString(36).slice(2,5),text,at:t,upd:t};notes.push(n);noteSave(n);return n}
+async function noteDel(id){notes=notes.filter(x=>x.id!==id);render();if(db)try{await db.doc('notes/'+id).delete()}catch(_){toast('Couldn’t delete')}}
+function nDates(){const n=noteEdit;if(!n)return;$('#nDates').innerHTML=`Added ${esc(nFull(n.at||nTime(n)))}`+(nEdited(n)?` · <span class="${nStale(n)?'old':''}">Edited ${esc(nAgo(nTime(n)))}</span>`:'')}
+function openNote(id){const n=notes.find(x=>x.id===id);if(!n)return;noteEdit=n;$('#nText').value=n.text||'';nDates();
+  const v=$('#nveil');v.classList.add('open');v.scrollTop=0;nGrow($('#nText'))}
+/* Done, Esc or a tap outside: save if the text changed (an emptied note asks to be deleted) */
+async function closeNote(){const n=noteEdit;if(!n)return;const v=$('#nText').value.replace(/\s+$/,'');
+  if(v!==String(n.text||'').replace(/\s+$/,'')){
+    if(!v.trim()){if(!(await askConfirm({title:'Delete this note?',text:'Its text is empty.',ok:'Delete'})))return;noteEdit=null;$('#nveil').classList.remove('open');noteDel(n.id);return}
+    n.text=v;n.upd=Date.now();noteSave(n)}
+  noteEdit=null;$('#nveil').classList.remove('open');render()}
 let fin=null,fp={daily:4000,ov:null},finOpen=null,finSaveT=null,finEdit=null;
 const rub=n=>(Math.round(n)).toLocaleString('ru-RU').replace(/,/g,' ');
 const rubS=n=>(n<0?'−':'')+rub(Math.abs(n));
@@ -1512,13 +1596,13 @@ function render(){
   const days=Math.round((BIG-today)/864e5);
   $('#count').innerHTML=days>0?`<b>${days}</b> ${days===1?'day':'days'} to the meeting`:(days===0?'Meeting is <b>today</b>':'Meeting is over');
   const match=t=>(!area||t.area===area)&&(!q||(t.title+' '+t.desc+' '+(t.tags||[]).join(' ')+' '+t.area+' '+KEY(t)).toLowerCase().includes(q));
-  const isA=tab==='ach'||tab==='fin';
+  const isA=tab==='ach'||tab==='fin'||tab==='feed';
   const isD=tab==='daily';document.body.classList.toggle('mood-morning',isD&&daySub==='morning');document.body.classList.toggle('mood-evening',(isD&&daySub==='evening')||['ach','personal','job','shop','fin'].includes(tab));
   {/* the strip behind the clock / battery takes the tab's background colour */const tc=$('#themeColor'),c=getComputedStyle(document.documentElement).backgroundColor;if(tc&&c&&tc.content!==c)tc.content=c}const isC=tab==='calendar'||isD||isA;const isF=tab==='focus',isS=tab==='shop'||isC;
   $('#nDaily').textContent=renderDaily()||'';$('#dailyView').style.display=isD?'block':'none';
   const inTab=isF||isS?tasks:tasks.filter(t=>spaceOf(t)===tab);
-  $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
-  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS||isF?'none':'';$('#dbNote').style.display=isF?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||tab==='focus'||isA?'none':'';
+  $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFeed();$('#feedView').style.display=tab==='feed'?'block':'none';renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
+  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS||isF?'none':'';$('#dbNote').style.display=isF||tab==='feed'?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||tab==='focus'||isA?'none':'';
   $('#nFocus').textContent=renderFocus();
   const isV=tab==='job'&&jobSub==='vac',isCo=tab==='job'&&jobSub==='co';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';renderCo();$('#coView').style.display=isCo?'block':'none';
   $('#focusView').style.display=isF?'block':'none';$('#board').style.display=isF||isS?'none':'';document.querySelector('.bar').style.display=isF||isS?'none':'';$('#q').style.display=isF||isS?'none':'';
@@ -1537,8 +1621,8 @@ function render(){
   let sl=Math.max(...bs.filter(b=>b<=want+1));if(aR>sl+cw){const nx=bs.filter(b=>b>sl).sort((a,b)=>a-b).find(b=>aR<=b+cw);if(nx!=null)sl=nx}
   /* at the far end allow a little extra room so the first visible tab is still whole */
   tb.style.paddingRight=sl>mx?(4+sl-mx)+'px':'';tb.scrollLeft=sl}}}
-  $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements'}[tab]||'My tasks';
-  $('#tagline').textContent=tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
+  $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements',feed:'Feed'}[tab]||'My tasks';
+  $('#tagline').textContent=tab==='feed'?'Notes and thoughts':tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
   $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b>open</span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b>in progress</span><span class="stat mute"><b>${open.filter(t=>openBlockers(t).length).length}</b>blocked</span><span class="stat bad"><b>${leaf.filter(overdue).length}</b>overdue</span>`;
   const areas=[...new Set(inTab.map(t=>t.area).filter(Boolean))];
@@ -1846,6 +1930,10 @@ QA.any=function(raw,ctx){
     return best};
   if(!src)return QA.parse(src,ctx);
 
+  // 0. note for Feed: «заметка …», «запиши в заметки …» (on the Feed tab any phrase, see the end)
+  {const m=low.match(new RegExp(LEAD+'(?:(?:в|во)\\s+)?(?:заметк\\p{L}*|записк\\p{L}*|ленту|фид|feed|note)'+B1+'[\\s:,.—–-]*','iu'));
+    if(m)return {kind:'note',text:cap(tidy(src.slice(m[0].length)))}}
+
   // 1. company tracker: «проверил Озон»
   {const m=low.match(new RegExp(LEAD+'(?:проверил\\p{L}*|проверила|посмотрел\\p{L}*|чекнул\\p{L}*)\\s+(?:(?:ваканси\\p{L}*|сайт\\p{L}*|карьерн\\p{L}*)\\s+)*(?:(?:в|во|у|на)\\s+)?(.+)$','iu'));
     if(m){const rest=m[1];
@@ -1904,6 +1992,8 @@ QA.any=function(raw,ctx){
         if(mq&&!/\d/.test(t.slice(Math.max(0,mq.index-4),mq.index))){const i=MO.findIndex(x=>new RegExp('^'+x,'u').test(mq[1]));const td=new Date(ctx.today+'T00:00');let y=td.getFullYear();if(i<td.getMonth())y++;date=`${y}-${String(i+1).padStart(2,'0')}-01`;if(date<ctx.today)date=ctx.today;t=strip(t,mq)}
         const r=sub(t);return {kind:'fin',amount:sign*am.v,date:date||r.due||ctx.today,note:r.title}}}}
 
+  // on the Feed tab whatever is left is a note, unless it's clearly a purchase or a task
+  if(ctx.tab==='feed'&&!low.match(new RegExp(LEAD+'(?:купить|купи|покупк\\p{L}*|задач\\p{L}*)'+B1,'iu'))){const l=low.match(new RegExp(LEAD,'iu'));return {kind:'note',text:cap(tidy(src.slice(l[0].length)))}}
   return QA.parse(src,ctx)};
 
 
@@ -1928,6 +2018,7 @@ const QA_HELP=`<p class="qh-tip">Say it in your own words, in any order. Commas 
   <div class="qh-k">Income and expense go to that day in Financial (today if no date). Words: доход, зарплата, премия, аванс · расход, потратил. «Баланс» sets today’s balance.</div></section>
 <section style="--qc:#ff375f"><h4><i></i>Vacancy</h4><span class="qh-ex">«Вакансия Ozon, Head of Pricing»</span><span class="qh-ex">«Откликнулся на вакансию руководитель ценообразования в Магнит на hh»</span>
   <div class="qh-k">«Откликнулся» marks it Applied, otherwise To apply. Channel: hh, getmatch, LinkedIn, Telegram.</div></section>
+<section style="--qc:#30b0c7"><h4><i></i>Note</h4><span class="qh-ex">«Заметка: идеи для презентации — начать с цифр»</span><div class="qh-k">Goes to Feed. On the Feed tab you can skip «заметка».</div></section>
 <section style="--qc:#5e5ce6"><h4><i></i>Company tracker</h4><span class="qh-ex">«Проверил Озон»</span><div class="qh-k">Marks the company’s career site as checked today.</div></section>`;
 $('#qHelpIn').innerHTML=QA_HELP;$('#qHelpPop').innerHTML=QA_HELP;
 function qhClose(){$('#qHelp').classList.remove('open');$('#qHelpShade').classList.remove('open');$('#qHelpB').setAttribute('aria-expanded','false')}
@@ -1952,6 +2043,8 @@ function qaRender(){
     box.innerHTML=`<p class="qt">Balance today ${(r.amount<0?'−':'')+rub(Math.abs(r.amount))} ₽</p><div class="qchips">${c('To','Financial')}</div>`;return}
   if(r.kind==='vac'){$('#qGo').disabled=!r.company;$('#qGo').textContent='Add vacancy';
     box.innerHTML=`<p class="qt${r.company?'':' none'}">${r.company?esc(r.company)+(r.role?' — '+esc(r.role):''):'Name the company'}</p><div class="qchips">${c('To','Vacancies')}${c('Status',r.status==='applied'?'Applied':'To apply')}${r.channel?c('Channel',esc(VCHN[r.channel]||r.channel)):''}</div>`;return}
+  if(r.kind==='note'){$('#qGo').disabled=!r.text;$('#qGo').textContent='Add note';
+    box.innerHTML=`<p class="qt${r.text?'':' none'}">${r.text?esc(r.text):'What to write down?'}</p><div class="qchips">${c('To','Feed')}</div>`;return}
   if(r.kind==='cocheck'){$('#qGo').disabled=false;$('#qGo').textContent='Mark checked';
     box.innerHTML=`<p class="qt">${esc(r.co.name)}</p><div class="qchips">${c('To','Company tracker')}${c('Career site','checked today')}</div>`;return}
   $('#qGo').textContent='Create';$('#qGo').disabled=!r.title;
@@ -1999,6 +2092,7 @@ async function qaCreate(){qaStop();const r=QA.any($('#qText').value,qaCtx());
   if(r.kind==='vac'){if(!r.company)return;qaClose();
     const d={id:'v'+Date.now().toString(36),company:r.company,role:r.role,url:'',cat:'',channel:r.channel,applied:r.status==='applied'?TODAY:'',status:r.status,contact:'',salary:'',salType:'',next:'',next_date:'',notes:'',statusAt:TODAY,maxStage:VSTAGE[r.status]||0,created:TODAY};
     vacs=[...vacs,d];render();toast(`Vacancy added: ${d.company}`);if(db)try{await db.doc('vacancies/'+d.id).set(d)}catch(err){toast('Couldn’t save the vacancy')}return}
+  if(r.kind==='note'){if(!r.text)return;qaClose();noteAdd(r.text);render();toast('Note added to Feed');return}
   if(r.kind==='cocheck'){qaClose();const c=cos.find(x=>x.id===r.co.id);if(c){cSave(c.checked===cNow()?c:{...c,prevChecked:c.checked||'',checked:cNow()});toast(`${c.name}: checked today`)}return}
   if(!r.title){$('#qText').focus();return}
   qaClose();const id=Math.max(0,...tasks.map(t=>t.id))+1;
@@ -2083,6 +2177,27 @@ $('#shopList').addEventListener('click',async e=>{
   const d=e.target.closest('[data-sdel]');if(d){const id=d.dataset.sdel;shop=shop.filter(y=>y.id!==id);render();if(db)try{await db.doc('shopping/'+id).delete()}catch(err){toast('Couldn’t delete')}return}
   if(e.target.closest('[data-sclear]')){const gone=shop.filter(y=>y.status==='bought');shop=shop.filter(y=>y.status!=='bought');render();if(db)for(const y of gone){try{await db.doc('shopping/'+y.id).delete()}catch(err){}}}});
 const setTab=v=>{tab=TABS.includes(v)?v:'focus';area=null;try{if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab)}catch(e){}render()};
+$('#feedView').addEventListener('click',e=>{
+  const v=e.target.closest('[data-fv]');if(v){feedView=v.dataset.fv;try{localStorage.setItem('tb-feed-view',feedView)}catch(_){}renderFeed();return}
+  if(e.target.closest('a'))return;
+  const n=e.target.closest('[data-nid]');if(!n)return;
+  const sel=window.getSelection&&getSelection();if(sel&&String(sel).length&&n.contains(sel.anchorNode))return; /* selecting text to copy, not opening */
+  openNote(n.dataset.nid)});
+$('#feedView').addEventListener('keydown',e=>{
+  if(e.target.id==='nIn'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#nComp').requestSubmit()}
+  else if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('npost'))openNote(e.target.dataset.nid)});
+$('#feedView').addEventListener('input',e=>{
+  if(e.target.id==='nQ'){feedQ=e.target.value;renderFeed()}
+  else if(e.target.id==='nIn'){nGrow(e.target);$('#nComp').classList.toggle('has',!!e.target.value.trim())}});
+$('#feedView').addEventListener('submit',e=>{if(e.target.id!=='nComp')return;e.preventDefault();const el=$('#nIn'),v=el.value.replace(/\s+$/,'').replace(/^\s*\n/,'');
+  if(!v.trim()){el.focus();return}noteAdd(v);el.value='';el.blur();nGrow(el);$('#nComp').classList.remove('has');renderFeed()});
+$('#nform').addEventListener('submit',e=>{e.preventDefault();closeNote()});
+$('#nText').addEventListener('input',e=>nGrow(e.target));
+$('#nveil').addEventListener('click',e=>{if(e.target.id==='nveil')closeNote()});
+$('#nDel').addEventListener('click',async()=>{const n=noteEdit;if(!n)return;if(!(await askConfirm({title:'Delete this note?',text:'It will disappear from all your devices.',ok:'Delete'})))return;noteEdit=null;$('#nveil').classList.remove('open');noteDel(n.id)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('#nveil').classList.contains('open')||$('#confveil').classList.contains('open'))return;e.stopImmediatePropagation();closeNote()},true);
+/* "5 min ago" stays true while the Feed tab is open */
+setInterval(()=>{if(tab==='feed'&&!document.querySelector('.veil.open'))renderFeed()},60000);
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;const same=b.dataset.tab===tab;setTab(b.dataset.tab);if(!same||scrollY>0)scrollTo(0,0)});
 window.addEventListener('hashchange',()=>{setTab(location.hash.slice(1));requestAnimationFrame(()=>scrollTo(0,0))});
 if(TABS.includes(location.hash.slice(1)))requestAnimationFrame(()=>scrollTo(0,0));
@@ -2369,6 +2484,7 @@ render();
   db.collection('companies').onSnapshot(snap=>{cos=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.name==='string');coReady=true;render()},()=>{coReady=true;render()});
   db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string').map(v=>v.status==='replied'?{...v,status:'contacted'}:v.status==='declined'?{...v,status:'rejected'}:v);vacReady=true;render()},()=>{vacReady=true;render()});
   try{db.doc('hhsync/state').onSnapshot(sn=>{vsync=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;render()},()=>{})}catch(e){}
+  db.collection('notes').onSnapshot(snap=>{notes=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(n=>n&&n.id&&typeof n.text==='string');if(!$('#veil').classList.contains('open'))render()},()=>{});
   db.collection('shopping').onSnapshot(snap=>{shop=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(x=>x&&x.id&&x.title);render()},()=>{});
 })();
 }
