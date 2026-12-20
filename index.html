@@ -808,8 +808,8 @@ body{padding-bottom:92px}
 .ptr.fail .pg{stroke:#ff9f0a}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 .ptr-move{transform:translateY(var(--ptr,0px))}
-html.ptr-anim .ptr-move{transition:transform .42s cubic-bezier(.2,.8,.2,1)}
-html.ptr-anim .ptr-in{transition:opacity .3s ease,top .42s cubic-bezier(.2,.8,.2,1)}
+html.ptr-anim .ptr-move{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,1)}
 </style>
 <header><div class="row">
   <div><h1 id="htitle">My tasks</h1>
@@ -1363,7 +1363,7 @@ function openVac(v){
   if(!d.cat)$('#vCat').value='B';if(!d.channel)$('#vCh').value='hh';if(!d.status)$('#vSt').value='found';
   const del=$('#vDel');del.style.display=v?'':'none';del.dataset.sure='';del.textContent='Delete';
   $('#vMsg').textContent='';
-  $('#vveil').classList.add('open');$('#vCo').focus();
+  $('#vveil').classList.add('open');if(!touchUI)$('#vCo').focus();
 }
 function closeVac(){$('#vveil').classList.remove('open');vEdit=null;render()}
 async function saveVac(e){e.preventDefault();
@@ -1465,7 +1465,7 @@ function openCo(c){
   $('#cTy').innerHTML=CTY.map(([k,nm])=>`<option value="${k}">${nm}</option>`).join('');
   $('#cNm').value=d.name||'';$('#cTy').value=d.type||'mp';$('#cUrl').value=d.url||'';$('#cChk').value=d.checked||'';$('#cNotes').value=d.notes||'';
   const del=$('#cDel');del.style.display=c?'':'none';del.dataset.sure='';del.textContent='Delete';
-  $('#cMsg').textContent='';$('#cveil').classList.add('open');$('#cNm').focus()}
+  $('#cMsg').textContent='';$('#cveil').classList.add('open');if(!touchUI)$('#cNm').focus()}
 function closeCo(){$('#cveil').classList.remove('open');cEdit=null;render()}
 function saveCo(e){e.preventDefault();const g=id=>$('#'+id).value.trim();
   if(!g('cNm')){$('#cMsg').textContent='Enter the company';$('#cNm').focus();return}
@@ -1574,7 +1574,7 @@ function openForm(t,pre){
   $('#del').style.display=t?'':'none';$('#del').dataset.sure='';$('#del').textContent='Delete';
   pend=[];renderComments();
   $('#dMsg').textContent='';
-  $('#veil').classList.add('open');$('#fTitle').focus();
+  $('#veil').classList.add('open');if(!touchUI)$('#fTitle').focus();
 }
 function fillBlk(parent,self,checked){
   const ok=x=>x.id!==self&&(parent?(x.parent===parent||(!x.parent&&!x.epic)):!x.parent);
@@ -2266,6 +2266,8 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
 
 /* ===== New version check. GitHub Pages lets phones keep index.html for 10 minutes, so after a deploy the app could run old code.
    The running page knows its own Last-Modified (document.lastModified); if the server has a newer one, load again past the cache. */
+/* phones and tablets: opening a card doesn't pop the keyboard; it opens when you tap a field */
+const touchUI=matchMedia('(pointer:coarse)').matches;
 const docLM=Date.parse(document.lastModified)||0;
 const appOutdated=()=>fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{const lm=Date.parse(r.headers.get('last-modified')||'')||0;return lm>docLM+1000}).catch(()=>false);
 const freshUrl=()=>location.pathname+'?v='+Date.now().toString(36)+location.hash;
@@ -2298,7 +2300,7 @@ setTimeout(async()=>{if(!await appOutdated())return;
     ring(armed?1:dy<TH?0.7*dy/TH:0.7+0.3*held);place(shiftOf(dy));
     lab.textContent=armed?'Release to refresh':dy>=TH?'Hold…':'Pull to refresh'};
   const loop=()=>{raf=0;if(y0===null||!holdAt||armed)return;paint();raf=requestAnimationFrame(loop)};
-  const back=async()=>{root.classList.add('ptr-anim');place(0);inn.style.opacity='0';await sleep(440);release();el.classList.remove('spin','done','fail');ring(0)};
+  const back=async()=>{root.classList.add('ptr-anim');place(0);inn.style.opacity='0';await sleep(640);release();el.classList.remove('spin','done','fail');ring(0)};
   const finish=async ok=>{el.classList.remove('spin');el.classList.add(ok?'done':'fail');ring(1);lab.textContent=ok?'Up to date':'No connection';await sleep(700);await back();busy=false};
   const freshData=()=>Promise.race([(async()=>{for(let i=0;i<300&&!(db&&db.refresh);i++)await sleep(50);if(!db||!db.refresh)throw new Error('no store');return db.refresh()})(),sleep(15000).then(()=>{throw new Error('timeout')})]);
   const refreshing=()=>{busy=true;root.classList.add('ptr-anim');place(REF);el.classList.add('spin');ring(0.28);lab.textContent='Refreshing…'};
