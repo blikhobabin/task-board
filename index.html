@@ -690,7 +690,12 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 /* Phone (the app runs under the status bar): dialogs simply start lower, clear of the clock / notch and the blur
    iOS draws under it. --sat / --sab = safe areas. */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
-@media(max-width:600px){.veil{padding-top:calc(var(--sat)/.78 + 44px);padding-bottom:calc(var(--sab)/.78 + 12px)}}
+@media(max-width:600px){.veil{padding-top:calc(var(--sat)/.78 + 44px);padding-bottom:calc(var(--sab)/.78 + 12px)}
+  /* while the dialog scrolls, its header (Save / Delete) stops below the clock and its blur, not at the very top;
+     the dialog's own colour fills the space above it so the form doesn't show through there */
+  .veil .dhead{top:-10px}
+  .veil .dhead::before{content:'';display:none;position:absolute;left:0;right:0;bottom:100%;height:calc(var(--sat)/.78 + 40px);background:inherit;pointer-events:none}
+  .veil.scrolled .dhead{border-radius:0}.veil.scrolled .dhead::before{display:block}}
 </style>
 <style id="ticker-css">
 /* Quote ticker under the header: one quote runs across once, then the strip folds away. Every 15 minutes.
@@ -1998,6 +2003,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qveil').classLi
 const finN=v=>{const n=Math.round(+String(v).replace(/[\s\u00a0\u202f]/g,'').replace(',','.').replace(/[^\d.]/g,'')||0);return n>0?n:0};const finS=v=>{const t=String(v).trim(),n=finN(t);return /^[-−]/.test(t)?-n:n};
 async function saveSched(){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc('finance/schedule').set(JSON.parse(JSON.stringify(fin)))}catch(e){toast('Couldn’t save the schedule')}}
 /* askConfirm({title,text,ok}) → Promise<boolean>: the red button = yes; Esc / Cancel / tap outside = no. Cancel has the focus, so Enter cancels. */
+document.addEventListener('scroll',e=>{const v=e.target;if(v&&v.classList&&v.classList.contains('veil'))v.classList.toggle('scrolled',v.scrollTop>8)},true);
 function askConfirm(o){return new Promise(res=>{const v=$('#confveil');$('#confT').textContent=o.title||'Are you sure?';$('#confM').textContent=o.text||'';$('#confYes').textContent=o.ok||'Delete';
   const done=ok=>{v.classList.remove('open');document.removeEventListener('keydown',key,true);$('#confYes').onclick=$('#confNo').onclick=v.onclick=null;res(ok)};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();done(false)}};
