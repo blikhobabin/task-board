@@ -42,7 +42,7 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 
 ## Quick add (voice)
 - One floating mic button `#qFab` (bottom-right, every tab except Focus) opens `#qveil`: textarea + live preview + Create. `#qHelpB` ("?") opens the cheat sheet `#qHelp`; the same text (`QA_HELP`) sits in the dialog under "What can I say?".
-- Voice: Web Speech API (`webkitSpeechRecognition`, ru-RU) when it works; in the iPhone home-screen app the keyboard mic is used instead.
+- Voice: Web Speech API (`webkitSpeechRecognition`, ru-RU) on desktop and Android. On iPhone/iPad it is not used at all (in the home-screen app it asks for the mic, then never returns text; WebKit bugs 225298, 321436): the card opens with the keyboard up and the hint points to the keyboard's 🎤 key.
 - Parsing is local, no AI. `QA.any(text, qaCtx())` picks the target: company check («проверил Озон») → vacancy («вакансия …», «откликнулся на вакансию …») → achievement («ачивка …», «получил ачивку …»; default on the Achievements tab) → money (needs an amount: «доход/зарплата/премия …» = income, «расход/потратил …» = expense, both added to that day's `inc` in finance/schedule; «баланс/остаток …» = today's balance in finance/params) → otherwise `QA.parse` (tasks / shopping).
 - `QA.parse`: keywords for board, area (existing areas + ALIAS), epic, due, priority, who, status, focus, tags, description; leftover words become the title. Shopping: «купить …» or any phrase on the Shopping tab.
 

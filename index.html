@@ -1962,14 +1962,16 @@ function qaRender(){
     (r.status?c('Status',r.status==='doing'?'In progress':'On hold'):'')+(r.focus?c('Focus','yes'):'')+(r.tags.length?c('Tags',esc(r.tags.join(', '))):'')+
     `</div>${r.desc?`<p class="qd">${esc(r.desc)}</p>`:''}`}
 const QSR=window.SpeechRecognition||window.webkitSpeechRecognition;
-/* iPhone home-screen app: the speech API exists but never returns text, so use the keyboard mic there */
+/* iPhone/iPad: Safari's speech API is unreliable (in a home-screen app it starts, asks for the mic, then never returns text;
+   WebKit bugs 225298, 321436). So on iOS the card opens with the keyboard up and the hint points to its 🎤 key:
+   Apple's own dictation works everywhere. The in-app mic stays for desktop and Android. */
 const qaIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const qaStandalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 /* iOS: recognition hangs in "continuous" mode, so one phrase per tap there. If it never starts on this device,
    remember that and use the keyboard mic from then on. */
-let qaSRok=!!QSR&&(()=>{try{return localStorage.getItem('tb-sr-bad')!=='1'}catch(e){return true}})(),qaDog=0;
+let qaSRok=!!QSR&&!qaIOS&&(()=>{try{return localStorage.getItem('tb-sr-bad')!=='1'}catch(e){return true}})(),qaDog=0;
 const qaSRbad=()=>{qaSRok=false;try{localStorage.setItem('tb-sr-bad','1')}catch(e){}};
-function qaHint(t){$('#qMic').style.display=qaSRok?'':'none';$('#qHint').textContent=t||(qaSRok?'Tap the mic and speak. You can also type or use the mic on your keyboard.':(qaIOS?'Tap 🎤 on the keyboard and speak. No 🎤 key? Turn on Settings → General → Keyboard → Enable Dictation.':'Use the mic on your keyboard, or just type.'))}
+function qaHint(t){$('#qMic').style.display=qaSRok?'':'none';$('#qHint').textContent=t||(qaSRok?'Tap the mic and speak. You can also type or use the mic on your keyboard.':(qaIOS?'Tap 🎤 at the bottom of the keyboard and speak. No 🎤 key? Settings → General → Keyboard → Enable Dictation.':'Use the mic on your keyboard, or just type.'))}
 function qaStop(){clearTimeout(qaDog);if(qaRec){try{qaRec.abort()}catch(e){}}qaRec=null;$('#qMic').classList.remove('on')}
 function qaListen(){
   if(qaRec){qaStop();return}
