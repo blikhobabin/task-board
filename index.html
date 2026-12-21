@@ -237,6 +237,7 @@ header .row{max-width:none}
 .status{position:fixed;left:calc(max(4vw,16px) + 20px);right:calc(max(4vw,16px) + 20px);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;max-width:1400px;margin:0 auto;padding:5px 16px;border-radius:16px;font-size:12px;line-height:1.35;text-align:center;color:var(--muted);background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 24px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);pointer-events:none;animation:stIn .3s ease}
 @keyframes stIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .status.warn{color:var(--red)}
+.status.sync{color:light-dark(#b86e00,#ffb340)}
 .card.epic{padding:12px 12px 8px;background:linear-gradient(160deg,rgba(191,90,242,.10),transparent 55%),var(--card)}
 .card.epic,.card.epic:hover{border:1.25px solid transparent;background:linear-gradient(160deg,rgba(191,90,242,.08),transparent 55%) padding-box,linear-gradient(light-dark(#fdfdff,#2a2b37),light-dark(#fdfdff,#2a2b37)) padding-box,linear-gradient(135deg,#0a84ff,#bf5af2) border-box;box-shadow:0 4px 16px rgba(10,132,255,.12)}
 .ep{font-weight:700;color:light-dark(#7a2fb0,#d7a6ff)}
@@ -1013,7 +1014,13 @@ const fmt=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',mont
 const colorOf=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const av=p=>`<span class="av" style="background-color:${colorOf(p||'?')}" title="${esc(p||'Unassigned')}">${esc((p||'?')[0].toUpperCase())}</span>`;
 let tt;const toast=m=>{const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3000)};
-const setStatus=(m,warn)=>{const el=$('#status');el.textContent=m||'';el.className='status'+(warn?' warn':'');el.style.display=m?'':'none'};
+/* the status bar shows the loading line and, after it, the line about unsent changes (setSync, from makeStore) */
+let stMsg=null,stWarn=false,syMsg='',syCls='';
+const statusIs=m=>(stMsg??$('#status').textContent)===m;
+const paintStatus=()=>{const el=$('#status');if(stMsg===null)stMsg=el.textContent;const m=[stMsg,syMsg].filter(Boolean).join(' · ');
+  el.textContent=m;el.className='status'+(stWarn?' warn':syMsg&&syCls?' '+syCls:'');el.style.display=m?'':'none'};
+const setStatus=(m,warn)=>{stMsg=m||'';stWarn=!!warn;paintStatus()};
+const setSync=(m,cls,why)=>{syMsg=m||'';syCls=cls||'';window.__syncWhy=why||'';paintStatus()};
 const clean=t=>({id:t.id,title:t.title,desc:t.desc||'',descImgs:t.descImgs||[],area:t.area||'',who:t.who||'',status:t.status,pri:t.pri,due:t.due||'',tags:t.tags||[],blockedBy:t.blockedBy||[],forder:+t.forder||0,focus:!!t.focus,doneAt:t.status==='done'?(t.doneAt||''):'',epic:!!t.epic,parent:t.epic?0:(+t.parent||0),space:['personal','job'].includes(t.space)?t.space:'work'});
 async function persist(t){if(!db){toast('Storage unavailable: this change won’t be saved');return}
   try{await db.doc('tasks/'+t.id).set(clean(t))}catch(e){toast(e&&e.code==='invalid_argument'?'You don’t have permission to edit this board':'Couldn’t save. Try again.')}}
@@ -1051,6 +1058,11 @@ const PRANK={highest:0,high:1,medium:2,low:3};
 const WIP=4;
 const pad=n=>String(n).padStart(2,'0');
 const TODAY=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+/* the real date right now (TODAY is the date the page was loaded; after midnight the page reloads itself, see newDayCheck) */
+const dayNow=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+/* New task id = the time in ms (always above the old small ids): two devices can't pick the same number and a deleted
+   task's number is never given to a new one. The visible keys (ML-3, A-12) are counted separately in buildKeys. */
+const newTaskId=()=>Math.max(Date.now(),Math.max(0,...tasks.map(t=>t.id))+1);
 const dayDiff=t=>t.due?Math.round((new Date(t.due+'T00:00')-today)/864e5):null;
 const mine=t=>{const w=(t.who||'').trim().toLowerCase();return !w||w==='я'};
 const doingList=()=>tasks.filter(t=>!t.epic&&t.status==='doing'&&mine(t)).sort((a,b)=>(a.forder??1e9)-(b.forder??1e9)||a.id-b.id);
@@ -1654,7 +1666,7 @@ function move(id,status){
   if(t.epic&&status==='done'&&kids(t.id).some(k=>k.status!=='done')){toast(`Close the subtasks of epic ${KEY(t)} first`);return}
   if(status==='doing'&&bl.length)toast(`Heads-up: ${KEY(t)} is still blocked by ${bl.map(b=>KEY(b)).join(', ')}`);
   if(status==='doing'&&!t.epic&&mine(t)){const n=doingList().length;if(n>=WIP){toast(`Already ${WIP} tasks in progress. Finish one first.`);return}t.forder=Math.max(0,...doingList().map(x=>x.forder||0))+1}
-  t.status=status;if(status==='done')t.doneAt=TODAY;else t.doneAt='';render();persist(t);
+  t.status=status;if(status==='done')t.doneAt=dayNow();else t.doneAt='';render();persist(t);
   if(status==='done')fireworks();
   {const p=t.parent&&byId(t.parent);if(p&&p.epic&&p.status==='todo'&&status!=='todo'){p.status='doing';p.doneAt='';render();persist(p);toast(`Epic ${KEY(p)} moved to In progress`)}}
   if(status==='done'){const freed=tasks.filter(x=>(x.blockedBy||[]).includes(t.id)&&x.status!=='done'&&!openBlockers(x).length);if(freed.length)toast(`Unblocked: ${freed.map(x=>KEY(x)).join(', ')}`);
@@ -1676,7 +1688,13 @@ function openForm(t,pre){
   pend=[];renderComments();
   $('#dMsg').textContent='';
   $('#veil').classList.add('open');if(!touchUI)$('#fTitle').focus();
+  formSnap=formState();
 }
+/* Unsaved changes in the task card: Esc, Cancel, a click outside or "+ Subtask" ask before throwing them away */
+let formSnap='';
+const formState=()=>JSON.stringify([$('#fTitle').value,edGet(),$('#fArea').value,$('#fWho').value,$('#fStatus').value,$('#fPri').value,$('#fDue').value,$('#fTags').value,$('#fKind').value,$('#fSpace').value,$('#fParent').value,[...document.querySelectorAll('#fBlk input:checked')].map(i=>i.value).sort().join()]);
+const formDirty=()=>$('#veil').classList.contains('open')&&(formState()!==formSnap||!!$('#cmText').value.trim()||pend.length>0||dBusy>0);
+async function tryClose(){if(formDirty()&&!(await askConfirm({title:'Discard changes?',text:'What you typed in this task will be lost.',ok:'Discard',no:'Keep editing'})))return false;close();return true}
 function fillBlk(parent,self,checked){
   const ok=x=>x.id!==self&&(parent?(x.parent===parent||(!x.parent&&!x.epic)):!x.parent);
   const list=tasks.filter(ok).sort((a,b)=>a.id-b.id);
@@ -1759,15 +1777,23 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
   data.descImgs=[...data.desc.matchAll(/\[img:([^\]\s]+)\]/g)].map(m=>m[1]);
   const want=$('#fStatus').value;
   if(editing){const t=editing;Object.assign(t,data);close();render();persist(t).then(()=>move(t.id,want))}
-  else{const id=Math.max(0,...tasks.map(t=>t.id))+1;const t={id,...data,status:'todo'};tasks.push(t);close();render();persist(t).then(()=>{if(want!=='todo')move(id,want)});toast('Created '+KEY(t))}
+  else{const id=newTaskId();const t={id,...data,status:'todo'};tasks.push(t);close();render();persist(t).then(()=>{if(want!=='todo')move(id,want)});toast('Created '+KEY(t))}
 });
-$('#cancel').addEventListener('click',close);
-$('#form').addEventListener('click',e=>{if(e.target.id==='addSub'&&editing){const p=editing;close();openForm(null,{parent:p.id,area:p.area,space:p.space})}});
-$('#veil').addEventListener('click',e=>{if(e.target.id==='veil')close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#tagpop').classList.contains('open'))closeTagPop();else if($('#lbox').classList.contains('open'))$('#lbox').classList.remove('open');else close()}});
+$('#cancel').addEventListener('click',tryClose);
+$('#form').addEventListener('click',async e=>{if(e.target.id==='addSub'&&editing){const p=editing;if(!(await tryClose()))return;openForm(null,{parent:p.id,area:p.area,space:p.space})}});
+$('#veil').addEventListener('click',e=>{if(e.target.id==='veil')tryClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#tagpop').classList.contains('open'))closeTagPop();else if($('#lbox').classList.contains('open'))$('#lbox').classList.remove('open');else if($('#veil').classList.contains('open'))tryClose()}});
+/* A click that starts inside a card and ends outside it (selecting text with the mouse) is not a click outside: no dialog closes */
+let downAt=null;
+document.addEventListener('pointerdown',e=>{downAt=e.target},true);
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('veil')&&downAt!==t)e.stopImmediatePropagation()},true);
 $('#del').addEventListener('click',async()=>{if(!editing)return;const db_=$('#del');if(db_.dataset.sure!=='1'){db_.dataset.sure='1';db_.textContent='Delete?';return}const id=editing.id,delKey=KEY(editing);close();
   const deps=tasks.filter(t=>(t.blockedBy||[]).includes(id)||t.parent===id);tasks=tasks.filter(t=>t.id!==id);deps.forEach(t=>{t.blockedBy=t.blockedBy.filter(b=>b!==id);if(t.parent===id)t.parent=0});render();
-  await remove(id);for(const t of deps)await persist(t);toast('Deleted '+delKey)});
+  /* its comments (and their images) go too, so nothing is left hanging on a deleted task */
+  const cms=comments.filter(c=>c.task===id);if(cms.length){comments=comments.filter(c=>c.task!==id);render()}
+  await remove(id);for(const t of deps)await persist(t);
+  for(const c of cms){if(db)await db.doc('comments/'+c.id).delete();if(assets)for(const i of c.imgs||[]){try{await assets.delete(i)}catch(_){}}}
+  toast('Deleted '+delKey)});
 $('#add').addEventListener('click',()=>openForm(null));
 /* ===== Quick add: voice or typed phrase -> task / shopping items. No AI: keyword parser that tolerates loose phrasing. ===== */
 const QA=(()=>{
@@ -2095,7 +2121,7 @@ async function qaCreate(){qaStop();const r=QA.any($('#qText').value,qaCtx());
   if(r.kind==='note'){if(!r.text)return;qaClose();noteAdd(r.text);render();toast('Note added to Feed');return}
   if(r.kind==='cocheck'){qaClose();const c=cos.find(x=>x.id===r.co.id);if(c){cSave(c.checked===cNow()?c:{...c,prevChecked:c.checked||'',checked:cNow()});toast(`${c.name}: checked today`)}return}
   if(!r.title){$('#qText').focus();return}
-  qaClose();const id=Math.max(0,...tasks.map(t=>t.id))+1;
+  qaClose();const id=newTaskId();
   const t={id,title:r.title,desc:r.desc||'',area:r.area||'',who:r.who||'Я',status:'todo',pri:r.pri||'medium',due:r.due||'',tags:r.tags,blockedBy:[],epic:r.epic,parent:r.epic?0:(r.parent||0),space:r.space};
   tasks.push(t);render();await persist(t);
   if(r.status)move(id,r.status);if(r.focus)setFocus(id,true);
@@ -2117,7 +2143,7 @@ const finN=v=>{const n=Math.round(+String(v).replace(/[\s\u00a0\u202f]/g,'').rep
 async function saveSched(){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc('finance/schedule').set(JSON.parse(JSON.stringify(fin)))}catch(e){toast('Couldn’t save the schedule')}}
 /* askConfirm({title,text,ok}) → Promise<boolean>: the red button = yes; Esc / Cancel / tap outside = no. Cancel has the focus, so Enter cancels. */
 document.addEventListener('scroll',e=>{const v=e.target;if(v&&v.classList&&v.classList.contains('veil'))v.classList.toggle('scrolled',v.scrollTop>8)},true);
-function askConfirm(o){return new Promise(res=>{const v=$('#confveil');$('#confT').textContent=o.title||'Are you sure?';$('#confM').textContent=o.text||'';$('#confYes').textContent=o.ok||'Delete';
+function askConfirm(o){return new Promise(res=>{const v=$('#confveil');$('#confT').textContent=o.title||'Are you sure?';$('#confM').textContent=o.text||'';$('#confYes').textContent=o.ok||'Delete';$('#confNo').textContent=o.no||'Cancel';
   const done=ok=>{v.classList.remove('open');document.removeEventListener('keydown',key,true);$('#confYes').onclick=$('#confNo').onclick=v.onclick=null;res(ok)};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();done(false)}};
   $('#confYes').onclick=()=>done(true);$('#confNo').onclick=()=>done(false);v.onclick=e=>{if(e.target===v)done(false)};
@@ -2280,14 +2306,58 @@ function makeStore(conn){
   const colOf=p=>p.split('/')[0];
   const docSnap=p=>({exists:cache.has(p),id:p.split('/').slice(1).join('/'),data:()=>cache.get(p)});
   let stale=false;let CK='tb-cache-'+(lastUid||'none');let saveT=0;
-  const saveLocal=()=>{if(stale)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(CK,JSON.stringify({at:Date.now(),docs:Object.fromEntries(cache)}))}catch(e){}},400)};
+  const writeLocal=()=>{clearTimeout(saveT);saveT=0;if(stale)return;try{localStorage.setItem(CK,JSON.stringify({at:Date.now(),docs:Object.fromEntries(cache)}))}catch(e){}};
+  const saveLocal=()=>{if(stale)return;clearTimeout(saveT);saveT=setTimeout(writeLocal,400)};
   const colSnap=c=>({metadata:{fromCache:stale},docs:[...cache.keys()].filter(p=>colOf(p)===c).map(p=>({id:p.split('/').slice(1).join('/'),data:()=>cache.get(p)}))});
-  const emit=p=>{saveLocal();for(const f of docL.get(p)||[])try{f(docSnap(p))}catch(e){console.error(e)}
-    for(const f of colL.get(colOf(p))||[])try{f(colSnap(colOf(p)))}catch(e){console.error(e)}};
+  /* listeners of several changed docs are called once per doc and once per collection */
+  const emitPaths=ps=>{saveLocal();const cols=new Set();
+    for(const p of ps){cols.add(colOf(p));for(const f of docL.get(p)||[])try{f(docSnap(p))}catch(e){console.error(e)}}
+    for(const c of cols)for(const f of colL.get(c)||[])try{f(colSnap(c))}catch(e){console.error(e)}};
+  const emit=p=>emitPaths([p]);
   const emitAll=()=>{for(const p of docL.keys())for(const f of docL.get(p))try{f(docSnap(p))}catch(e){console.error(e)}
     for(const c of colL.keys())for(const f of colL.get(c))try{f(colSnap(c))}catch(e){console.error(e)}};
-  let loaded=false;
+
+  /* ===== Unsent changes =====
+     Every change goes to `pending` first and stays on the device (localStorage) until the server confirms it, so nothing
+     is lost offline, on a flaky network, before the first load finishes or when the tab is closed: it is sent at the next
+     chance (retries, back online, app opened again).
+     Each entry remembers the server value it started from (b). If another device changed the doc in the meantime,
+     the two versions are merged field by field (finance rows by date, loans by key), so a device with an old copy
+     (a laptop waking up) can't wipe newer edits made elsewhere. Entry: {v, del, b, bx (base exists), seq}. */
+  const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+  const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  const deq=(a,b)=>{if(a===b)return true;if(a==null||b==null||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+    if(Array.isArray(a))return a.length===b.length&&a.every((x,i)=>deq(x,b[i]));
+    const ka=Object.keys(a).filter(k=>a[k]!==undefined),kb=Object.keys(b).filter(k=>b[k]!==undefined);
+    return ka.length===kb.length&&ka.every(k=>deq(a[k],b[k]))};
+  const keyOf=(...arrs)=>{const A=arrs.filter(Array.isArray),items=A.flat();if(!items.length)return null;
+    for(const f of ['d','k','id'])if(items.every(x=>isObj(x)&&(typeof x[f]==='string'||typeof x[f]==='number'))&&A.every(a=>new Set(a.map(x=>x[f])).size===a.length))return f;
+    return null};
+  /* three-way merge: b = common base, l = this device, s = server now; on a real clash this device wins */
+  const merge3=(b,l,s)=>{
+    if(deq(l,b))return clone(s);if(deq(s,b)||deq(s,l))return l;
+    if(isObj(l)&&isObj(s)){const B=isObj(b)?b:{},o={};
+      for(const k of new Set([...Object.keys(l),...Object.keys(s),...Object.keys(B)])){const v=merge3(B[k],l[k],s[k]);if(v!==undefined)o[k]=v}return o}
+    if(Array.isArray(l)&&Array.isArray(s)){const f=keyOf(b,l,s);
+      if(f){const M=a=>new Map((Array.isArray(a)?a:[]).map(x=>[x[f],x])),Bm=M(b),Lm=M(l),Sm=M(s),ks=[...Lm.keys()];
+        for(const k of [...Sm.keys(),...Bm.keys()])if(!ks.includes(k))ks.push(k);
+        const out=[];for(const k of ks){const v=merge3(Bm.get(k),Lm.get(k),Sm.get(k));if(v!==undefined)out.push(v)}
+        if(f==='d')out.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);return out}}
+    return l};
+  const valOf=e=>e.del?undefined:e.v,baseOf=e=>e.bx?e.b:undefined;
+  const setVal=(e,w)=>{e.del=w===undefined;e.v=w===undefined?null:clone(w)};
+  let PK='tb-pending-'+(lastUid||'none');const pending=new Map();
+  const loadPending=()=>{pending.clear();try{for(const [p,e] of JSON.parse(localStorage.getItem(PK)||'[]'))if(p&&e)pending.set(p,{v:e.v,del:!!e.del,b:e.b,bx:!!e.bx,seq:+e.seq||1})}catch(e){}};
+  loadPending();
+  const savePending=()=>{try{if(pending.size)localStorage.setItem(PK,JSON.stringify([...pending].map(([p,e])=>[p,{v:e.v,del:e.del,b:e.b,bx:e.bx,seq:e.seq}])));else localStorage.removeItem(PK)}catch(e){}};
+  const setCache=(p,w)=>{if(deq(cache.get(p),w)&&cache.has(p)===(w!==undefined))return false;if(w===undefined)cache.delete(p);else cache.set(p,w);return true};
+  /* when we last learned a doc's server value directly (our write confirmed, a realtime event): a full read that
+     started earlier must not roll it back */
+  const freshAt=new Map();
+
+  let loaded=false,loadDone=false;
   try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.docs){for(const[k,v]of Object.entries(c.docs))cache.set(k,v);stale=true;loaded=true;window.__staleAt=c.at}}catch(e){}
+  for(const [p,e] of pending){const v=valOf(e);if(v===undefined)cache.delete(p);else cache.set(p,clone(v))}
   /* Slow networks: never cut a request that is still on its way (a slow answer often arrives after 10–20 s).
      If it stays silent, send a backup request in parallel and take whichever answers first. */
   const fetchAll=async()=>{await conn;let from=0;const all=[];
@@ -2297,38 +2367,118 @@ function makeStore(conn){
     return all};
   const softStatus=()=>{window.__loadWhy=window.__loadWhy||'';
     setStatus(window.__staleAt?'Showing the copy saved on this device. Updating…':'Connecting to storage. The network is slow, still trying…',!window.__staleAt)};
-  const ready0=conn.then(c=>{client=c.client;uid=c.uid;if(CK!=='tb-cache-'+uid){CK='tb-cache-'+uid;if(lastUid&&lastUid!==uid){cache.clear();loaded=false;stale=false}}try{localStorage.setItem('tb-last-uid',uid)}catch(e){}});
+  const ready0=conn.then(c=>{client=c.client;uid=c.uid;
+    if(CK!=='tb-cache-'+uid){CK='tb-cache-'+uid;if(lastUid&&lastUid!==uid){cache.clear();loaded=false;stale=false;pending.clear()}}
+    if(PK!=='tb-pending-'+uid){if(!lastUid){try{localStorage.removeItem(PK)}catch(e){}PK='tb-pending-'+uid;savePending()}else{PK='tb-pending-'+uid;loadPending()}}
+    try{localStorage.setItem('tb-last-uid',uid)}catch(e){}});
+  /* a full read from the server replaces the cache; unsent changes stay on top (merged if the doc changed elsewhere) */
+  let appliedT0=0;
+  const applyServer=(rows,t0)=>{if(t0<appliedT0)return [];appliedT0=t0;const srv=new Map(rows.map(r=>[r.path,r.data])),touched=[];
+    for(const p of new Set([...cache.keys(),...srv.keys(),...pending.keys()])){
+      if((freshAt.get(p)||0)>t0)continue;
+      const s=srv.get(p),e=pending.get(p);let w=s;
+      if(e){if(e.sending&&deq(s,e.sent))continue;
+        if(!deq(s,baseOf(e))){setVal(e,merge3(baseOf(e),valOf(e),s));e.b=clone(s);e.bx=s!==undefined;e.seq++}
+        w=clone(valOf(e))}
+      if(setCache(p,w))touched.push(p)}
+    savePending();stale=false;window.__staleAt=0;loaded=true;loadDone=true;saveLocal();return touched};
   const load=(async()=>{await ready0;
-    const all=await new Promise(res=>{let done=false,n=0,live=0;
+    const [all,t0]=await new Promise(res=>{let done=false,n=0,live=0;
       const start=()=>{if(done)return;n++;live++;window.__loadTries=n;const t0=Date.now();
-        fetchAll().then(r=>{if(!done){done=true;res(r)}}).catch(e=>{live--;console.warn('Load attempt '+n+' failed',e);
+        fetchAll().then(r=>{if(!done){done=true;res([r,t0])}}).catch(e=>{live--;console.warn('Load attempt '+n+' failed',e);
           window.__loadWhy=`attempt ${n}: `+(e&&(e.name==='TimeoutError'||e.name==='AbortError')?'no answer in '+Math.round((Date.now()-t0)/1000)+' s':((e&&(e.message||e.code||e.name))||'error').toString().slice(0,80));
           if(!done&&live===0)setTimeout(start,3000)})};
       start();
       [12000,30000,60000].forEach(ms=>setTimeout(()=>{if(!done){softStatus();start()}},ms));
     });
-    cache.clear();for(const r of all)cache.set(r.path,r.data);stale=false;window.__staleAt=0;loaded=true;saveLocal();emitAll()})();
-  ready0.then(()=>client.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+uid},pl=>{
-    if(pl.eventType==='DELETE'){const p=pl.old&&pl.old.path;if(p&&cache.has(p)){cache.delete(p);emit(p)}}
-    else if(pl.new&&pl.new.path){const p=pl.new.path,v=pl.new.data;if(JSON.stringify(cache.get(p))!==JSON.stringify(v)){cache.set(p,v);emit(p)}}}).subscribe()).catch(()=>{});
+    applyServer(all,t0);lastSync=Date.now();emitAll();if(pending.size)flush()})();
+
+  /* ===== Sending ===== */
+  let running=null,fails=0,lastErr='',retryT=0;const RETRY=[2,5,10,20,30,60];
+  async function sendOnce(){
+    await ready0;if(!pending.size)return;
+    /* what the server has right now for these docs: if another device changed one since our edit started, merge first */
+    const paths=[...pending.keys()],srv=new Map();
+    for(let i=0;i<paths.length;i+=100){let q=client.from('docs').select('path,data').in('path',paths.slice(i,i+100));if(q.retry)q=q.retry(false);/* fail fast offline, we retry ourselves */
+      const {data,error}=await q;if(error)throw error;for(const r of data)srv.set(r.path,r.data)}
+    const ups=[],sent=[],touched=[],now=new Date().toISOString();
+    for(const p of paths){const e=pending.get(p);if(!e)continue;const s=srv.get(p);
+      if(!deq(s,baseOf(e))){setVal(e,merge3(baseOf(e),valOf(e),s));e.b=clone(s);e.bx=s!==undefined;if(setCache(p,clone(valOf(e))))touched.push(p)}
+      const w=valOf(e);
+      if(deq(w,s)){pending.delete(p);freshAt.set(p,Date.now());continue}/* the server already has it */
+      e.sending=true;e.sent=clone(w);sent.push([p,e.seq,w]);
+      if(w!==undefined)ups.push({owner:uid,path:p,data:w,updated_at:now})}
+    savePending();if(touched.length)emitPaths(touched);
+    const confirm=list=>{const t=Date.now();for(const [p,seq,w] of list){freshAt.set(p,t);const e=pending.get(p);if(!e)continue;e.sending=false;delete e.sent;
+      if(e.seq===seq)pending.delete(p);else{e.b=clone(w);e.bx=w!==undefined}}savePending()};
+    for(let i=0;i<ups.length;i+=200){const {error}=await client.from('docs').upsert(ups.slice(i,i+200),{onConflict:'owner,path'});if(error)throw error}
+    confirm(sent.filter(x=>x[2]!==undefined));
+    const dels=sent.filter(x=>x[2]===undefined);
+    if(dels.length){const {error}=await client.from('docs').delete().in('path',dels.map(x=>x[0]));if(error)throw error;confirm(dels)}}
+  /* never rejects: a failed send stays queued and is retried (2 s, 5 s, … up to every minute) */
+  const flush=()=>{if(running)return running;
+    running=(async()=>{await 0;/* so `running` is set before the finally below clears it */
+      try{for(let i=0;i<5&&pending.size;i++)await sendOnce();fails=0;lastErr=''}
+      catch(e){fails++;lastErr=((e&&(e.message||e.code))||'network error').toString().slice(0,120);console.warn('Not saved yet, will retry:',lastErr);
+        for(const x of pending.values()){x.sending=false;delete x.sent}
+        clearTimeout(retryT);retryT=setTimeout(()=>{if(pending.size)flush()},RETRY[Math.min(fails-1,RETRY.length-1)]*1000)}
+      finally{running=null;syncUI();if(!fails&&pending.size)setTimeout(()=>{if(pending.size&&!running)flush()},300)}})();
+    syncUI();return running};
+  const queue=(p,v)=>{let e=pending.get(p);
+    if(!e){e={b:clone(cache.get(p)),bx:cache.has(p),seq:0,del:false,v:null};pending.set(p,e)}
+    e.seq++;setVal(e,v);savePending();if(setCache(p,v))emit(p)};
+
+  /* the status bar line about unsent changes: only if a save takes longer than 2 s or fails */
+  let shown=false,firstAt=0,uiT=0;
+  const syncUI=()=>{clearTimeout(uiT);const n=pending.size;
+    if(!n){firstAt=0;if(shown){shown=false;setSync('All changes saved','');uiT=setTimeout(()=>setSync(''),2500)}else setSync('');return}
+    if(!firstAt)firstAt=Date.now();
+    const age=Date.now()-firstAt;if(!fails&&age<2000){uiT=setTimeout(syncUI,2050-age);return}
+    shown=true;const what=n===1?'1 change':n+' changes',stuck=fails||age>8000;if(!stuck)uiT=setTimeout(syncUI,8050-age);
+    setSync(stuck?`Not synced yet: ${what} · saved on this device`:`Saving ${what}…`,'sync',lastErr)};
+
+  /* ===== Catching up after sleep, a lost connection or the app being in the background =====
+     Realtime doesn't replay what was missed while the socket was down, so read everything again (changed docs re-render). */
+  let rsP=null,lastSync=0,subN=0,tick=Date.now(),hiddenAt=0;
+  const resync=()=>{if(rsP||!loadDone||Date.now()-lastSync<3000)return rsP;
+    rsP=(async()=>{try{await ready0;const t0=Date.now();const all=await fetchAll();lastSync=Date.now();const t=applyServer(all,t0);if(t.length)emitPaths(t)}
+      catch(e){console.warn('Resync failed',e)}finally{rsP=null}if(pending.size)flush()})();return rsP};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();if(saveT)writeLocal();return}
+    if(pending.size){fails=0;flush()}if(Date.now()-hiddenAt>5000)resync()});
+  addEventListener('online',()=>{fails=0;flush();resync()});
+  addEventListener('focus',()=>{if(Date.now()-lastSync>60000)resync()});
+  addEventListener('pagehide',()=>{if(saveT)writeLocal()});
+  /* timers stop while a laptop sleeps: a big gap between ticks means it just woke up; also a quiet check every 5 min */
+  setInterval(()=>{const now=Date.now(),gap=now-tick;tick=now;if(gap>60000||(!document.hidden&&now-lastSync>300000))resync()},20000);
+
+  ready0.then(()=>{if(pending.size)flush();
+    client.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+uid},pl=>{
+      const del=pl.eventType==='DELETE',p=del?pl.old&&pl.old.path:pl.new&&pl.new.path;if(!p)return;
+      const s=del?undefined:pl.new.data,e=pending.get(p);freshAt.set(p,Date.now());
+      if(e){if(e.sending&&deq(s,e.sent))return;/* our own write coming back */
+        if(deq(s,baseOf(e)))return;
+        setVal(e,merge3(baseOf(e),valOf(e),s));e.b=clone(s);e.bx=s!==undefined;e.seq++;savePending();if(setCache(p,clone(valOf(e))))emit(p);return}
+      if(setCache(p,s))emit(p)}).subscribe(st=>{if(st==='SUBSCRIBED'&&++subN>1)resync()})}).catch(()=>{});
+  setTimeout(syncUI,0);
+
   const on=(map,k,f,first)=>{if(!map.has(k))map.set(k,new Set());map.get(k).add(f);if(loaded)f(first());return()=>map.get(k).delete(f)};
   const api={
     ready:load,
-    /* pull to refresh: fetch everything again and replace the cache */
-    refresh:async()=>{await ready0;const all=await fetchAll();cache.clear();for(const r of all)cache.set(r.path,r.data);stale=false;window.__staleAt=0;loaded=true;saveLocal();emitAll()},
+    /* pull to refresh: fetch everything again (unsent changes stay on top) */
+    refresh:async()=>{await ready0;const t0=Date.now();const all=await fetchAll();lastSync=Date.now();applyServer(all,t0);emitAll();if(pending.size){fails=0;flush()}},
     doc:p=>({
       onSnapshot:(f,err)=>{load.catch(e=>err&&err(e));return on(docL,p,f,()=>docSnap(p))},
       get:async()=>{await load;return docSnap(p)},
-      set:async d=>{const v=JSON.parse(JSON.stringify(d));cache.set(p,v);emit(p);
-        await ready0;if(stale){await load;cache.set(p,v);emit(p)}
-        const {error}=await client.from('docs').upsert({owner:uid,path:p,data:v,updated_at:new Date().toISOString()},{onConflict:'owner,path'});if(error)throw error},
-      delete:async()=>{if(cache.has(p)){cache.delete(p);emit(p)}await ready0;if(stale){await load;if(cache.has(p)){cache.delete(p);emit(p)}}const {error}=await client.from('docs').delete().eq('path',p);if(error)throw error}
+      /* resolves after the first send attempt; a failed send stays queued (see the status bar), so it never throws */
+      set:async d=>{queue(p,JSON.parse(JSON.stringify(d)));await flush()},
+      delete:async()=>{queue(p,undefined);await flush()}
     }),
     collection:c=>({onSnapshot:(f,err)=>{load.catch(e=>err&&err(e));return on(colL,c,f,()=>colSnap(c))}}),
     dump:()=>Object.fromEntries(cache),
+    unsent:()=>pending.size,
     importAll:async docs=>{await ready0;const rows=Object.entries(docs).map(([path,data])=>({owner:uid,path,data,updated_at:new Date().toISOString()}));
       for(let i=0;i<rows.length;i+=200){const {error}=await client.from('docs').upsert(rows.slice(i,i+200),{onConflict:'owner,path'});if(error)throw error}
-      for(const r of rows)cache.set(r.path,r.data);emitAll()}
+      for(const r of rows){cache.set(r.path,r.data);pending.delete(r.path)}savePending();emitAll()}
   };
   return api}
 function makeAssets(client){return{
@@ -2410,6 +2560,20 @@ setTimeout(async()=>{if(!await appOutdated())return;
   if(n>=2)return;/* never loop */
   if(document.querySelector('.veil.open')||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))return;
   try{localStorage.setItem('tb-reload',JSON.stringify({tab,t:Date.now()}))}catch(e){}location.replace(freshUrl())},2500);
+/* ===== New day. Dates (Today, the Daily checklist, Done dates, Calendar, Financial) are fixed when the page loads, so a board
+   left open overnight or a laptop waking up in the morning reloads itself once the date has changed: only when it's safe
+   (no open card, nothing typed in a field) and the site answers (an offline reload would show the browser's error page).
+   Unsent changes are kept on the device, so a reload loses nothing. */
+let dayBusy=false;
+async function newDayCheck(){if(dayBusy||dayNow()===TODAY)return;
+  const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value.trim()||a.isContentEditable&&a.textContent.trim());
+  if(typing||document.querySelector('.veil.open,#login.open,.tagpop.open,.qhpop.open'))return;
+  dayBusy=true;try{const ok=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
+    if(ok&&!document.querySelector('.veil.open')){try{localStorage.setItem('tb-reload',JSON.stringify({tab,t:Date.now()}))}catch(e){}location.reload()}}
+  finally{dayBusy=false}}
+setInterval(newDayCheck,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDayCheck()});
+addEventListener('focus',newDayCheck);
 
 /* ===== Pull to refresh (phone / tablet, also as a Home Screen app where Safari has no reload button) =====
    Pull past TH and hold ~0.45 s, or pull far (TH2). Gestures that start on the tab bar or go sideways are ignored.
@@ -2472,7 +2636,7 @@ render();
   const timer=setTimeout(()=>setStatus(window.__staleAt?'Showing the copy saved on this device. Updating…':'Connecting to storage. The network is slow, still trying…',!window.__staleAt),10000);
   db.collection('tasks').onSnapshot(snap=>{
     tasks=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(t=>typeof t.id==='number');
-    ready=true;if(snap.metadata.fromCache&&$('#status').textContent==='Loading tasks…')setStatus('');if(!snap.metadata.fromCache){clearTimeout(timer);setStatus(tasks.length?'':'No tasks yet. Click “New task”.')}
+    ready=true;if(snap.metadata.fromCache&&statusIs('Loading tasks…'))setStatus('');if(!snap.metadata.fromCache){clearTimeout(timer);setStatus(tasks.length?'':'No tasks yet. Click “New task”.')}
     if(!$('#veil').classList.contains('open'))render();
   },err=>{clearTimeout(timer);ready=true;setStatus('Storage unavailable. Changes won’t be saved.',true);render()});
   db.collection('comments').onSnapshot(snap=>{comments=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.task==='number');if($('#veil').classList.contains('open'))renderComments();else render()},()=>{});
