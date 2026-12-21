@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Task Manager">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#eef1f7" id="themeColor">
+<script>/* theme and language from Settings, applied before the first paint so a dark theme doesn't flash light */
+try{var S=JSON.parse(localStorage.getItem('tb-settings')||'{}'),D=S.theme==='dark'||(S.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.add(D?'th-dark':'th-light');if(S.lang==='ru')document.documentElement.lang='ru'}catch(e){}</script>
 <title>My tasks</title>
 <link rel="preconnect" href="https://jxcrjejwsbdmbievuyee.supabase.co" crossorigin>
 <script src="vendor/supabase.js" defer onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s)"></script>
@@ -655,6 +657,53 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 .calbar .seg,.fbar .seg{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
 .calbar .seg button[aria-pressed=true],.fbar .seg button[aria-pressed=true]{background:var(--fade);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.3)}
 </style>
+<style id="settings-css">
+/* Settings */
+html.th-light{color-scheme:light}html.th-dark{color-scheme:dark;background:#141836}
+.tab[hidden],.tsep[hidden]{display:none!important}
+.hgear{flex:none;align-self:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  box-shadow:inset 0 1px 0 var(--edge);transition:color .15s,transform .3s}
+.hgear:hover{color:var(--ink)}.hgear:active{transform:rotate(30deg)}
+body.mood-evening .hgear{color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.07)}
+.sdlg{max-width:460px}
+.sset h3{margin:16px 0 2px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sset:first-child h3{margin-top:0}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:default}
+label.srow{cursor:pointer}
+.srow small{display:block;font-size:12px;line-height:1.35;color:var(--muted);margin-top:2px}
+.sdlg .seg{background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24))}
+.sdlg .seg button[aria-pressed=true]{background:var(--fade);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.3)}
+.sw{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border-radius:999px;cursor:pointer;
+  background:light-dark(rgba(120,120,128,.22),rgba(120,120,128,.36));transition:background .2s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22);transition:transform .2s}
+.sw:checked{background:linear-gradient(135deg,#0a84ff,#bf5af2)}.sw:checked::after{transform:translateX(18px)}
+.sw:disabled{opacity:.45;cursor:not-allowed}
+.shint{margin:12px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}
+/* one theme for every tab: Achievements were drawn for dark only, here is their light look */
+body:not(.mood-evening) #achView{color:var(--ink)}
+body:not(.mood-evening) .aadd{background:var(--glass);border-color:var(--edge)}
+body:not(.mood-evening) .aadd input{border-color:var(--line);background:light-dark(#fbfcfd,#23242e);color:var(--ink)}
+body:not(.mood-evening) .aadd input::placeholder{color:var(--muted)}
+body:not(.mood-evening) .atype{border-color:var(--line);color:var(--muted)}
+body:not(.mood-evening) .atype.on{color:var(--ink);background:color-mix(in srgb,var(--ac) 18%,transparent)}
+body:not(.mood-evening) .acard:not(.got){background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.35));border-color:rgba(60,60,90,.18)}
+body:not(.mood-evening) .acard:not(.got) .amedal{border-color:rgba(60,60,90,.22);background:rgba(255,255,255,.6);color:rgba(60,60,90,.4)}
+body:not(.mood-evening) .acard:not(.got) .an{color:rgba(28,28,40,.62)}
+body:not(.mood-evening) .acard:not(.got) .atag{background:color-mix(in srgb,var(--ac) 16%,transparent);color:color-mix(in srgb,var(--ac) 70%,#1c1c1e)}
+body:not(.mood-evening) .awhen.lock{background:rgba(60,60,90,.07);color:var(--muted)}
+body:not(.mood-evening) .acard:not(.got) .adel{color:var(--muted)}
+body:not(.mood-evening) #achView .fempty{color:var(--muted)}
+/* Daily in the dark theme: the morning card becomes a dark dawn instead of a bright sheet */
+body.mood-evening .dsub-tabs button[aria-pressed=true]{background:#fff;color:#1c1c1e}
+body.mood-evening .dpanel.sun{background:linear-gradient(175deg,#2b2452 0%,#4b2f5f 52%,#6e3d55 100%);color:#fff0e4;border-color:rgba(255,255,255,.14)}
+body.mood-evening .dpanel.sun .cloud{background:rgba(255,220,235,.16)}
+/* quote strip: draggable */
+.ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
+@media(max-width:600px){
+  /* the page is scaled to .78 on phones, so the fixed background layers ended ~2% above the bottom edge: a pale strip on short pages */
+  body::before,body::after{bottom:-60%}
+  .hgear{width:36px;height:36px}}
+</style>
 <style id="feed-css">
 /* Feed tab */
 #feedView{display:none;max-width:820px;margin:0 auto;padding:6px max(4vw,16px) 48px}
@@ -861,7 +910,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
 <header><div class="row">
   <div><h1 id="htitle">My tasks</h1>
     <div class="sub"><p id="tagline">Main focus: top-management meeting on December 7</p><span class="count" id="count"></span></div></div>
-  <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
+  <div class="hright"><div class="stats" id="stats"></div><button type="button" class="hgear" id="setB" aria-label="Settings" title="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
 <div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><button class="tab" role="tab" data-tab="feed">Feed</button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
@@ -966,6 +1015,10 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <label class="f">Notes<textarea id="cNotes"></textarea></label>
   <p class="cmmsg" id="cMsg" style="color:var(--red);margin:0 0 6px"></p>
 </form></div>
+<div class="veil" id="sveil"><div class="dlg sdlg" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="dhead"><h2 id="sTitle">Settings</h2><div class="dhb"><button type="button" class="btn" id="sDone">Done</button></div></div>
+  <div id="sBody"></div>
+</div></div>
 <div class="veil" id="nveil"><form class="dlg ndlg" id="nform">
   <div class="dhead"><h2>Note</h2><div class="dhb"><button type="button" class="btn danger" id="nDel">Delete</button><button class="btn" type="submit">Done</button></div></div>
   <p class="ndates" id="nDates"></p>
@@ -1000,7 +1053,173 @@ const TABS=['daily','work','personal','job','focus','calendar','shop','fin','ach
 let achs=[],achType='work',achOpen=false;
 let calSpace='all',calDrag=null;
 let shop=[];
+/* ===== Settings (gear in the header): theme, language, quote strip, which tabs are shown.
+   Synced in settings/ui so the laptop and the phone match; a copy in localStorage applies them instantly at start. ===== */
+const TAB_ORDER=['focus','daily','work','calendar','feed','personal','job','shop','fin','ach'];
+const SET_DEF={theme:'light',lang:'en',ticker:true,tabs:{}};
+const setNorm=v=>{v=v&&typeof v==='object'?v:{};const t={};for(const k of TAB_ORDER)if(v.tabs&&v.tabs[k]===false)t[k]=false;
+  return {theme:['light','dark','system'].includes(v.theme)?v.theme:SET_DEF.theme,lang:v.lang==='ru'?'ru':'en',ticker:v.ticker!==false,tabs:t}};
+let settings=(()=>{try{return setNorm(JSON.parse(localStorage.getItem('tb-settings')||'null'))}catch(e){return setNorm(null)}})();
+const tabOn=k=>!settings.tabs||settings.tabs[k]!==false;
+const firstTab=()=>TAB_ORDER.find(tabOn)||'focus';
+const darkUI=()=>settings.theme==='dark'||(settings.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
+function applyTheme(){const d=darkUI(),h=document.documentElement;h.classList.toggle('th-dark',d);h.classList.toggle('th-light',!d)}
+applyTheme();
+/* ===== Interface language. The board is written in English; with Settings → Language → Русский every piece of interface text
+   is swapped as it is drawn (a MutationObserver over the page). Only whole interface strings and known patterns change,
+   so task titles, notes and names stay exactly as typed. Dates and plurals are formatted in code (LOC, ruN). ===== */
+const RU=settings.lang==='ru';
+const LOC=RU?'ru-RU':'en-GB';
+const ruN=(n,a,b,c)=>{n=Math.abs(n)%100;const d=n%10;return n>10&&n<20?c:d>1&&d<5?b:d===1?a:c};
+const I18N={
+'My tasks':'Мои задачи','Focus':'Фокус','Daily':'День','Work':'Работа','Calendar':'Календарь','Feed':'Лента','Personal':'Личное','Job Search':'Поиск работы',
+'Shopping':'Покупки','Financial':'Финансы','Achievements':'Ачивки','Settings':'Настройки',
+'What matters right now':'Что важно прямо сейчас','Morning and evening digest':'Утро и вечер','Current work at X5 Digital':'Работа в X5 Digital','Details. Paste or drop screenshots right into the text.':'Подробности. Скриншоты можно вставить или перетащить прямо в текст.',
+'Due dates: this week and the next two':'Сроки: эта неделя и две следующие','Notes and thoughts':'Заметки и мысли','Health and personal growth':'Здоровье и личный рост',
+'Resume and applications':'Резюме и отклики','Shopping list':'Список покупок','Loan payments, income and balance forecast':'Платежи по кредитам, доходы и прогноз баланса',
+'Wins worth remembering':'Победы, которые стоит помнить','Daily digest':'Сводка дня','Main focus: top-management meeting on December 7':'Главное: встреча с топ-менеджментом 7 декабря',
+'Vacancy tracker: applications, statuses and next steps':'Трекер вакансий: отклики, статусы и следующие шаги','Company tracker: careers sites to check every week':'Карьерные сайты для проверки раз в неделю',
+'open':'открыто','in progress':'в работе','blocked':'в блоке','overdue':'просрочено','done':'готово','unlocked':'получено',
+'day to the meeting':'дн. до встречи','days to the meeting':'дн. до встречи','Meeting is':'Встреча','today':'сегодня','Meeting is over':'Встреча прошла','Открыть Focus →':'Открыть Фокус →',
+'+ Add':'+ Добавить','+ New company':'+ Компания','+ New task':'+ Новая задача','+ New vacancy':'+ Вакансия','+ Subtask':'+ Подзадача',
+'Search':'Поиск','Search tasks':'Поиск задач','Search notes':'Поиск по заметкам','All':'Все','Tasks':'Задачи','Vacancy tracker':'Вакансии','Company tracker':'Компании',
+'To do':'К выполнению','In progress':'В работе','In review / On hold':'На проверке / на паузе','Done':'Готово','Drag a task here':'Перетащите задачу сюда',
+'Highest':'Наивысший','High':'Высокий','Medium':'Средний','Low':'Низкий','Lowest':'Самый низкий',
+'Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.':'Задачи хранятся в вашей базе: изменения видны на всех устройствах. Перетаскивайте карточки между колонками или меняйте статус внутри карточки.',
+'Loading tasks…':'Загружаю задачи…','Loading companies…':'Загружаю компании…','Loading the schedule…':'Загружаю график…','No tasks yet. Click “New task”.':'Задач пока нет. Нажмите «Новая задача».',
+'Nothing in focus yet. Switch on the Focus toggle in the bottom-right corner of a task card.':'В фокусе пока пусто. Включите переключатель «Фокус» в правом нижнем углу карточки задачи.',
+'Add to Focus':'В фокус','Remove from Focus':'Убрать из фокуса','Mark done':'Отметить выполненной','Epic':'Эпик','No epic':'Без эпика','Subtasks:':'Подзадачи:',
+'Board':'Доска','Status':'Статус','Priority':'Приоритет','Due date':'Срок','Due':'Срок','Assignee':'Исполнитель','Who':'Кто','Area':'Область','Labels':'Метки','Tags':'Теги',
+'Labels, comma-separated':'Метки через запятую','Description':'Описание','Blocked by':'Заблокировано','Comments':'Комментарии','Add comment':'Добавить комментарий',
+'New comment':'Новый комментарий','No comments yet.':'Комментариев пока нет.','Write a comment. Paste or drop screenshots here.':'Напишите комментарий. Скриншоты можно вставить или перетащить сюда.',
+'Add image':'Добавить картинку','Remove image':'Убрать картинку','Image':'Картинка','Screenshot':'Скриншот','Image preview':'Просмотр картинки','Add tag':'Добавить тег','Remove tag':'Убрать тег',
+'Find or create a tag':'Найти или создать тег','Type to create a new tag':'Начните печатать, чтобы создать тег','Remove area':'Убрать область','Area · sets the stream and ticket prefix':'Область · задаёт стрим и префикс задачи',
+'Top-level items can wait on other tasks and epics, not on subtasks.':'Задачи верхнего уровня могут ждать другие задачи и эпики, но не подзадачи.',
+'Subtasks can wait on tasks in the same epic or on standalone tasks.':'Подзадачи могут ждать задачи из того же эпика или отдельные задачи.',
+'New task':'Новая задача','Title':'Название','Space':'Пространство','Save':'Сохранить','Cancel':'Отмена','Delete':'Удалить','Delete?':'Удалить?','Close':'Закрыть','Create':'Создать',
+'Edit':'Изменить','Edit details':'Подробнее','Remove':'Убрать','Reopen':'Открыть снова','Back to work':'Вернуть в работу','Reset':'Сбросить','Start':'Начать','Add':'Добавить',
+'Are you sure?':'Точно?','Click again to delete':'Нажмите ещё раз, чтобы удалить','Discard':'Не сохранять','Discard changes?':'Не сохранять изменения?','Keep editing':'Продолжить',
+'What you typed in this task will be lost.':'Всё, что вы ввели в этой задаче, пропадёт.','Closed':'Закрыта',
+'Images are saved with the task when you click Save.':'Картинки сохранятся вместе с задачей, когда вы нажмёте «Сохранить».','Images must be under 20 MB.':'Картинка должна быть меньше 20 МБ.',
+'Image upload isn’t available in this window.':'Загрузка картинок в этом окне недоступна.','Uploading…':'Загружаю…','Wait for the image upload to finish.':'Дождитесь загрузки картинки.',
+'Wait for the upload to finish.':'Дождитесь окончания загрузки.','Write something or add an image first.':'Сначала напишите что-нибудь или добавьте картинку.',
+'Couldn’t save the comment.':'Не удалось сохранить комментарий.','Couldn’t upload the image.':'Не удалось загрузить картинку.','Storage unavailable: comment not saved.':'Хранилище недоступно: комментарий не сохранён.',
+'Drag a task to another day to change its due date.':'Перетащите задачу на другой день, чтобы сменить срок.','Overdue':'Просрочено','No tasks due':'Задач на этот день нет',
+'Today':'Сегодня','Tomorrow':'Завтра','Top-management meeting':'Встреча с топ-менеджментом',
+'Monday':'понедельник','Tuesday':'вторник','Wednesday':'среда','Thursday':'четверг','Friday':'пятница','Saturday':'суббота','Sunday':'воскресенье',
+'View':'Вид','Notes':'Заметки','Note':'Заметка','New note':'Новая заметка','Note text':'Текст заметки','Post':'Добавить','The first line is the title':'Первая строка — заголовок',
+'Write a note. The first line becomes its title.':'Напишите заметку. Первая строка станет заголовком.','No notes yet. Write the first one above.':'Заметок пока нет. Напишите первую выше.',
+'Nothing found':'Ничего не найдено','Delete this note?':'Удалить заметку?','It will disappear from all your devices.':'Она исчезнет со всех ваших устройств.','Its text is empty.':'В ней не осталось текста.',
+'Add an item and press Enter':'Добавьте товар и нажмите Enter','To order':'Заказать','Ordered':'Заказано','Bought':'Куплено','Clear bought':'Убрать купленное','New item':'Новый товар',
+'Nothing to order':'Заказывать нечего','Nothing on the way':'Ничего не едет','Nothing bought yet':'Пока ничего не куплено','What to buy?':'Что купить?',
+'Next 7 days':'Ближайшие 7 дней','Balance':'Баланс','Balance today':'Баланс сегодня','Balance today, rubles':'Баланс сегодня, ₽','Daily spend':'Расход в день','Daily spend, rubles':'Расход в день, ₽',
+'Balance forecast':'Прогноз баланса','Hide days without payments or income':'Скрыть дни без платежей и доходов','Day':'День','Total':'Итого','Income':'Доход','Expense':'Расход','Money':'Деньги',
+'Money today':'Деньги сегодня','Financial plan':'Финансовый план','No loan payments in the next 7 days.':'В ближайшие 7 дней платежей по кредитам нет.','Payment due, amount not set':'Платёж, сумма не указана',
+'Payment, rubles':'Платёж, ₽','Delete payment':'Удалить платёж','Delete this payment?':'Удалить платёж?','Payment deleted':'Платёж удалён','Loan':'Кредит',
+'Click to edit':'Нажмите, чтобы изменить','Click to edit. Use a minus for an expense':'Нажмите, чтобы изменить. Расход — со знаком минус','Total for this loan. Click to edit':'Итого по кредиту. Нажмите, чтобы изменить',
+'Income or expense, rubles (minus for expense)':'Доход или расход, ₽ (расход со знаком минус)','Financial data isn’t loaded yet':'Финансы ещё не загрузились','Financial data isn’t loaded yet.':'Финансы ещё не загрузились.',
+'Past days are hidden. Months without day 30 in your file are filled with empty days so the daily spend counts for every calendar day.':'Прошедшие дни скрыты. Месяцы без 30-го числа в вашем файле дополнены пустыми днями, чтобы расход в день считался за каждый календарный день.',
+'Achievement':'Ачивка','New achievement':'Новая ачивка','Achievement name':'Название ачивки','Add achievement':'Добавить ачивку','Locked':'Не получена','Mark as locked':'Отметить как не полученную',
+'Mark as unlocked':'Отметить как полученную','No achievements yet. Click “+ Add”.':'Ачивок пока нет. Нажмите «+ Добавить».','Enter a name':'Введите название','Table tennis':'Настольный теннис','Family':'Семья',
+'Company':'Компания','Role':'Роль','Link':'Ссылка','Cat.':'Кат.','Category':'Категория','Channel':'Канал','Applied':'Отклик','Salary':'Зарплата','Next step':'След. шаг','Next date':'Дата шага',
+'Next date ↑':'Дата шага ↑','Status ↑':'Статус ↑','Found':'Найдена','Contacted by HR':'Написал HR','HR done':'HR пройден','Interview set':'Интервью назначено','Interview done':'Интервью пройдено',
+'Final interview set':'Финал назначен','Final interview done':'Финал пройден','Offer':'Оффер','Rejected':'Отказ','No answer':'Нет ответа','To apply':'Откликнуться',
+'Company site':'Сайт компании','Recruiter direct':'Рекрутер напрямую','Headhunter':'Хедхантер','Referral':'Рекомендация','Habr Career':'Хабр Карьера','Other':'Другое',
+'All channels':'Все каналы','All statuses':'Все статусы','Channel filter':'Фильтр по каналу','Status filter':'Фильтр по статусу','By channel':'По каналам','Applied this week':'Откликов за неделю',
+'Applied → reply':'Отклик → ответ','Applied → interview':'Отклик → интервью','Offer, rejected, no answer':'Оффер, отказ, нет ответа','Time to follow up':'Пора напомнить о себе',
+'No answer yet: marked “No answer” plus applications still waiting for a reply':'Без ответа: отмеченные «Нет ответа» и отклики, которые ещё ждут ответа',
+'Vacancy':'Вакансия','New vacancy':'Новая вакансия','Add vacancy':'Добавить вакансию','Link to the vacancy':'Ссылка на вакансию','Applied on':'Дата отклика','Salary range':'Вилка',
+'Gross':'До налогов','Net':'На руки','Gross or net':'До налогов или на руки','Next step date':'Дата следующего шага','Contact':'Контакт','Recruiter, Telegram or email':'Рекрутер, Telegram или email',
+'e.g. 500 000 or 450–550k':'например, 500 000 или 450–550k','e.g. follow up, do the test task':'например, напомнить о себе, сделать тестовое','No vacancies yet':'Вакансий пока нет',
+'A · dream: tailored resume, cover letter, referral':'A · мечта: резюме под вакансию, сопроводительное, рекомендация','B · solid: generic resume, short cover letter':'B · хорошая: общее резюме, короткое сопроводительное',
+'C · backup: one-click apply':'C · запасная: отклик в один клик','A — dream company':'A — компания мечты','B — solid option':'B — хороший вариант','C — backup':'C — запасной вариант',
+'Enter the company':'Введите компанию','Row menu':'Меню строки','Update started':'Обновление запущено',
+'Couldn’t start the update. Ask Claude in chat to refresh vacancies.':'Не удалось запустить обновление. Попросите Claude в чате обновить вакансии.',
+'New company':'Новая компания','Careers site':'Сайт вакансий','Career site':'Сайт вакансий','Last check':'Последняя проверка','Type':'Тип','Marketplace':'Маркетплейс','Retail':'Ритейл','Delivery':'Доставка','Fintech':'Финтех',
+'Not checked yet':'Ещё не проверялась','Mark checked':'Отметить проверку','Checked in the last 7 days':'Проверено за последние 7 дней','Time to recheck':'Пора проверить снова',
+'Marks the company’s career site as checked today.':'Отмечает, что карьерный сайт компании проверен сегодня.',
+'Never checked. Click to mark as checked today':'Ещё не проверялась. Нажмите, чтобы отметить проверку сегодня',
+'Checked in the last 7 days. Click to check again today':'Проверено за последние 7 дней. Нажмите, чтобы отметить проверку сегодня',
+'Checked over 7 days ago. Time to look again. Click to mark as checked today':'Проверено больше 7 дней назад — пора посмотреть снова. Нажмите, чтобы отметить проверку сегодня',
+'Checked today. Click again to undo':'Проверено сегодня. Нажмите ещё раз, чтобы отменить',
+'Add goal':'Добавить цель','Remove goal':'Убрать цель','New goal':'Новая цель','Done today':'Сделано сегодня','No other tasks yet':'Других задач пока нет',
+'Quick add':'Добавить','Quick add by voice':'Быстрое добавление голосом','Quick add: say or type a task, purchase, achievement, income or expense':'Быстрое добавление: скажите или напишите задачу, покупку, ачивку, доход или расход',
+'Task phrase':'Фраза','Dictate':'Диктовать','To':'Куда','Date':'Дата','Add item':'Добавить','Add income':'Добавить доход','Add expense':'Добавить расход','Set balance':'Задать баланс','Add note':'Добавить заметку',
+'What to write down?':'Что записать?','What can I say?':'Что можно сказать?','Voice commands':'Голосовые команды','Voice commands: what can I say':'Голосовые команды: что можно сказать',
+'Task':'Задача','Say or type what to add. The preview shows where it will go.':'Скажите или напишите, что добавить. Ниже видно, куда это попадёт.',
+'Say it in your own words, in any order. Commas help but aren’t needed. Check the preview, then tap Create.':'Говорите своими словами, в любом порядке. Запятые помогают, но не обязательны. Проверьте разбор и нажмите «Создать».',
+'Board: работа · личное · поиск работы. Area by name (парсинг, ML, AI…) or «проект Х». Epic: «в эпик …», «новый эпик …». Due: сегодня, завтра, в пятницу, 25 декабря, через 3 дня, до конца месяца. Priority: срочно · важно · не срочно. Status: уже в работе · на паузе. Also: в фокус · тег Х · описание … (the rest goes to the description).':'Доска: работа · личное · поиск работы. Область по названию (парсинг, ML, AI…) или «проект Х». Эпик: «в эпик …», «новый эпик …». Срок: сегодня, завтра, в пятницу, 25 декабря, через 3 дня, до конца месяца. Приоритет: срочно · важно · не срочно. Статус: уже в работе · на паузе. Ещё: в фокус · тег Х · описание … (остальное уйдёт в описание).',
+'On the Shopping tab you can skip «купить».':'На вкладке Покупки слово «купить» можно не говорить.',
+'«Получил …» adds it unlocked. Type is guessed: работа · теннис · семья · личное. On the Achievements tab you can skip «ачивка».':'«Получил …» — сразу полученная. Тип угадывается: работа · теннис · семья · личное. На вкладке Ачивки слово «ачивка» можно не говорить.',
+'Income and expense go to that day in Financial (today if no date). Words: доход, зарплата, премия, аванс · расход, потратил. «Баланс» sets today’s balance.':'Доход и расход попадают в Финансы на этот день (без даты — на сегодня). Слова: доход, зарплата, премия, аванс · расход, потратил. «Баланс» задаёт баланс на сегодня.',
+'«Откликнулся» marks it Applied, otherwise To apply. Channel: hh, getmatch, LinkedIn, Telegram.':'«Откликнулся» ставит статус «Отклик», иначе «Найдена». Канал: hh, getmatch, LinkedIn, Telegram.',
+'Goes to Feed. On the Feed tab you can skip «заметка».':'Попадает в Ленту. На вкладке Лента слово «заметка» можно не говорить.',
+'Listening… tap the mic again to stop.':'Слушаю… нажмите на микрофон ещё раз, чтобы остановить.','Didn’t catch that. Tap the mic and try again.':'Не разобрал. Нажмите на микрофон и попробуйте ещё раз.',
+'Didn’t hear anything. Tap the mic and try again.':'Ничего не слышно. Нажмите на микрофон и попробуйте ещё раз.',
+'Got it. Check the preview and tap the button, or tap the mic to say more.':'Понял. Проверьте разбор и нажмите кнопку или снова нажмите на микрофон, чтобы добавить.',
+'Voice input doesn’t start here. Tap the field and use the mic on your keyboard.':'Голосовой ввод здесь не запускается. Нажмите на поле и используйте микрофон на клавиатуре.',
+'Voice input isn’t available here. Use the mic on your keyboard instead.':'Голосовой ввод здесь недоступен. Используйте микрофон на клавиатуре.',
+'Tap the mic and speak. You can also type or use the mic on your keyboard.':'Нажмите на микрофон и говорите. Можно и напечатать или воспользоваться микрофоном на клавиатуре.',
+'Tap 🎤 at the bottom of the keyboard and speak. No 🎤 key? Settings → General → Keyboard → Enable Dictation.':'Нажмите 🎤 внизу клавиатуры и говорите. Нет кнопки 🎤? Настройки → Основные → Клавиатура → Включить диктовку.',
+'Use the mic on your keyboard, or just type.':'Используйте микрофон на клавиатуре или просто напечатайте.','Note added to Feed':'Заметка добавлена в Ленту',
+'Appearance':'Оформление','Theme':'Тема','Light':'Светлая','Dark':'Тёмная','Auto':'Авто','Language':'Язык','Quote strip':'Полоса с цитатами','Quotes':'Цитаты','Tabs':'Вкладки',
+'A quote runs under the header every 15 minutes':'Цитата под шапкой раз в 15 минут',
+'Auto follows the phone or computer appearance. A hidden tab keeps its data; switch it back on any time.':'«Авто» повторяет оформление телефона или компьютера. Скрытая вкладка сохраняет данные, её можно включить в любой момент.',
+'Couldn’t save settings':'Не удалось сохранить настройки',
+'Pull to refresh':'Потяните, чтобы обновить','Hold…':'Держите…','Release to refresh':'Отпустите, чтобы обновить','Refreshing…':'Обновляю…','Up to date':'Всё актуально','No connection':'Нет связи',
+'All changes saved':'Все изменения сохранены','Showing the copy saved on this device. Updating…':'Показываю копию с этого устройства. Обновляю…','Resync failed':'Не удалось синхронизировать',
+'Connecting to storage. The network is slow, still trying…':'Подключаюсь к хранилищу. Сеть медленная, пробую ещё…',
+'Can’t connect to the database. Check your internet connection and reload the page.':'Не удаётся подключиться к базе. Проверьте интернет и перезагрузите страницу.',
+'Couldn’t reach the server. Check the connection and try again.':'Не удалось связаться с сервером. Проверьте соединение и попробуйте ещё раз.',
+'Storage unavailable':'Хранилище недоступно','Storage unavailable. Changes won’t be saved.':'Хранилище недоступно. Изменения не сохранятся.',
+'Storage unavailable: this change won’t be saved':'Хранилище недоступно: это изменение не сохранится','Storage unavailable: checklist won’t be saved':'Хранилище недоступно: чек-лист не сохранится',
+'Storage unavailable: goals won’t be saved':'Хранилище недоступно: цели не сохранятся','Couldn’t save':'Не удалось сохранить','Couldn’t save. Try again.':'Не удалось сохранить. Попробуйте ещё раз.',
+'Couldn’t delete':'Не удалось удалить','Couldn’t delete the comment':'Не удалось удалить комментарий','Couldn’t delete the company':'Не удалось удалить компанию','Couldn’t delete the vacancy':'Не удалось удалить вакансию',
+'Couldn’t import this file':'Не удалось импортировать файл','Couldn’t save the checklist':'Не удалось сохранить чек-лист','Couldn’t save the company':'Не удалось сохранить компанию',
+'Couldn’t save the goals':'Не удалось сохранить цели','Couldn’t save the parameters':'Не удалось сохранить параметры','Couldn’t save the schedule':'Не удалось сохранить график','Couldn’t save the vacancy':'Не удалось сохранить вакансию',
+'Sign in':'Войти','Sign out':'Выйти','Sign in to open your board':'Войдите, чтобы открыть доску','Password':'Пароль','Export data':'Экспорт данных','Import data':'Импорт данных',
+'Wrong email or password':'Неверный email или пароль','Invalid login credentials':'Неверный email или пароль','You don’t have permission to edit this board':'У вас нет прав на изменение этой доски',
+'The connection is slow. Still signing in…':'Медленное соединение. Всё ещё вхожу…',
+'Still waiting for the server. On a slow network this can take up to a minute — no need to tap again.':'Всё ещё жду сервер. При медленной сети это может занять до минуты, нажимать ещё раз не нужно.'
+};
+const I18N_RX=[
+ [/^(\d+) of (\d+) (subtasks )?done$/,(m,a,b,s)=>`${a} из ${b} ${s?'подзадач ':''}готово`],
+ [/^of (\d+) unlocked$/,'из $1 получено'],[/^of (\d+)$/,'из $1'],[/^(\d+) \/ (\d+) mine$/,'$1 / $2 моих'],
+ [/^Show subtasks \((\d+)\)$/,'Показать подзадачи ($1)'],[/^Hide subtasks$/,'Скрыть подзадачи'],
+ [/^Priority: (\w+)$/,(m,p)=>'Приоритет: '+(I18N[p]||p).toLowerCase()],
+ [/^Overdue · (.+)$/,'Просрочено · $1'],[/^Epic · (.+)$/,'Эпик · $1'],[/^(\S+) \(epic\) (.*)$/s,'$1 (эпик) $2'],[/^Epic: (.*)$/s,'Эпик: $1'],
+ [/^Blocked by: (.*)$/s,'Заблокировано: $1'],[/^Blocking: (.*)$/s,'Блокирует: $1'],[/^· blocked by (.*)$/s,'· ждёт $1'],[/^· in progress$/,'· в работе'],[/^· in review \/ on hold$/,'· на проверке / на паузе'],
+ [/^Current area: (.*)$/s,'Текущая область: $1'],[/^\+ Create label “(.*)”$/s,'+ Создать метку «$1»'],[/^\+ Set as area “(.*)”$/s,'+ Сделать областью «$1»'],
+ [/^Income (.+)$/,'Доход $1'],[/^Week of (.+)$/,'Неделя с $1'],[/^In (\d+) days$/,(m,n)=>`Через ${n} ${ruN(+n,'день','дня','дней')}`],
+ [/^(Expense|Income) (.+) on (.+)$/,(m,k,a,d)=>`${I18N[k]} ${a} · ${d}`],[/^Balance today: (.+)$/,'Баланс на сегодня: $1'],
+ [/^Achievement added: (.+)$/s,'Ачивка добавлена: $1'],[/^Achievement unlocked: (.+)$/s,'Ачивка получена: $1'],[/^Added to Shopping: (.+)$/s,'Добавлено в покупки: $1'],
+ [/^Vacancy added: (.+)$/s,'Вакансия добавлена: $1'],[/^(.+): checked today$/s,'$1: проверено сегодня'],[/^Created (.+)$/s,'Создано: $1'],[/^Deleted (.+)$/s,'Удалено: $1'],
+ [/^(\S+) due (.+)$/,'$1: срок $2'],[/^Can’t close: (\S+) is blocked by (.+)$/,'Нельзя закрыть: $1 ждёт $2'],[/^Heads-up: (\S+) is still blocked by (.+)$/,'Внимание: $1 всё ещё ждёт $2'],
+ [/^Close the subtasks of epic (\S+) first$/,'Сначала закройте подзадачи эпика $1'],[/^Epic (\S+) moved to In progress$/,'Эпик $1 переведён в работу'],
+ [/^All subtasks done: epic (\S+) can be closed$/,'Все подзадачи готовы: эпик $1 можно закрыть'],[/^Unblocked: (.+)$/,'Разблокировано: $1'],
+ [/^Already (\d+) tasks in progress\. Finish one first\.$/,(m,n)=>`Уже ${n} ${ruN(+n,'задача','задачи','задач')} в работе. Сначала закончите одну.`],
+ [/^Area removed · now (.+)$/,'Область убрана · теперь $1'],[/^Area set: (.+) · now (.+)$/,'Область: $1 · теперь $2'],
+ [/^Imported (\d+) records$/,'Импортировано записей: $1'],[/^Import (\d+) records\? Records with the same path are overwritten\.$/,'Импортировать записей: $1? Записи с тем же путём будут перезаписаны.'],
+ [/^Not synced yet: (\d+) changes? · saved on this device$/,(m,n)=>`Ещё не отправлено: ${n} ${ruN(+n,'изменение','изменения','изменений')} · сохранено на этом устройстве`],
+ [/^Saving (\d+) changes?…$/,(m,n)=>`Сохраняю ${n} ${ruN(+n,'изменение','изменения','изменений')}…`],
+ [/^Loan$/,'Кредит']
+];
+function tr(s){if(!RU||typeof s!=='string')return s;const k=s.trim();if(!k)return s;let r=I18N[k];
+  if(r===undefined)for(const [rx,f] of I18N_RX){if(rx.test(k)){r=k.replace(rx,f);break}}
+  return r===undefined||r===k?s:s.replace(k,r)}
+if(RU){
+  const ATTR=['placeholder','title','aria-label','data-ph'];
+  const skip=el=>!el||!!(el.closest&&el.closest('script,style,textarea,[contenteditable="true"],[translate="no"]'));
+  const doText=n=>{const v=n.nodeValue;if(!v||!/[A-Za-z]/.test(v)||skip(n.parentElement))return;const t=tr(v);if(t!==v)n.nodeValue=t};
+  const doEl=el=>{if(!el||!el.closest||el.closest('[translate="no"]'))return;for(const a of ATTR){const v=el.getAttribute(a);if(v&&/[A-Za-z]/.test(v)){const t=tr(v);if(t!==v)el.setAttribute(a,t)}}};
+  const walk=root=>{if(root.nodeType===3){doText(root);return}if(root.nodeType!==1)return;doEl(root);
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=w.nextNode())){if(n.nodeType===3)doText(n);else doEl(n)}};
+  walk(document.body);document.title=tr(document.title);document.documentElement.lang='ru';
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')doText(m.target);else if(m.type==='attributes')doEl(m.target);else m.addedNodes.forEach(walk)}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+}
 let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'focus';
+if(!tabOn(tab))tab=firstTab();
 /* after pull-to-refresh: come back to the same tab, at the top */
 try{const r=JSON.parse(localStorage.getItem('tb-reload')||'null');localStorage.removeItem('tb-reload');if(r&&TABS.includes(r.tab)&&Date.now()-r.t<15000){tab=r.tab;window.__ptrCont=!!r.pull;history.replaceState(null,'','#'+tab);history.scrollRestoration='manual';scrollTo(0,0)}}catch(e){}
 const spaceOf=t=>{const p=t.parent&&byId(t.parent),v=(p||t).space;return ['personal','job'].includes(v)?v:'work'};
@@ -1010,7 +1229,7 @@ const byId=id=>tasks.find(t=>t.id===id);
 const BLK=b=>`${KEY(b)} ${esc(b.title)}`;
 const openBlockers=t=>(t.blockedBy||[]).map(byId).filter(b=>b&&b.status!=='done');
 const overdue=t=>t.due&&t.status!=='done'&&new Date(t.due+'T00:00')<today;
-const fmt=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const fmt=d=>new Date(d+'T00:00').toLocaleDateString(LOC,{day:'numeric',month:'short'});
 const colorOf=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const av=p=>`<span class="av" style="background-color:${colorOf(p||'?')}" title="${esc(p||'Unassigned')}">${esc((p||'?')[0].toUpperCase())}</span>`;
 let tt;const toast=m=>{const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3000)};
@@ -1119,10 +1338,10 @@ function renderCal(){
   const seg=[['all','All'],['work','Work'],['personal','Personal'],['job','Job Search']].map(([k,n])=>`<button data-csp="${k}" aria-pressed="${calSpace===k}">${n}</button>`).join('');
   const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const cell=d=>{const iso=isoOf(d),L=pool.filter(t=>t.due===iso).sort((a,b)=>(a.status==='done')-(b.status==='done')||(PRANK[a.pri]??2)-(PRANK[b.pri]??2)||a.id-b.id);const wk=d.getDay()===0||d.getDay()===6;
-    return `<div class="cday${L.length?'':' empty'}${iso===TODAY?' today':''}${iso<TODAY?' past':''}${wk?' wkend':''}" data-day="${iso}"><div class="cdh"><span class="dn">${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})}</span><span class="dw">${d.toLocaleDateString('en-GB',{weekday:'long'})}</span>${iso===TODAY?'<span class="cmark now">Today</span>':''}${iso==='2026-12-07'?'<span class="cmark">Top-management meeting</span>':''}</div><div class="ctasks">${L.map(chip).join('')||'<span class="cnone">No tasks due</span>'}</div></div>`};
+    return `<div class="cday${L.length?'':' empty'}${iso===TODAY?' today':''}${iso<TODAY?' past':''}${wk?' wkend':''}" data-day="${iso}"><div class="cdh"><span class="dn">${d.getDate()} ${d.toLocaleDateString(LOC,{month:'short'})}</span><span class="dw">${d.toLocaleDateString(LOC,{weekday:'long'})}</span>${iso===TODAY?'<span class="cmark now">Today</span>':''}${iso==='2026-12-07'?'<span class="cmark">Top-management meeting</span>':''}</div><div class="ctasks">${L.map(chip).join('')||'<span class="cnone">No tasks due</span>'}</div></div>`};
   $('#cal').innerHTML=`<div class="calbar"><span class="seg" role="group" aria-label="Space">${seg}</span><span class="fhint">Drag a task to another day to change its due date.</span></div>
   ${over.length?`<div class="cover${calOverOpen?' open':''}"><button type="button" class="covh" data-cover aria-expanded="${calOverOpen}"><svg class="covc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><h2>Overdue <span>${over.length}</span></h2></button>${calOverOpen?`<div class="crow">${over.map(chip).join('')}</div>`:''}</div>`:''}
-  <div class="clist">${days.filter(d=>isoOf(d)>=TODAY).map((d,i)=>(d.getDay()===1&&i>0?`<div class="cweek">Week of ${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})}</div>`:'')+cell(d)).join('')}</div>`;
+  <div class="clist">${days.filter(d=>isoOf(d)>=TODAY).map((d,i)=>(d.getDay()===1&&i>0?`<div class="cweek">Week of ${d.getDate()} ${d.toLocaleDateString(LOC,{month:'short'})}</div>`:'')+cell(d)).join('')}</div>`;
   return soon}
 const QUOTES=[["Я ненавидел каждую минуту тренировок, но говорил себе: не сдавайся — потом всю жизнь будешь чемпионом.", "Мухаммед Али"], ["Не считай дни — сделай так, чтобы дни считались.", "Мухаммед Али"], ["Чемпионов делают не в спортзалах. Их делает то, что внутри: желание, мечта, видение.", "Мухаммед Али"], ["Я не считаю приседания. Я начинаю считать, только когда становится больно.", "Мухаммед Али"], ["Тот, кому не хватает смелости рисковать, ничего не добьётся в жизни.", "Мухаммед Али"], ["Невозможное — это всего лишь громкое слово, за которым прячутся слабые.", "Приписывают Мухаммеду Али"], ["Я ошибался снова и снова. Именно поэтому я добился успеха.", "Майкл Джордан"], ["Одни хотят, чтобы это случилось, другие мечтают об этом, третьи делают так, чтобы это случилось.", "Майкл Джордан"], ["Упёрся в стену — не разворачивайся. Найди, как перелезть, пройти сквозь или обойти её.", "Майкл Джордан"], ["Ограничения, как и страхи, часто всего лишь иллюзия.", "Майкл Джордан"], ["Талант выигрывает игры, а командная работа и ум — чемпионаты.", "Майкл Джордан"], ["Вы когда-нибудь видели Лос-Анджелес в четыре утра? Я вижу его каждый день.", "Коби Брайант"], ["Всё негативное — давление, вызовы — для меня возможность подняться выше.", "Коби Брайант"], ["Вы промахиваетесь в ста процентах бросков, которые не делаете.", "Уэйн Гретцки"], ["Я качусь туда, где будет шайба, а не туда, где она была.", "Уэйн Гретцки"], ["Я тренировался четыре года, чтобы пробежать девять секунд.", "Усэйн Болт"], ["Нельзя ставить себе пределы. Чем больше мечтаешь, тем дальше заходишь.", "Майкл Фелпс"], ["Ни один человек не ограничен.", "Элиуд Кипчоге"], ["Свободны в жизни только дисциплинированные.", "Элиуд Кипчоге"], ["Успех — не случайность. Это труд, упорство, учёба, жертвы и любовь к своему делу.", "Пеле"], ["Чем труднее победа, тем больше радость от неё.", "Пеле"], ["Я прихожу рано и ухожу поздно, день за днём, год за годом. Чтобы стать звездой за одну ночь, мне понадобилось 17 лет.", "Лионель Месси"], ["Талант без работы — ничто.", "Криштиану Роналду"], ["Чемпиона определяет не победа, а то, как он поднимается после поражения.", "Серена Уильямс"], ["Давление — это привилегия.", "Билли Джин Кинг"], ["Чемпион — это тот, кто встаёт, даже когда не может.", "Джек Демпси"], ["Трудно победить человека, который никогда не сдаётся.", "Бейб Рут"], ["Важно не то, сбили ли тебя с ног, а то, поднимешься ли ты.", "Винс Ломбарди"], ["Совершенство недостижимо, но, гонясь за ним, можно достичь превосходства.", "Винс Ломбарди"], ["Единственное место, где успех стоит раньше работы, — словарь.", "Приписывают Винсу Ломбарди"], ["Не позволяй тому, чего не можешь сделать, мешать тому, что можешь.", "Джон Вуден"], ["Сделай каждый день своим шедевром.", "Джон Вуден"], ["Отдавать меньше, чем всё, — значит предавать свой дар.", "Стив Префонтейн"], ["У всех нас есть мечты. Чтобы они сбылись, нужны решимость, самоотдача, дисциплина и усилия.", "Джесси Оуэнс"], ["Никогда не недооценивай силу мечты.", "Вильма Рудольф"], ["Чем больше я тренируюсь, тем больше мне везёт.", "Гэри Плейер"], ["Если всё под контролем — значит, ты едешь недостаточно быстро.", "Марио Андретти"], ["Если ты больше не идёшь в просвет, ты больше не гонщик.", "Айртон Сенна"], ["Я не боюсь того, кто изучил десять тысяч ударов. Я боюсь того, кто один удар повторил десять тысяч раз.", "Брюс Ли"], ["Не молись о лёгкой жизни — молись о силе вынести трудную.", "Брюс Ли"], ["Знать недостаточно — нужно применять. Хотеть недостаточно — нужно делать.", "Брюс Ли"], ["Пределов нет. Есть только плато, и на них нельзя останавливаться.", "Брюс Ли"], ["Сила рождается не из побед. Её растят твои усилия.", "Арнольд Шварценеггер"], ["Не останавливайся, когда устал. Останавливайся, когда закончил.", "Дэвид Гоггинс"], ["Когда кажется, что ты на пределе, ты выложился примерно на сорок процентов.", "Дэвид Гоггинс"], ["У каждого есть план, пока он не получит по зубам.", "Майк Тайсон"], ["Тяжёлая работа побеждает талант, когда талант не работает.", "Тим Нотке"], ["Способности — это то, что ты умеешь. Мотивация решает, что ты делаешь. Отношение — насколько хорошо.", "Лу Хольц"], ["Разница между участием и полной отдачей — как в яичнице с беконом: курица участвует, свинья отдаётся целиком.", "Мартина Навратилова"], ["Боль временна. Если сдашься — это навсегда.", "Спортивный девиз"], ["Тяжело в учении — легко в бою.", "Александр Суворов"], ["Поехали!", "Юрий Гагарин"], ["Бороться и искать, найти и не сдаваться.", "Девиз из «Двух капитанов»"], ["Хорошо сделанное лучше хорошо сказанного.", "Бенджамин Франклин"], ["Начинай там, где ты есть. Используй то, что у тебя есть. Делай то, что можешь.", "Артур Эш"], ["Лучшее время посадить дерево было двадцать лет назад. Следующее лучшее время — сегодня.", "Китайская пословица"], ["Секрет того, чтобы вырваться вперёд, — начать.", "Приписывают Марку Твену"], ["Действие — основа любого успеха.", "Пабло Пикассо"], ["Чтобы начать, нужно перестать говорить и начать делать.", "Уолт Дисней"], ["Все наши мечты могут сбыться, если хватит смелости идти за ними.", "Уолт Дисней"], ["Тебе не нужно быть великим, чтобы начать. Но нужно начать, чтобы стать великим.", "Зиг Зиглар"], ["Говорят, мотивация долго не держится. Душ тоже — поэтому его и принимают каждый день.", "Зиг Зиглар"], ["Начать — значит наполовину сделать.", "Гораций"], ["Хорошее начало — половина дела.", "Аристотель, в пересказе"], ["Путешествие в тысячу ли начинается с первого шага.", "Лао-цзы"], ["Не нужно видеть всю лестницу. Просто сделай первый шаг.", "Мартин Лютер Кинг"], ["Не можешь лететь — беги. Не можешь бежать — иди. Не можешь идти — ползи. Но двигайся вперёд.", "Мартин Лютер Кинг"], ["Через год ты пожалеешь, что не начал сегодня.", "Карен Лэмб"], ["Не ждите: подходящего момента не будет никогда.", "Наполеон Хилл"], ["Цель — это мечта с дедлайном.", "Наполеон Хилл"], ["Вдохновения нельзя ждать. За ним нужно гоняться с дубиной.", "Джек Лондон"], ["Самое трудное — решиться действовать, остальное — лишь упорство.", "Амелия Эрхарт"], ["Чтобы дойти до цели, надо прежде всего идти.", "Оноре де Бальзак"], ["Что бы ты ни мог сделать или о чём бы ни мечтал — начни. В смелости есть гений, сила и магия.", "Приписывают Гёте"], ["Хочешь того, чего у тебя никогда не было, — сделай то, чего никогда не делал.", "Приписывают Томасу Джефферсону"], ["Если тебе предлагают удивительную возможность и ты не уверен, что справишься, — скажи «да» и научись по ходу.", "Ричард Брэнсон"], ["Если вам не стыдно за первую версию продукта, вы запустились слишком поздно.", "Рид Хоффман"], ["Сделанное лучше идеального.", "Принцип продуктовых команд"], ["Перфекционизм — это прокрастинация в хорошем костюме.", "Современная поговорка"], ["Хороший план, энергично исполненный сейчас, лучше идеального плана на следующей неделе.", "Джордж Паттон"], ["Лучшее, что можно сделать, — правильное; следующее лучшее — неправильное; худшее — ничего.", "Приписывают Теодору Рузвельту"], ["Верь, что можешь, — и ты уже на полпути.", "Теодор Рузвельт"], ["Если тебе нужно съесть лягушку, лучше сделать это с утра.", "Приписывают Марку Твену"], ["Не откладывай на завтра то, что можно сделать сегодня.", "Пословица"], ["Под лежачий камень вода не течёт.", "Пословица"], ["Глаза боятся, а руки делают.", "Пословица"], ["Дорогу осилит идущий.", "Пословица"], ["Сделай сегодня то, за что завтра скажешь себе спасибо.", "Современная поговорка"], ["Будь сильнее своих оправданий.", "Современная поговорка"], ["Кто хочет — ищет возможности, кто не хочет — ищет причины.", "Народная мудрость"], ["Не ошибается только тот, кто ничего не делает.", "Поговорка"], ["Мечты не работают, пока не работаешь ты.", "Джон Максвелл"], ["Делай то, чего боишься, и страх непременно умрёт.", "Ральф Уолдо Эмерсон"], ["Каждый день делай одну вещь, которая тебя пугает.", "Приписывают Элеоноре Рузвельт"], ["Иди уверенно в направлении своей мечты.", "Генри Дэвид Торо"], ["Через двадцать лет вы будете больше жалеть о том, чего не сделали, чем о том, что сделали.", "Приписывают Марку Твену"], ["Пока мы откладываем жизнь, она проходит.", "Сенека"], ["Многое мы не смеем не потому, что оно трудно; оно трудно потому, что мы не смеем.", "Сенека"], ["Если бы сегодня был последний день моей жизни, захотел бы я делать то, что собираюсь сделать сегодня?", "Стив Джобс"], ["Ваше время ограничено. Не тратьте его, проживая чужую жизнь.", "Стив Джобс"], ["Оставайтесь голодными. Оставайтесь безрассудными.", "Стив Джобс"], ["Единственный способ делать великие дела — любить то, что делаешь.", "Стив Джобс"], ["Когда что-то достаточно важно, делай это, даже если шансы не на твоей стороне.", "Илон Маск"], ["Не важно, как медленно ты идёшь, главное — не останавливаться.", "Конфуций"], ["Наша главная слава не в том, чтобы никогда не падать, а в том, чтобы подниматься каждый раз.", "Конфуций"], ["Человек, который передвигает гору, начинает с того, что переносит мелкие камни.", "Приписывают Конфуцию"], ["Упади семь раз, поднимись восемь.", "Японская пословица"], ["Не бойся идти медленно, бойся стоять на месте.", "Китайская пословица"], ["Тот, кто говорит, что это невозможно, не должен мешать тому, кто это делает.", "Китайская пословица"], ["Если идёте через ад — продолжайте идти.", "Приписывают Уинстону Черчиллю"], ["Успех — это умение идти от неудачи к неудаче, не теряя энтузиазма.", "Приписывают Уинстону Черчиллю"], ["Успех не окончателен, неудача не фатальна: значение имеет мужество продолжать.", "Приписывают Уинстону Черчиллю"], ["Никогда, никогда, никогда не сдавайтесь.", "Уинстон Черчилль"], ["Пессимист видит трудность в каждой возможности, оптимист — возможность в каждой трудности.", "Приписывают Уинстону Черчиллю"], ["Я не терпел неудач. Я просто нашёл десять тысяч способов, которые не работают.", "Приписывают Томасу Эдисону"], ["Наша главная слабость — в том, что мы сдаёмся. Самый верный путь к успеху — всегда пробовать ещё раз.", "Томас Эдисон"], ["Гений — это один процент вдохновения и девяносто девять процентов пота.", "Томас Эдисон"], ["Неудача — это просто возможность начать снова, но уже мудрее.", "Генри Форд"], ["Препятствия — это то, что вы видите, когда отводите взгляд от цели.", "Генри Форд"], ["Думаете ли вы, что можете, или думаете, что не можете, — вы правы.", "Генри Форд"], ["Всегда кажется, что это невозможно, пока это не сделано.", "Нельсон Мандела"], ["Я никогда не проигрываю. Я либо выигрываю, либо учусь.", "Приписывают Нельсону Манделе"], ["Никогда не сдавайся. Сегодня тяжело, завтра будет хуже, но послезавтра будет солнце.", "Джек Ма"], ["Большинство важных дел в мире сделали люди, которые продолжали пытаться, когда надежды уже не было.", "Дейл Карнеги"], ["Капля долбит камень не силой, а частым падением.", "Овидий, в пересказе"], ["Они могут, потому что думают, что могут.", "Вергилий"], ["Препятствия меня не сломят: всякое препятствие уступает твёрдой решимости.", "Леонардо да Винчи"], ["Трудности — это возможности в рабочей одежде.", "Генри Кайзер"], ["То, что стоит на пути, становится путём.", "Марк Аврелий"], ["То, что меня не убивает, делает меня сильнее.", "Фридрих Ницше"], ["Тот, у кого есть «зачем» жить, выдержит почти любое «как».", "Фридрих Ницше"], ["Мужество — это сопротивление страху и победа над ним, а не его отсутствие.", "Марк Твен"], ["Есть только один способ избежать критики: ничего не делать, ничего не говорить и быть никем.", "Приписывают Аристотелю"], ["Самая большая ошибка — постоянно бояться ошибиться.", "Элберт Хаббард"], ["Безумие — делать одно и то же и ждать других результатов.", "Приписывают Альберту Эйнштейну"], ["Жизнь — как езда на велосипеде: чтобы сохранить равновесие, нужно двигаться.", "Альберт Эйнштейн"], ["Невозможное сегодня станет возможным завтра.", "Константин Циолковский"], ["Невозможно — слово из словаря глупцов.", "Приписывают Наполеону"], ["Опасно не то, что цель слишком высока и мы её не достигнем, а то, что она слишком низка и мы её достигнем.", "Приписывают Микеланджело"], ["Целься в Луну. Даже если промахнёшься, окажешься среди звёзд.", "Лес Браун"], ["Будущее принадлежит тем, кто верит в красоту своей мечты.", "Элеонора Рузвельт"], ["Оптимизм — это вера, которая ведёт к достижениям.", "Хелен Келлер"], ["Нельзя вернуться назад и изменить начало, но можно начать сейчас и изменить конец.", "Приписывают Клайву Льюису"], ["Ты никогда не слишком стар, чтобы поставить новую цель или найти новую мечту.", "Приписывают Клайву Льюису"], ["Трудные дороги часто ведут к прекрасным местам.", "Современная поговорка"], ["Удача — это когда подготовка встречается с возможностью.", "Приписывают Сенеке"], ["Удача — это дивиденды от пота. Чем больше потеешь, тем больше везёт.", "Рэй Крок"], ["Терпение и труд всё перетрут.", "Пословица"], ["Без труда не выловишь и рыбку из пруда.", "Пословица"], ["Взялся за гуж — не говори, что не дюж.", "Пословица"], ["Терпение горько, но плод его сладок.", "Жан-Жак Руссо"], ["Через тернии к звёздам.", "Латинская поговорка"], ["Жизнь даётся один раз, и прожить её надо так, чтобы не было мучительно больно за бесцельно прожитые годы.", "Николай Островский"], ["Делай что должно, и будь что будет.", "Приписывают Льву Толстому"], ["Успех — это сумма небольших усилий, повторяемых изо дня в день.", "Роберт Кольер"], ["Мы — это то, что мы делаем постоянно.", "Уилл Дюрант об Аристотеле"], ["Дисциплина — это мост между целями и достижениями.", "Джим Рон"], ["Либо вы управляете днём, либо день управляет вами.", "Джим Рон"], ["Мотивация помогает начать. Привычка помогает продолжать.", "Джим Рон"], ["Работайте над собой усерднее, чем над своей работой.", "Джим Рон"], ["Вы не поднимаетесь до уровня своих целей — вы опускаетесь до уровня своих систем.", "Джеймс Клир"], ["Каждое действие — это голос за того человека, которым вы хотите стать.", "Джеймс Клир"], ["Стань лучше на один процент каждый день — и через год будешь лучше в тридцать семь раз.", "Джеймс Клир"], ["Привычки — это сложные проценты самосовершенствования.", "Джеймс Клир"], ["Сначала мы создаём свои привычки, а потом привычки создают нас.", "Приписывают Джону Драйдену"], ["Важно не то, что мы делаем время от времени, а то, что делаем постоянно.", "Тони Роббинс"], ["Победа над собой — первая и лучшая из побед.", "Платон"], ["Победи себя — и выиграешь тысячу битв.", "Дхаммапада, в пересказе"], ["Сначала скажи себе, кем ты хочешь быть, а затем делай то, что должен.", "Эпиктет"], ["Не трать время на споры о том, каким должен быть хороший человек. Будь им.", "Марк Аврелий"], ["Счастье твоей жизни зависит от качества твоих мыслей.", "Марк Аврелий"], ["Мы страдаем чаще в воображении, чем в действительности.", "Сенека"], ["Если не знаешь, в какую гавань плывёшь, ни один ветер не будет попутным.", "Сенека"], ["Нас беспокоят не вещи, а наши мнения о них.", "Эпиктет"], ["Сначала делай необходимое, потом возможное — и вдруг окажется, что ты делаешь невозможное.", "Приписывают Франциску Ассизскому"], ["Мы переоцениваем то, что можем сделать за год, и недооцениваем то, что можем сделать за десять лет.", "Приписывают Биллу Гейтсу"], ["Не суди о каждом дне по урожаю, а суди по семенам, которые посеял.", "Роберт Льюис Стивенсон"], ["Не сравнивай себя с другими. Сравнивай себя с тем, кем ты был вчера.", "Современная поговорка"], ["Сравнение — вор радости.", "Приписывают Теодору Рузвельту"], ["Зона комфорта — прекрасное место, но там ничего не растёт.", "Современная поговорка"], ["Лучший проект, над которым ты можешь работать, — это ты сам.", "Современная поговорка"], ["Маленький шаг каждый день — большой путь за год.", "Поговорка"], ["Повторение — мать учения.", "Латинская поговорка"], ["В здоровом теле — здоровый дух.", "Ювенал, в пересказе"], ["Живи так, будто умрёшь завтра. Учись так, будто будешь жить вечно.", "Приписывают Махатме Ганди"], ["Будь тем изменением, которое хочешь увидеть в мире.", "Приписывают Махатме Ганди"], ["Цель не всегда нужно достичь. Часто она просто служит ориентиром.", "Брюс Ли"], ["Дайте мне шесть часов, чтобы срубить дерево, и я потрачу первые четыре на заточку топора.", "Приписывают Аврааму Линкольну"], ["Если очень сильно чего-то хочешь, вся Вселенная будет помогать тебе.", "Пауло Коэльо"], ["Хочешь быть счастливым — будь им.", "Козьма Прутков"], ["Выбери работу по душе, и тебе не придётся работать ни дня.", "Приписывают Конфуцию"], ["Упорство очень важно. Не сдавайтесь, пока вас к этому не вынудят.", "Илон Маск"], ["Фокус — это умение говорить «нет».", "Стив Джобс"], ["Главное — сохранять главное главным.", "Стивен Кови"], ["Если всё важно, то ничего не важно.", "Патрик Ленсиони"], ["Двадцать процентов усилий дают восемьдесят процентов результата.", "Принцип Парето"], ["Важное редко бывает срочным, а срочное редко бывает важным.", "Приписывают Дуайту Эйзенхауэру"], ["Не путай движение с прогрессом: кресло-качалка тоже движется, но никуда не едет.", "Альфред Монтаперт"], ["Никто не обнимет необъятного.", "Козьма Прутков"], ["Зри в корень.", "Козьма Прутков"], ["Делу время, потехе час.", "Пословица"], ["Нет ничего бесполезнее, чем эффективно делать то, что вообще не нужно делать.", "Питер Друкер"]];
 const JOKES=["Купил книгу про антигравитацию. Не могу оторваться.", "Почему программисты путают Хэллоуин и Рождество? Потому что 31 OCT = 25 DEC.", "Хотел рассказать анекдот про бумагу, но он слишком плоский.", "Раньше я терпеть не мог лифты. Теперь они меня поднимают.", "— Сколько продакт-менеджеров нужно, чтобы вкрутить лампочку?\n— Один. Но сначала PRD, A/B-тест и согласование с бизнесом.", "Оптимист видит стакан наполовину полным, пессимист — наполовину пустым, а специалист по ценообразованию — недооценённым.", "— Почему ты принёс на встречу стремянку?\n— Сказали, обсуждать будем на высоком уровне.", "Сел на диету из часов. Очень времязатратно.", "Почему Excel никогда не грустит? У него на всё найдётся ячейка.", "— Пап, сделай мне бутерброд!\n— Пуф! Ты бутерброд.", "Встречаются два дедлайна. Один другому: «Ты чего такой спокойный?» — «А меня всё равно перенесут».", "Обещал себе встать в 6 утра. И встал! Про «не ложиться обратно» уговора не было.", "— Доктор, я каждое утро не знаю, что делать.\n— Заведите таск-трекер.\n— Завёл. Теперь каждое утро знаю, что не сделал.", "Математик пожаловался на проблемы. Ему ответили: «Решай».", "— Ваша сильная сторона?\n— Рекурсия.\n— Пример?\n— Ваша сильная сторона?", "Почему календарь всегда спокоен? Его дни сочтены, и он с этим смирился.", "Курица перешла дорогу. Скорее всего, у неё был дедлайн на той стороне.", "Кофе подал заявление в полицию: его ограбили — всё смололи.", "Говорят, утро добрым не бывает. Бывает — если не открывать почту.", "— Как прошёл созвон?\n— Отлично: договорились провести ещё один созвон.", "Программист ставит на тумбочку два стакана: с водой — если захочет пить, и пустой — если не захочет.", "— Сколько времени нужно на задачу?\n— Два дня.\n— А если честно?\n— Две недели, но я думал, вы не спросите.", "Хорошая новость: дедлайн перенесли. Плохая: на вчера.", "Моя продуктивность как Wi-Fi в электричке: то есть, то нет, и никто не знает почему.", "Ценообразование — это когда ты двадцать минут выбираешь между 999 и 1000, а покупатель видит «примерно тысячу».", "— Почему цена 4990?\n— Потому что 5000 звучит как «дорого», а 4990 — как «выгодно».\n— А разница?\n— Десять рублей и вся психология.", "Скидка 50% на второй товар — это когда нужен был один, а уходишь с двумя и чувством, что сэкономил.", "— Что такое эластичность спроса?\n— Это когда ты поднял цену на кофе в офисе, а коллеги перешли на чай.", "Аналитик приходит домой. Жена: «Как дела?» Аналитик: «Смотря в каком разрезе».", "— Сколько будет дважды два?\n— А мы покупаем или продаём?", "Бухгалтер, юрист и продакт заходят в бар. Бухгалтер считает, юрист читает договор, а продакт выясняет, какую проблему решает бармен.", "Data scientist не опаздывает. Он прибывает в пределах доверительного интервала.", "Модель предсказала, что сегодня я пойду в зал. Модель переобучилась.", "Нейросеть спросили, что такое любовь. Она попросила уточнить промпт.", "Я не прокрастинирую. Я даю задачам настояться.", "Записал в список дел «Составить список дел». Вычеркнул. Чувствую себя продуктивным.", "Тайм-менеджмент — это когда ты расписал день по минутам, а минутам на это всё равно.", "Говорят, надо выходить из зоны комфорта. Вышел. Там холодно и нет Wi-Fi.", "Встал пораньше, чтобы всё успеть. Успел устать.", "— Почему у тебя на столе такой бардак?\n— Это не бардак, а система хранения с быстрым доступом.", "Мой код работает, и я не знаю почему. Мой код не работает, и я не знаю почему. Стабильность.", "— Почему ты не ответил на сообщение?\n— Я ответил. Мысленно.", "Есть два типа людей: те, кто делает бэкапы, и те, кто ещё не делает бэкапы.", "В переговорке шесть человек второй час обсуждают, как сократить количество встреч.", "Как оценить сроки проекта: возьми свою оценку, умножь на два и замени единицы измерения — дни на недели, недели на месяцы.", "— Почему у продакта нет свободного времени?\n— Он его приоритизирует.", "Roadmap — это прогноз погоды на год вперёд, только с дедлайнами.", "Наш MVP настолько минимальный, что жизнеспособность вынесли во второй релиз.", "Настольный теннис — единственный спорт, где «кручу как хочу» звучит как комплимент.", "Теннисист приходит к врачу: «Доктор, у меня все мысли кручёные». — «А подрезкой не пробовали?»", "Настольный теннис — это когда рука уже ударила, а мысль «зачем я так ударил» приходит сразу после.", "Сыграл с ребёнком в настольный теннис. Проиграл. Сказал, что поддавался. Ребёнок сказал, что тоже.", "— Пап, а кем ты работаешь?\n— Я делаю так, чтобы цены были правильными.\n— А какие правильные?\n— Те, по которым покупают.", "Дети — единственные, кто пять раз подряд спрашивает «почему?» и честно докапывается до root cause.", "Собака уверена, что ты уходишь на работу навсегда. И каждый вечер очень рада ошибиться.", "Кот смотрит на тебя как руководитель на твой отчёт: молча и с подозрением.", "Пятница — это когда даже баги кажутся милее.", "Хотел начать новую жизнь с понедельника, но понедельник оказался занят.", "Отпуск — это когда первую неделю отвыкаешь от работы, а вторую привыкаешь обратно.", "На собеседовании спросили: «Где вы видите себя через пять лет?» Ответил: «На этом же собеседовании, если вы будете так долго решать».", "— Почему вы хотите работать у нас?\n— В вакансии было слово «печеньки».", "Резюме — единственный документ, где «пользовался Excel» превращается в «строил аналитические модели».", "Рекрутер пишет: «У нас дружный коллектив». Перевод: в пятницу в семь вечера тоже все на работе.", "«Ваше резюме посмотрели» — это как «прочитано» в мессенджере, только для карьеры.", "Сеньор отличается от джуна тем, что ошибается увереннее.", "— Сколько аналитиков нужно, чтобы вкрутить лампочку?\n— А какая метрика у успешной лампочки?", "— Сколько дизайнеров нужно, чтобы вкрутить лампочку?\n— А почему именно лампочка?", "Дедлайн — лучший мотиватор: ни одна мотивационная речь не работает так, как слова «сдать завтра».", "Почему пингвины не летают? Им не согласовали бюджет.", "Утренний кофе — это не напиток. Это пароль для входа в рабочий день.", "Кофе не решает проблемы. Но без него я не могу их найти.", "Человек без кофе — как браузер без интернета: вроде открыт, но толку никакого.", "Шёл на встречу на 15 минут. Вышел через час, зато с action items.", "План на сегодня: сделать всё. План Б: сделать хоть что-нибудь. План В: перенести план А на завтра.", "— Почему ты опоздал?\n— Пробки.\n— Ты же работаешь из дома!\n— Пробки в Zoom.", "Удалёнка — это когда коллеги знают тебя по аватарке и голосу, но не по ногам.", "Новогодний корпоратив — единственная встреча, на которую все приходят вовремя.", "Конец года — время подводить итоги и удивляться, куда делся этот год.", "Новогоднее обещание: выполнить хотя бы одно новогоднее обещание прошлого года.", "Дед Мороз доставляет миллионы заказов за одну ночь и ни разу не получил низкую оценку. Учитесь, сервисы доставки.", "Курьер — единственный человек, которого мы ждём сильнее, чем пятницу.", "Доставка за 15 минут — это когда заказ приходит раньше, чем ты успел передумать.", "Корзина в интернет-магазине — идеальный список желаний: всё выбрано, ничего не куплено, все довольны.", "Хотел купить одну вещь по скидке. Купил пять. Сэкономил так, что теперь не на что жить.", "— Почему у тебя в корзине 47 товаров?\n— Жду, пока что-нибудь подешевеет. Например, все 47.", "Молоко в магазине стоит в дальнем углу, чтобы по дороге ты вспомнил, что тебе нужны ещё сыр, шоколадка и новый чайник.", "Динамическое ценообразование похоже на погоду: все о нём говорят, мало кто понимает, и всегда кажется, что вчера было лучше.", "Конкурент снизил цену. Мы снизили цену. Конкурент снизил цену. Покупатель купил у третьего.", "Парсер цен конкурентов работает идеально ровно до момента, когда ты показываешь его руководству.", "Баг в проде как кот: появляется именно тогда, когда ты сел отдохнуть.", "«На моей машине работает» — самая короткая история о любви и предательстве.", "Тестировщик заходит в бар и заказывает: 1 пиво, 0 пива, 999 999 пива, −1 пиво и ящерицу. Первый настоящий посетитель спрашивает, где туалет, — и бар падает.", "git commit -m «финальная версия». git commit -m «финальная версия 2». git commit -m «теперь точно финальная».", "Лучшая документация — та, что ты написал. Худшая — та, что ты написал полгода назад.", "В IT две сложные задачи: инвалидация кэша, нейминг и ошибки на единицу.", "Говорят, ИИ заменит менеджеров. Пусть сначала посидит на трёх синках подряд.", "— Чат-бот, ты умеешь шутить?\n— Конечно. «Задача выполнена в срок».", "Решил бросить привычку откладывать дела. Начну завтра.", "Ежедневник — это книга, которую ты начинаешь писать в январе и находишь в декабре.", "Сообщение «быстрый вопрос» — начало созвона на сорок минут.", "«Давайте синхронизируемся» — это когда никто не знает, что происходит, но все хотят не знать этого вместе.", "Если долго смотреть в Jira, Jira начинает смотреть в тебя.", "Оценка «полчаса» — самый оптимистичный прогноз в истории человечества.", "Утренняя пробежка — отличное начало дня. Говорю как человек, который много об этом читал.", "Ребёнок спросил, что такое KPI. Объяснил: «Это как оценки в школе, только дневник проверяет не мама, а начальник».", "Ребёнок спросил, зачем мне сорок вкладок в браузере. Объяснил, что это «на потом». Ребёнок: «Как мои игрушки?» Крыть нечем.", "Пообещал семье выходные без телефона. Продержался до уведомления «Ваша посылка прибыла».", "Путешествие — это когда месяц планируешь маршрут, а запоминаешь кафе, в которое зашли случайно.", "Собрал чемодан в отпуск: 80% вещей «на всякий случай» и 20% того, что пригодится. Парето работает и тут.", "— Почему ты улыбаешься в понедельник?\n— Я ещё не открывал календарь.", "Самый честный статус задачи — «В работе». Никто не уточняет, в чьей.", "— Ты успеваешь к дедлайну?\n— Я успеваю к новому дедлайну.", "Наконец-то разобрал почту. Теперь у меня ноль непрочитанных и сорок «отвечу позже».", "Настоящий профессионал — тот, кто может пять минут говорить «зависит от контекста», и все кивают."];
@@ -1214,18 +1433,20 @@ const nLines=n=>String(n.text||'').replace(/\s+$/,'').replace(/^\s*\n/,'').split
 const nTitle=n=>nLines(n).shift().trim();
 const nBody=n=>nLines(n).slice(1).join('\n').replace(/^\s*\n/,'');
 const nTime=n=>n.upd||n.at||0;
-const NMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],NMON_L=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const NMON=RU?['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  NMON_L=RU?['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']:['January','February','March','April','May','June','July','August','September','October','November','December'];
 const linkify=s=>String(s).split(/(https?:\/\/[^\s"'<>]+)/g).map((p,i)=>{if(!(i%2))return esc(p);const c=p.replace(/[.,;:!?)\]]+$/,'');return `<a href="${esc(c)}" target="_blank" rel="noopener noreferrer">${esc(c)}</a>${esc(p.slice(c.length))}`}).join('');
 function nAgo(ms){const d=new Date(ms),now=new Date(),a=new Date(d),b=new Date(now);a.setHours(0,0,0,0);b.setHours(0,0,0,0);
   const days=Math.round((b-a)/864e5),hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  if(days<=0){const m=Math.floor((now-d)/6e4);return m<1?'just now':m<60?m+' min ago':'today, '+hm}
-  if(days===1)return 'yesterday, '+hm;if(days<7)return days+' days ago';
+  if(days<=0){const m=Math.floor((now-d)/6e4);return m<1?(RU?'только что':'just now'):m<60?(RU?m+' мин назад':m+' min ago'):(RU?'сегодня, ':'today, ')+hm}
+  if(days===1)return (RU?'вчера, ':'yesterday, ')+hm;if(days<7)return RU?`${days} ${ruN(days,'день','дня','дней')} назад`:days+' days ago';
   return d.getDate()+' '+NMON[d.getMonth()]+(d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():'')}
 const nFull=ms=>{const d=new Date(ms);return `${d.getDate()} ${NMON_L[d.getMonth()]} ${d.getFullYear()}, ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`};
 const nEdited=n=>nTime(n)-(n.at||0)>60000;
 /* not touched for a month: the date turns amber, so it's clear the note may be out of date */
 const nStale=n=>Date.now()-nTime(n)>30*864e5;
-const nMeta=n=>`<span class="nmeta${nStale(n)?' old':''}" title="${nEdited(n)?'Edited':'Added'} ${esc(nFull(nTime(n)))}${nStale(n)?' · not edited for over a month':''}">${nEdited(n)?'Edited':'Added'} ${nAgo(nTime(n))}</span>`;
+const nVerb=n=>nEdited(n)?(RU?'Изменено':'Edited'):(RU?'Добавлено':'Added');
+const nMeta=n=>`<span class="nmeta${nStale(n)?' old':''}" title="${nVerb(n)} ${esc(nFull(nTime(n)))}${nStale(n)?(RU?' · не менялась больше месяца':' · not edited for over a month'):''}">${nVerb(n)} ${nAgo(nTime(n))}</span>`;
 const nGrow=el=>{if(!el)return;el.style.height='auto';el.style.height=el.scrollHeight+'px'};
 function feedShell(){if($('#nList'))return;const mac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
   $('#feedView').innerHTML=`<div class="fbar"><span class="seg" role="group" aria-label="View"><button type="button" data-fv="feed">Feed</button><button type="button" data-fv="notes">Notes</button></span><input class="search nsearch" id="nQ" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off"></div>
@@ -1242,7 +1463,7 @@ function renderFeed(){if(tab!=='feed')return;feedShell();
 async function noteSave(n){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc('notes/'+n.id).set({id:n.id,text:n.text,at:n.at,upd:n.upd})}catch(e){toast('Couldn’t save. Try again.')}}
 function noteAdd(text){const t=Date.now(),n={id:'n'+t.toString(36)+Math.random().toString(36).slice(2,5),text,at:t,upd:t};notes.push(n);noteSave(n);return n}
 async function noteDel(id){notes=notes.filter(x=>x.id!==id);render();if(db)try{await db.doc('notes/'+id).delete()}catch(_){toast('Couldn’t delete')}}
-function nDates(){const n=noteEdit;if(!n)return;$('#nDates').innerHTML=`Added ${esc(nFull(n.at||nTime(n)))}`+(nEdited(n)?` · <span class="${nStale(n)?'old':''}">Edited ${esc(nAgo(nTime(n)))}</span>`:'')}
+function nDates(){const n=noteEdit;if(!n)return;$('#nDates').innerHTML=`${RU?'Добавлено':'Added'} ${esc(nFull(n.at||nTime(n)))}`+(nEdited(n)?` · <span class="${nStale(n)?'old':''}">${RU?'Изменено':'Edited'} ${esc(nAgo(nTime(n)))}</span>`:'')}
 function openNote(id){const n=notes.find(x=>x.id===id);if(!n)return;noteEdit=n;$('#nText').value=n.text||'';nDates();
   const v=$('#nveil');v.classList.add('open');v.scrollTop=0;nGrow($('#nText'))}
 /* Done, Esc or a tap outside: save if the text changed (an emptied note asks to be deleted) */
@@ -1376,7 +1597,7 @@ const VCAT={A:'A · dream: tailored resume, cover letter, referral',B:'B · soli
 let vacs=[],vacReady=false,vf={cat:'',st:'',ch:''},vsort={k:'next',dir:1},vClosedOpen=false,vEdit=null;
 let jobSub=(()=>{try{const j=localStorage.getItem('jobSub');return j==='vac'||j==='co'?j:'tasks'}catch(e){return'tasks'}})();
 const vIso=n=>isoOf(new Date(today.getTime()+n*864e5));
-const vD=iso=>iso?new Date(iso+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+const vD=iso=>iso?new Date(iso+'T00:00').toLocaleDateString(LOC,{day:'numeric',month:'short'}):'';
 const vSal=v=>{const s=String(v.salary||'').trim();if(!s)return'<span class="vmut">—</span>';const num=/^[\d\s]+$/.test(s)?rub(+s.replace(/\s/g,''))+' ₽':esc(s);return num+(v.salType?` <span class="vmut">${v.salType==='net'?'net':'gross'}</span>`:'')};
 const vSalN=v=>{const m=String(v.salary||'').replace(/\s/g,'').match(/\d+/);return m?+m[0]:-1};
 const vRemind=v=>v.status==='applied'&&v.statusAt&&v.statusAt<=vIso(-7);
@@ -1609,7 +1830,7 @@ function render(){
   $('#count').innerHTML=days>0?`<b>${days}</b> ${days===1?'day':'days'} to the meeting`:(days===0?'Meeting is <b>today</b>':'Meeting is over');
   const match=t=>(!area||t.area===area)&&(!q||(t.title+' '+t.desc+' '+(t.tags||[]).join(' ')+' '+t.area+' '+KEY(t)).toLowerCase().includes(q));
   const isA=tab==='ach'||tab==='fin'||tab==='feed';
-  const isD=tab==='daily';document.body.classList.toggle('mood-morning',isD&&daySub==='morning');document.body.classList.toggle('mood-evening',(isD&&daySub==='evening')||['ach','personal','job','shop','fin'].includes(tab));
+  const isD=tab==='daily';const dk=darkUI();document.body.classList.toggle('mood-morning',!dk&&isD&&daySub==='morning');document.body.classList.toggle('mood-evening',dk);
   {/* the strip behind the clock / battery takes the tab's background colour */const tc=$('#themeColor'),c=getComputedStyle(document.documentElement).backgroundColor;if(tc&&c&&tc.content!==c)tc.content=c}const isC=tab==='calendar'||isD||isA;const isF=tab==='focus',isS=tab==='shop'||isC;
   $('#nDaily').textContent=renderDaily()||'';$('#dailyView').style.display=isD?'block':'none';
   const inTab=isF||isS?tasks:tasks.filter(t=>spaceOf(t)===tab);
@@ -1626,10 +1847,11 @@ function render(){
   const leaf=inTab.filter(t=>!t.epic),open=leaf.filter(t=>t.status!=='done');
   const cnt=sp=>tasks.filter(t=>!t.epic&&t.status!=='done'&&spaceOf(t)===sp).length;
   $('#nWork').textContent=cnt('work');$('#nPers').textContent=cnt('personal');$('#nJob').textContent=cnt('job');
-  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  document.querySelectorAll('.tab').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);b.hidden=!tabOn(b.dataset.tab)});
+  {const sp=document.querySelector('.tsep');if(sp)sp.hidden=!(['focus','daily','work','calendar','feed'].some(tabOn)&&['personal','job','shop','fin','ach'].some(tabOn))}
   if(matchMedia('(max-width:600px)').matches){const at=document.querySelector('.tab[aria-selected=true]'),tb=at&&at.parentElement;if(tb&&tb.__last!==tab){tb.__last=tab;{/* roughly centre the active tab, but start the bar on a whole tab so the leftmost one is never cut */
   tb.style.paddingRight='';const cw=tb.clientWidth,mx=tb.scrollWidth-cw,z=(tb.getBoundingClientRect().width/tb.offsetWidth)||1,r0=tb.getBoundingClientRect().left,L=x=>(x.getBoundingClientRect().left-r0)/z+tb.scrollLeft,aL=L(at),aR=aL+at.offsetWidth;
-  const want=Math.min(mx,Math.max(0,aL-cw/2+at.offsetWidth/2)),bs=[0,...[...tb.querySelectorAll('.tab')].map(x=>Math.max(0,L(x)-4))];
+  const want=Math.min(mx,Math.max(0,aL-cw/2+at.offsetWidth/2)),bs=[0,...[...tb.querySelectorAll('.tab:not([hidden])')].map(x=>Math.max(0,L(x)-4))];
   let sl=Math.max(...bs.filter(b=>b<=want+1));if(aR>sl+cw){const nx=bs.filter(b=>b>sl).sort((a,b)=>a-b).find(b=>aR<=b+cw);if(nx!=null)sl=nx}
   /* at the far end allow a little extra room so the first visible tab is still whole */
   tb.style.paddingRight=sl>mx?(4+sl-mx)+'px':'';tb.scrollLeft=sl}}}
@@ -1706,7 +1928,7 @@ const close=()=>{$('#veil').classList.remove('open');editing=null;pend=[];$('#cm
 const CMI='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 function cmCount(id){const n=comments.filter(c=>c.task===id).length;return n?`<span class="cmcount">${CMI}${n}</span>`:''}
 
-const stamp=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const stamp=ms=>new Date(ms).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function renderComments(){if(!editing){$('#cmBox').style.display='none';return}
   $('#cmBox').style.display='';const L=comments.filter(c=>c.task===editing.id).sort((a,b)=>a.at-b.at);
   $('#cmN').textContent=L.length?String(L.length):'';
@@ -2033,7 +2255,7 @@ function qaCtx(){
   return {areas,people,epics,jobArea,tab,today:TODAY,achType,cos:cos.map(c=>({id:c.id,name:c.name}))}}
 let qaRes=null,qaRec=null,qaBase='';
 const QSP={work:'Work',personal:'Personal',job:'Job Search'};
-const qFmt=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const qFmt=d=>new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'});
 const QA_HELP=`<p class="qh-tip">Say it in your own words, in any order. Commas help but aren’t needed. Check the preview, then tap Create.</p>
 <section style="--qc:#0a84ff"><h4><i></i>Task</h4><span class="qh-ex">«Работа, парсинг, проверить выгрузку, до пятницы, срочно»</span><span class="qh-ex">«Поручить Насте собрать метрики по ML до конца недели»</span>
   <div class="qh-k">Board: работа · личное · поиск работы. Area by name (парсинг, ML, AI…) or «проект Х». Epic: «в эпик …», «новый эпик …». Due: сегодня, завтра, в пятницу, 25 декабря, через 3 дня, до конца месяца. Priority: срочно · важно · не срочно. Status: уже в работе · на паузе. Also: в фокус · тег Х · описание … (the rest goes to the description).</div></section>
@@ -2137,7 +2359,7 @@ $('#qEdit').addEventListener('click',()=>{const r=QA.any($('#qText').value,qaCtx
   openForm(null,{title:r.title,desc:r.desc,area:r.area,who:r.who||'Я',status:r.status||'todo',pri:r.pri||'medium',due:r.due,tags:r.tags,epic:r.epic,parent:r.epic?0:r.parent,space:r.space})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qveil').classList.contains('open')){e.stopImmediatePropagation();qaClose()}},true);
 
-{const tl=today.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});$('#todayLbl').textContent=tl;
+{const tl=today.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});$('#todayLbl').textContent=tl;
  const ck=$('#clock'),tick=()=>{const d=new Date();ck.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};tick();setInterval(tick,1000)}
 const finN=v=>{const n=Math.round(+String(v).replace(/[\s\u00a0\u202f]/g,'').replace(',','.').replace(/[^\d.]/g,'')||0);return n>0?n:0};const finS=v=>{const t=String(v).trim(),n=finN(t);return /^[-−]/.test(t)?-n:n};
 async function saveSched(){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc('finance/schedule').set(JSON.parse(JSON.stringify(fin)))}catch(e){toast('Couldn’t save the schedule')}}
@@ -2202,7 +2424,7 @@ $('#shopList').addEventListener('click',async e=>{
   const st=e.target.closest('[data-st]');if(st){const x=shop.find(y=>y.id===st.closest('[data-sh]').dataset.sh);if(x&&x.status!==st.dataset.st){x.status=st.dataset.st;render();shopSave(x)}return}
   const d=e.target.closest('[data-sdel]');if(d){const id=d.dataset.sdel;shop=shop.filter(y=>y.id!==id);render();if(db)try{await db.doc('shopping/'+id).delete()}catch(err){toast('Couldn’t delete')}return}
   if(e.target.closest('[data-sclear]')){const gone=shop.filter(y=>y.status==='bought');shop=shop.filter(y=>y.status!=='bought');render();if(db)for(const y of gone){try{await db.doc('shopping/'+y.id).delete()}catch(err){}}}});
-const setTab=v=>{tab=TABS.includes(v)?v:'focus';area=null;try{if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab)}catch(e){}render()};
+const setTab=v=>{tab=TABS.includes(v)&&tabOn(v)?v:firstTab();area=null;try{if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab)}catch(e){}render()};
 $('#feedView').addEventListener('click',e=>{
   const v=e.target.closest('[data-fv]');if(v){feedView=v.dataset.fv;try{localStorage.setItem('tb-feed-view',feedView)}catch(_){}renderFeed();return}
   if(e.target.closest('a'))return;
@@ -2224,6 +2446,32 @@ $('#nDel').addEventListener('click',async()=>{const n=noteEdit;if(!n)return;if(!
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('#nveil').classList.contains('open')||$('#confveil').classList.contains('open'))return;e.stopImmediatePropagation();closeNote()},true);
 /* "5 min ago" stays true while the Feed tab is open */
 setInterval(()=>{if(tab==='feed'&&!document.querySelector('.veil.open'))renderFeed()},60000);
+function setSave(){try{localStorage.setItem('tb-settings',JSON.stringify(settings))}catch(_){}
+  if(db)db.doc('settings/ui').set(JSON.parse(JSON.stringify(settings))).catch(()=>toast('Couldn’t save settings'))}
+function setApply(){applyTheme();const tb=document.querySelector('.tabs');if(tb)tb.__last=null;if(!tabOn(tab))setTab(firstTab());else render();if(!settings.ticker&&window.__tkStop)window.__tkStop()}
+/* settings from another device; a new language needs a reload, everything else applies at once */
+function setMerge(v){const n=setNorm(v);if(JSON.stringify(n)===JSON.stringify(settings))return;const relang=n.lang!==settings.lang;settings=n;
+  try{localStorage.setItem('tb-settings',JSON.stringify(settings))}catch(_){}if(relang){location.reload();return}setApply();if($('#sveil').classList.contains('open'))setRender()}
+function setRender(){const seg=(k,opts)=>`<span class="seg" role="group" data-set="${k}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${settings[k]===v}">${t}</button>`).join('')}</span>`;
+  const on=TAB_ORDER.filter(tabOn).length;
+  const names=Object.fromEntries([...document.querySelectorAll('.tabs .tab')].map(b=>[b.dataset.tab,(b.firstChild&&b.firstChild.nodeValue||'').trim()]));
+  $('#sBody').innerHTML=`<section class="sset"><h3>Appearance</h3>
+    <div class="srow"><span>Theme</span>${seg('theme',[['light','Light'],['dark','Dark'],['system','Auto']])}</div>
+    <div class="srow"><span>Language</span>${seg('lang',[['en','English'],['ru','Русский']])}</div>
+    <label class="srow"><span>Quote strip<small>A quote runs under the header every 15 minutes</small></span><input type="checkbox" class="sw" data-set="ticker"${settings.ticker?' checked':''}></label></section>
+    <section class="sset"><h3>Tabs</h3>${TAB_ORDER.map(k=>`<label class="srow"><span>${esc(names[k]||k)}</span><input type="checkbox" class="sw" data-tabon="${k}"${tabOn(k)?' checked':''}${tabOn(k)&&on<2?' disabled':''}></label>`).join('')}
+    <p class="shint">Auto follows the phone or computer appearance. A hidden tab keeps its data; switch it back on any time.</p></section>`}
+function setOpen(){setRender();$('#sveil').classList.add('open');$('#sveil').scrollTop=0}
+function setClose(){$('#sveil').classList.remove('open')}
+$('#setB').addEventListener('click',setOpen);
+$('#sDone').addEventListener('click',setClose);
+$('#sveil').addEventListener('click',e=>{if(e.target.id==='sveil'){setClose();return}
+  const b=e.target.closest('[data-set] [data-v]');if(!b)return;const k=b.closest('[data-set]').dataset.set,v=b.dataset.v;if(settings[k]===v)return;
+  settings[k]=v;setSave();if(k==='lang'){setTimeout(()=>location.reload(),250);return}setApply();setRender()});
+$('#sveil').addEventListener('change',e=>{const c=e.target;if(c.dataset.set==='ticker'){settings.ticker=c.checked;setSave();setApply();return}
+  const k=c.dataset.tabon;if(!k)return;if(c.checked)delete settings.tabs[k];else settings.tabs[k]=false;setSave();setApply();setRender()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sveil').classList.contains('open')){e.stopImmediatePropagation();setClose()}},true);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(settings.theme==='system'){applyTheme();render()}});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;const same=b.dataset.tab===tab;setTab(b.dataset.tab);if(!same||scrollY>0)scrollTo(0,0)});
 window.addEventListener('hashchange',()=>{setTab(location.hash.slice(1));requestAnimationFrame(()=>scrollTo(0,0))});
 if(TABS.includes(location.hash.slice(1)))requestAnimationFrame(()=>scrollTo(0,0));
@@ -2515,7 +2763,7 @@ document.addEventListener('click',async e=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`task-board-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)return;const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());const docs=j.docs||j;const n=Object.keys(docs).length;
-    if(!n||!confirm(`Import ${n} records? Records with the same path are overwritten.`))return;
+    if(!n||!confirm(tr(`Import ${n} records? Records with the same path are overwritten.`)))return;
     await db.importAll(docs);toast(`Imported ${n} records`)}catch(err){console.error(err);toast('Couldn’t import this file')}});
 
 
@@ -2529,7 +2777,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
     if(!b.length){b=[...Array(N).keys()];for(let k=N-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[b[k],b[r]]=[b[r],b[k]]}}
     const i=b.shift();try{localStorage.setItem('tb-tk-bag',JSON.stringify(b))}catch(e){}return i}
   function run(){
-    if(busy)return;if(document.hidden){due=true;return}busy=true;
+    if(busy||!settings.ticker)return;if(document.hidden){due=true;return}busy=true;
     const i=nextQ();
     tr.innerHTML=`<span class="tk-item">${esc(QUOTES[i][0])}<small>${esc(QUOTES[i][1])}</small></span>`;
     const W=box.clientWidth||innerWidth;tr.style.transform=`translateX(${W}px)`;
@@ -2538,10 +2786,18 @@ document.addEventListener('change',async e=>{if(e.target.id!=='sbImp'||!db)retur
       const w=tr.scrollWidth,dist=W+w,speed=innerWidth<600?55:70;
       if(matchMedia('(prefers-reduced-motion: reduce)').matches){tr.style.transform=`translateX(${Math.max(12,(W-w)/2)}px)`;setTimeout(done,9000);return}
       const a=tr.animate([{transform:`translateX(${W}px)`},{transform:`translateX(${-w}px)`}],{duration:dist/speed*1000,easing:'linear',fill:'forwards'});
-      box.onmouseenter=()=>a.pause();box.onmouseleave=()=>a.play();
+      box.__a=a;box.__sp=speed;box.onmouseenter=()=>{if(!drag)a.pause()};box.onmouseleave=()=>{if(!drag)a.play()};
       a.onfinish=done},1100);
-    function done(){box.classList.remove('on');box.onmouseenter=box.onmouseleave=null;setTimeout(()=>{tr.innerHTML='';busy=false},1300)}
+    function done(){box.__a=null;box.classList.remove('on');box.onmouseenter=box.onmouseleave=null;setTimeout(()=>{tr.innerHTML='';busy=false},1300)}
   }
+  /* drag the quote with a finger or the mouse; let go and it runs on by itself, then folds away as usual */
+  let drag=null;
+  box.addEventListener('pointerdown',e=>{const a=box.__a;if(!a||e.button>0)return;a.pause();drag={x:e.clientX,t:a.currentTime||0,id:e.pointerId};try{box.setPointerCapture(e.pointerId)}catch(_){}box.classList.add('drag')});
+  box.addEventListener('pointermove',e=>{const a=box.__a;if(!drag||!a||e.pointerId!==drag.id)return;const z=(box.getBoundingClientRect().width/box.offsetWidth)||1,T=a.effect.getTiming().duration;
+    a.currentTime=Math.max(0,Math.min(T-1,drag.t-(e.clientX-drag.x)/z/box.__sp*1000))});
+  const up=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;box.classList.remove('drag');if(box.__a)box.__a.play()};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  window.__tkStop=()=>{if(box.__a)box.__a.finish()};
   window.__tick=run;
   setTimeout(()=>{run();setInterval(run,15*60*1000)},5*60*1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&due){due=false;setTimeout(run,1500)}});
@@ -2648,6 +2904,7 @@ render();
   db.collection('companies').onSnapshot(snap=>{cos=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.name==='string');coReady=true;render()},()=>{coReady=true;render()});
   db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string').map(v=>v.status==='replied'?{...v,status:'contacted'}:v.status==='declined'?{...v,status:'rejected'}:v);vacReady=true;render()},()=>{vacReady=true;render()});
   try{db.doc('hhsync/state').onSnapshot(sn=>{vsync=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;render()},()=>{})}catch(e){}
+  try{db.doc('settings/ui').onSnapshot(sn=>{if(sn.exists)setMerge(sn.data())},()=>{})}catch(e){}
   db.collection('notes').onSnapshot(snap=>{notes=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(n=>n&&n.id&&typeof n.text==='string');if(!$('#veil').classList.contains('open'))render()},()=>{});
   db.collection('shopping').onSnapshot(snap=>{shop=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(x=>x&&x.id&&x.title);render()},()=>{});
 })();

@@ -6,7 +6,7 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 ## How to work on it
 - Change `index.html`, run `node --check` on the extracted `<script>` JS, then check the page in headless Chrome (Playwright) with a mocked `window.supabase` (see "Testing"). Commit and push to `main`; Pages redeploys in 1–2 minutes.
 - Data lives in Supabase, not in the repo. Project ref `jxcrjejwsbdmbievuyee` (use the Supabase connector: `execute_sql`). Never put data, passwords or the secret key in the repo; only the publishable key is in the code.
-- Make the smallest change asked. Don't redesign things the user didn't mention. Reply to the user in Russian; the board UI is in English, task content in Russian.
+- Make the smallest change asked. Don't redesign things the user didn't mention. Reply to the user in Russian; the board UI is written in English (Settings can switch it to Russian, see «Settings»), task content in Russian.
 
 ## Storage
 - Table `public.docs(owner uuid, path text, col text generated, data jsonb, updated_at)`, PK `(owner, path)`, RLS: only the signed-in owner. Realtime publication on `docs`. One user in `auth.users` (Boris). Sign-up is off.
@@ -32,7 +32,7 @@ Focus, Daily, Work, Calendar, Feed | Personal, Job Search (Tasks / Vacancy track
 
 ## Design the user likes
 - Apple-like "liquid glass": translucent blurred panels, rounded corners (header 26px, inner blocks concentric), soft gradients blue→purple (#0a84ff → #bf5af2) on primary buttons and accents.
-- Light tabs: Focus, Work, Calendar, Feed, morning Daily. Dark (`body.mood-evening`): evening Daily, Personal, Job Search, Shopping, Financial, Achievements. Use `light-dark()` so colors work in both.
+- One theme for all tabs, chosen in Settings (Light / Dark / Auto = system): dark means `body.mood-evening` on every tab plus `html.th-dark`. Morning Daily keeps its warm look only in the light theme (dark theme: a dark dawn card). Use `light-dark()` so colors work in both; check new views in both themes.
 - Small, muted secondary text; numbers with thin spaces (70 000), `₽`, thousands on the chart as "−42,8к".
 - Subtle controls: barely visible ×/+ for Daily goals; destructive actions need a second click ("Delete?"). Save/Cancel/Delete in the sticky top-right of cards.
 - Clock block in the header: same height as the header text, Inter 300; white on dark tabs, shimmering blue→purple text on light tabs.
@@ -71,3 +71,12 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - Every note shows "Added …" / "Edited …" (relative: just now, 12 min ago, today 14:05, yesterday, 3 days ago, 5 Nov). Not edited for 30+ days: the date turns amber.
 - The bar and the composer (`#nIn`, ⌘/Ctrl+Enter or Post) are built once by `feedShell()`; `renderFeed()` only redraws `#nList`, so realtime updates never interrupt typing (important on iPhone: re-creating a focused field closes the keyboard).
 - Tap a note → `#nveil` editor. Done, Esc or a tap outside saves if the text changed; an emptied note asks to be deleted; Delete asks to confirm (`askConfirm`; `.confveil` sits above other cards).
+
+## Settings (gear in the header)
+- `settings` = `{theme:'light'|'dark'|'system', lang:'en'|'ru', ticker:bool, tabs:{<tab>:false}}`, synced in `settings/ui` and cached in `localStorage` `tb-settings`; a tiny script in `<head>` sets `html.th-dark/th-light` before the first paint.
+- Hidden tabs: `tabOn(k)`; a hidden tab keeps its data, at least one tab stays on. `setTab` falls back to the first visible tab.
+- The quote strip can be dragged (pointer events; let go and the animation plays on). Turning it off stops a running quote.
+
+## Russian interface
+- The UI is written in English. With `lang:'ru'` a MutationObserver swaps interface text as it is drawn: exact strings in `I18N`, dynamic ones in `I18N_RX` (with `ruN` plurals). Attributes too: placeholder, title, aria-label, data-ph. User content is never touched unless it exactly equals an interface string.
+- **Every new interface string needs a Russian entry in `I18N`** (or a pattern in `I18N_RX`). Dates use `LOC` ('ru-RU' / 'en-GB') instead of a fixed locale; Feed dates and "N days ago" are built in code. Changing the language reloads the page.
