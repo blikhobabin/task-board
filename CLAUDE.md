@@ -72,7 +72,7 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - The bar and the composer (`#nIn`, ⌘/Ctrl+Enter or Post) are built once by `feedShell()`; `renderFeed()` only redraws `#nList`, so realtime updates never interrupt typing (important on iPhone: re-creating a focused field closes the keyboard).
 - Tap a note → `#nveil` editor. Done, Esc or a tap outside saves if the text changed; an emptied note asks to be deleted; Delete asks to confirm (`askConfirm`; `.confveil` sits above other cards).
 
-## Settings (gear in the header)
+## Settings (link with a gear at the start of the footer, which always sits at the very bottom of the screen: `body` is a flex column, `.pfill` takes the free height, `--fullh` = window height in page px)
 - `settings` = `{theme:'light'|'dark'|'system', lang:'en'|'ru', ticker:bool, tabs:{<tab>:false}}`, synced in `settings/ui` and cached in `localStorage` `tb-settings`; a tiny script in `<head>` sets `html.th-dark/th-light` before the first paint.
 - Hidden tabs: `tabOn(k)`; a hidden tab keeps its data, at least one tab stays on. `setTab` falls back to the first visible tab.
 - The quote strip can be dragged (pointer events; let go and the animation plays on). Turning it off stops a running quote.

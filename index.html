@@ -697,6 +697,14 @@ body:not(.mood-evening) #achView .fempty{color:var(--muted)}
 body.mood-evening .dsub-tabs button[aria-pressed=true]{background:#fff;color:#1c1c1e}
 body.mood-evening .dpanel.sun{background:linear-gradient(175deg,#2b2452 0%,#4b2f5f 52%,#6e3d55 100%);color:#fff0e4;border-color:rgba(255,255,255,.14)}
 body.mood-evening .dpanel.sun .cloud{background:rgba(255,220,235,.16)}
+/* the footer (Settings · account · export) and the db note sit at the very bottom of the screen on every tab, even on short pages.
+   --fullh = the window height in page pixels (the page is scaled to .78 on phones, so 100vh isn't reliable there) */
+body{display:flex;flex-direction:column;min-height:var(--fullh,100vh)}
+body>.pfill{flex:1 0 0;min-height:0}  /* takes all the free height, so nothing else stretches */
+#dbNote{padding-bottom:10px}
+#acct{padding-bottom:12px}
+@media(max-width:600px){#acct{padding-right:110px!important}}
+.sbset{display:inline-flex!important;align-items:center;gap:4px}.sbset svg{flex:none}
 /* quote strip: draggable */
 .ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
 @media(max-width:600px){
@@ -849,7 +857,7 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 </style>
 <style id="qfab-css">
 /* Quick add: one floating mic button in the bottom-right corner (all tabs except Focus) + a "?" with the voice cheat sheet */
-body{padding-bottom:92px}
+body{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .qfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;width:52px;height:52px;border-radius:50%;border:0;padding:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0a84ff,#bf5af2);
   box-shadow:0 10px 28px rgba(94,92,230,.42),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
@@ -910,7 +918,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
 <header><div class="row">
   <div><h1 id="htitle">My tasks</h1>
     <div class="sub"><p id="tagline">Main focus: top-management meeting on December 7</p><span class="count" id="count"></span></div></div>
-  <div class="hright"><div class="stats" id="stats"></div><button type="button" class="hgear" id="setB" aria-label="Settings" title="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
+  <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
 <div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><button class="tab" role="tab" data-tab="feed">Feed</button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
@@ -934,6 +942,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <div id="shopList"></div>
 </section>
 <section id="feedView" aria-label="Feed"></section>
+<div class="pfill" aria-hidden="true"></div>
 <p class="note" id="dbNote">Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.</p>
 <p class="note acct" id="acct"></p>
 <div class="login" id="login"><form class="lgcard" id="lgForm"><h2>My tasks</h2><p>Sign in to open your board</p><input id="lgMail" type="email" autocomplete="username" placeholder="Email" required><input id="lgPass" type="password" autocomplete="current-password" placeholder="Password" required><p class="lgmsg" id="lgMsg"></p><button class="btn" id="lgBtn" type="submit">Sign in</button><p class="lghint" id="lgHint" aria-live="polite"></p></form></div>
@@ -1065,6 +1074,7 @@ const firstTab=()=>TAB_ORDER.find(tabOn)||'focus';
 const darkUI=()=>settings.theme==='dark'||(settings.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
 function applyTheme(){const d=darkUI(),h=document.documentElement;h.classList.toggle('th-dark',d);h.classList.toggle('th-light',!d)}
 applyTheme();
+{const fh=()=>{const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;document.documentElement.style.setProperty('--fullh',Math.round(innerHeight/z)+'px')};fh();addEventListener('resize',fh);addEventListener('orientationchange',()=>setTimeout(fh,300))}
 /* ===== Interface language. The board is written in English; with Settings → Language → Русский every piece of interface text
    is swapped as it is drawn (a MutationObserver over the page). Only whole interface strings and known patterns change,
    so task titles, notes and names stay exactly as typed. Dates and plurals are formatted in code (LOC, ruN). ===== */
@@ -2463,7 +2473,7 @@ function setRender(){const seg=(k,opts)=>`<span class="seg" role="group" data-se
     <p class="shint">Auto follows the phone or computer appearance. A hidden tab keeps its data; switch it back on any time.</p></section>`}
 function setOpen(){setRender();$('#sveil').classList.add('open');$('#sveil').scrollTop=0}
 function setClose(){$('#sveil').classList.remove('open')}
-$('#setB').addEventListener('click',setOpen);
+document.addEventListener('click',e=>{if(e.target.closest('#setB'))setOpen()});
 $('#sDone').addEventListener('click',setClose);
 $('#sveil').addEventListener('click',e=>{if(e.target.id==='sveil'){setClose();return}
   const b=e.target.closest('[data-set] [data-v]');if(!b)return;const k=b.closest('[data-set]').dataset.set,v=b.dataset.v;if(settings[k]===v)return;
@@ -2745,7 +2755,7 @@ async function sbConnect(){
   sbUid=session.user.id;
   if(sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(session.access_token);
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')location.reload();if(s&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(s.access_token)});
-  $('#acct').innerHTML=`${esc(session.user.email||'')} · <button type="button" id="sbOut">Sign out</button> · <button type="button" id="sbExp">Export data</button> · <label class="imp">Import data<input type="file" id="sbImp" accept="application/json,.json"></label>`;
+  $('#acct').innerHTML=`<button type="button" id="setB" class="sbset"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button> · ${esc(session.user.email||'')} · <button type="button" id="sbOut">Sign out</button> · <button type="button" id="sbExp">Export data</button> · <label class="imp">Import data<input type="file" id="sbImp" accept="application/json,.json"></label>`;
   return {client:sb,uid:sbUid}}
 function loginFlow(){return new Promise(res=>{const v=$('#login');v.classList.add('open');setTimeout(()=>$('#lgMail').focus(),50);
   $('#lgForm').onsubmit=async e=>{e.preventDefault();const b=$('#lgBtn'),hint=$('#lgHint');if(b.disabled)return;
