@@ -996,7 +996,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
     </div>
   </div>
 </form></div>
-<div class="veil" id="vveil"><form class="dlg" id="vform">
+<div class="veil" id="vveil"><form class="dlg" id="vform" novalidate>
   <div class="dhead"><h2 id="vTitle">Vacancy</h2><div class="dhb"><button type="button" class="btn danger" id="vDel">Delete</button><button type="button" class="btn ghost" id="vCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
   <div class="two">
     <label class="f">Company<input id="vCo" autocomplete="off"></label>
@@ -1032,7 +1032,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <h2 id="confT"></h2><p id="confM"></p>
   <div class="confb"><button type="button" class="btn ghost" id="confNo">Cancel</button><button type="button" class="btn danger" id="confYes">Delete</button></div>
 </div></div>
-<div class="veil" id="cveil"><form class="dlg" id="cform">
+<div class="veil" id="cveil"><form class="dlg" id="cform" novalidate>
   <div class="dhead"><h2 id="cTitle">Company</h2><div class="dhb"><button type="button" class="btn danger" id="cDel">Delete</button><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
   <div class="two">
     <label class="f">Company<input id="cNm" autocomplete="off"></label>
@@ -1777,9 +1777,11 @@ $('#vform').addEventListener('submit',saveVac);
 for(const id of ['fDue','vApp','vNd','cChk']){const el=$('#'+id),w=document.createElement('span'),x=document.createElement('button');
   w.className='dw';w.dataset.ph='No date';x.type='button';x.className='dwx';x.textContent='×';x.title='Clear date';x.setAttribute('aria-label','Clear date');
   el.replaceWith(w);w.append(el,x);
-  const base=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),upd=()=>w.classList.toggle('nodate',!base.get.call(el));
+  const base=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),upd=()=>{const part=el.validity.badInput;w.classList.toggle('nodate',!base.get.call(el)&&!part)};
   Object.defineProperty(el,'value',{configurable:true,get(){return base.get.call(el)},set(v){base.set.call(el,v);upd()}});
-  el.addEventListener('input',upd);el.addEventListener('change',upd);upd();
+  /* a half-erased date (only the year left) reads as empty but makes the browser block Save: on leaving the field it is cleared for good */
+  for(const ev of ['input','change','keyup'])el.addEventListener(ev,upd);upd();
+  el.addEventListener('blur',()=>{if(el.validity.badInput)el.value='';upd()});
   x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();el.value='';el.blur();el.dispatchEvent(new Event('change',{bubbles:true}))})}
 $('#vCancel').addEventListener('click',closeVac);
 $('#vDel').addEventListener('click',delVac);
