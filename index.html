@@ -715,6 +715,8 @@ html,body{overscroll-behavior-y:none}  /* takes all the free height, so nothing 
 #htitle,#tagline{width:fit-content;max-width:100%;background:linear-gradient(90deg,light-dark(#0a6fe8,#5eb0ff),light-dark(#a63fe0,#d58cff) 50%,light-dark(#0a6fe8,#5eb0ff));background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent!important;animation:clkShine 6s linear infinite}
 @media(prefers-reduced-motion:reduce){#htitle,#tagline{animation:none}}
+/* header counters: the number is always at the left edge, the status name is centred in the rest */
+header .stat{display:flex;align-items:baseline}header .stat b{flex:none}header .stat>span{flex:1;text-align:center}
 /* quote strip: draggable */
 .ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
 @media(max-width:600px){
@@ -1886,7 +1888,7 @@ function render(){
   $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements',feed:'Feed'}[tab]||'My tasks';
   $('#tagline').textContent=tab==='feed'?'Notes and thoughts':tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
-  $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b>open</span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b>in progress</span><span class="stat mute"><b>${open.filter(t=>openBlockers(t).length).length}</b>blocked</span><span class="stat bad"><b>${leaf.filter(overdue).length}</b>overdue</span>`;
+  $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b><span>open</span></span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b><span>in progress</span></span><span class="stat mute"><b>${open.filter(t=>openBlockers(t).length).length}</b><span>blocked</span></span><span class="stat bad"><b>${leaf.filter(overdue).length}</b><span>overdue</span></span>`;
   const areas=[...new Set(inTab.map(t=>t.area).filter(Boolean))];
   if(area&&!areas.includes(area))area=null;
   $('#chips').innerHTML=`<button class="chip area" data-a="" aria-pressed="${!area}">All</button>`+areas.map(a=>`<button class="chip area" data-a="${esc(a)}" aria-pressed="${area===a}">${esc(a)}</button>`).join('');
