@@ -867,7 +867,8 @@ header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
 </style>
 <style id="qfab-css">
 /* Quick add: one floating mic button in the bottom-right corner (all tabs except Focus) + a "?" with the voice cheat sheet */
-body{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(8px + env(safe-area-inset-bottom) + var(--stroom,0px));transition:padding-bottom .25s ease}
+#qFab,#qHelpB{translate:0 calc(-1*var(--stroom,0px))} /* step up above the status bar too */
 .qfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;width:52px;height:52px;border-radius:50%;border:0;padding:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0a84ff,#bf5af2);
   box-shadow:0 10px 28px rgba(94,92,230,.42),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
@@ -1258,6 +1259,13 @@ let stMsg=null,stWarn=false,syMsg='',syCls='';
 const statusIs=m=>(stMsg??$('#status').textContent)===m;
 const paintStatus=()=>{const el=$('#status');if(stMsg===null)stMsg=el.textContent;const m=[stMsg,syMsg].filter(Boolean).join(' · ');
   el.textContent=m;el.className='status'+(stWarn?' warn':syMsg&&syCls?' '+syCls:'');el.style.display=m?'':'none'};
+/* while the status bar is on screen the page gets taller by its height, so the bar sits below the footer and never covers it;
+   someone already at the bottom stays at the bottom, a reader mid-page isn't moved */
+let stRoom=0;
+function statusRoom(){const el=$('#status'),h=el&&el.textContent&&el.offsetHeight?el.offsetHeight+14:0;if(h===stRoom)return;const grow=h>stRoom,R=document.documentElement;stRoom=h;
+  const end=scrollY>0&&scrollY+innerHeight>=R.scrollHeight-4;R.style.setProperty('--stroom',h+'px');
+  if(grow&&end){const t0=performance.now(),go=()=>{scrollTo(0,R.scrollHeight);if(performance.now()-t0<320)requestAnimationFrame(go)};go()}}
+{const el=$('#status');if(el){new MutationObserver(statusRoom).observe(el,{childList:true,characterData:true,subtree:true,attributes:true});addEventListener('resize',statusRoom);statusRoom()}}
 const setStatus=(m,warn)=>{stMsg=m||'';stWarn=!!warn;paintStatus()};
 const setSync=(m,cls,why)=>{syMsg=m||'';syCls=cls||'';window.__syncWhy=why||'';paintStatus()};
 const clean=t=>({id:t.id,title:t.title,desc:t.desc||'',descImgs:t.descImgs||[],area:t.area||'',who:t.who||'',status:t.status,pri:t.pri,due:t.due||'',tags:t.tags||[],blockedBy:t.blockedBy||[],forder:+t.forder||0,focus:!!t.focus,doneAt:t.status==='done'?(t.doneAt||''):'',epic:!!t.epic,parent:t.epic?0:(+t.parent||0),space:['personal','job'].includes(t.space)?t.space:'work'});

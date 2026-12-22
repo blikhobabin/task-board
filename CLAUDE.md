@@ -80,3 +80,5 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 ## Russian interface
 - The UI is written in English. With `lang:'ru'` a MutationObserver swaps interface text as it is drawn: exact strings in `I18N`, dynamic ones in `I18N_RX` (with `ruN` plurals). Attributes too: placeholder, title, aria-label, data-ph. User content is never touched unless it exactly equals an interface string.
 - **Every new interface string needs a Russian entry in `I18N`** (or a pattern in `I18N_RX`). Dates use `LOC` ('ru-RU' / 'en-GB') instead of a fixed locale; Feed dates and "N days ago" are built in code. Changing the language reloads the page.
+- Body is a flex column: a new top-level block with `margin:auto` must be in the `body>:where(…){width:100%}` list, otherwise it shrinks and gets centred (header and ticker must not be there).
+- While the status bar (`#status`) is visible, `statusRoom()` sets `--stroom`: the page gets taller and the mic steps up, so the bar covers neither the footer nor the buttons.
