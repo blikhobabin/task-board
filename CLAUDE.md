@@ -10,7 +10,7 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 
 ## Storage
 - Table `public.docs(owner uuid, path text, col text generated, data jsonb, updated_at)`, PK `(owner, path)`, RLS: only the signed-in owner. Realtime publication on `docs`. One user in `auth.users` (Boris). Sign-up is off.
-- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `notes/<id>`, `vacancies/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `hhsync/state`.
+- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `notes/<id>`, `vacancies/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `hhsync/state`, `gym/<id>`.
 - To write data via SQL: `insert into public.docs(owner,path,data) values ((select id from auth.users limit 1),'tasks/92','{...}'::jsonb) on conflict (owner,path) do update set data=excluded.data, updated_at=now();` The open board updates by realtime.
 - Images: public bucket `images` (random names). Legacy image ids map to `img/<id>.<ext>` via `LEGACY_IMG`.
 - Startup: `vendor/supabase.js` (refreshed by the `Vendor supabase-js` GitHub Action; CDN is only a fallback) loads with `defer`. `makeStore(conn)` shows the copy saved on the device (`localStorage` `tb-cache-<uid>`, `tb-last-uid`) at once, then replaces it with fresh data; network calls retry on Safari "Load failed".
@@ -28,7 +28,7 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 - Balance forecast: start at `ov`, each next day minus `daily`, minus payments, plus `inc`. To extend the schedule, append rows (one per day is not required; missing days are filled).
 
 ## Tabs (order)
-Focus, Daily, Work, Calendar, Feed | Personal, Job Search (Tasks / Vacancy tracker / Company tracker), Shopping, Financial, Achievements. A thin separator between work and personal tabs.
+Focus, Daily, Work, Calendar, Feed | Personal, Job Search (Tasks / Vacancy tracker / Company tracker), Shopping, Financial, Gym, Achievements. A thin separator between work and personal tabs.
 
 ## Design the user likes
 - Apple-like "liquid glass": translucent blurred panels, rounded corners (header 26px, inner blocks concentric), soft gradients blue→purple (#0a84ff → #bf5af2) on primary buttons and accents.
@@ -84,3 +84,11 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - While the status bar (`#status`) is visible, `statusRoom()` sets `--stroom`: the page gets taller and the mic steps up, so the bar covers neither the footer nor the buttons.
 - iPhone home-screen app: iOS 26+ reports `innerHeight` ~59px short when the page isn't taller than the window (WebKit 301108/301994), leaving a bare strip at the bottom. `--fullh` therefore uses `screen.height` there; don't size anything by `innerHeight`/`100dvh`.
 - Outlines of cards, bars, tags, filters: `border:.5px solid var(--edge)` (thin white), no inset highlight line. Dashed borders only mean "empty / not yet" (add-tag button, locked achievements).
+
+## Gym
+- One doc per workout, `gym/<id>`: `day` chest/back/legs, `date`, `status` plan/active/done, `bw` (body weight), `note`, `started`/`finished` (ms), `from` (workout the plan was built from), `edited`, `demo`, `ex` [{id, name, `kind` main/base/acc, `unit` kg/pl (plates), `step`, `rest` (s), `warm` [{id,w,r,ok}], `sets` [{id, w, r = plan, aw, ar = actual (null = as planned), ok, at}], `rec` {c, fw, fr, …} = why the plan changed}].
+- Sample data has `demo:true` (ids `demo-…`, plans built from it inherit the flag). To clear: `delete from public.docs where path like 'gym/%' and data->>'demo'='true'`.
+- Finishing a workout builds the next plan for that day a week later (`gNext` → `gAdvance`, plain rules, no AI). Main/base: 10 → 8 → 6 → 4 reps with +`step` kg each time, then the cycle restarts half a step heavier. Finishers: +`step` in every set. A miss repeats the plan, under 3/4 of the volume = about 5% lighter, a second miss in a row = one rung back. When Claude changes a plan by SQL, set `edited:true`, otherwise correcting the source workout rebuilds it.
+- Texts of this tab are written in both languages in the code with `G(en, ru)`, not in `I18N`.
+- `renderGym()` does not redraw while a field is focused or a finger is down (`gDirty`), otherwise clicks and the phone keyboard are lost; actions call `renderGym(true)`.
+- Rest timer `#gRest`: end time in `localStorage` `tb-gym-rest`, screen kept awake while it runs. Progress: weight and reps on one axis, estimated max (Epley) on the same axis, body weight in a separate strip below (never a second axis).

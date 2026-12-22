@@ -770,6 +770,141 @@ body .clockbox .tdate{opacity:1}
 .ndlg #nText{display:block;width:100%;box-sizing:border-box;min-height:40vh;border:0;background:transparent;resize:none;padding:0;font:inherit;font-size:16px;line-height:1.55;color:var(--ink);outline:none;overflow:hidden}
 .ndlg #nText:focus-visible{outline:none}
 </style>
+<style id="gym-css">
+/* Gym tab: plan and log of the current workout, history, progress */
+#gymView{display:none;max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 40px}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
+.gbar .seg,.gsub .seg{background:var(--glass);border:.5px solid var(--edge)}
+.gbar .seg button{height:32px;padding:0 14px;font-size:13px}
+.gbar .seg button[aria-pressed=true],.gsub .seg button[aria-pressed=true]{background:var(--fade);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.3)}
+.gdemo{margin-left:auto;font-size:12px;color:light-dark(#8a5300,#ffc46b);background:rgba(255,159,10,.14);border-radius:999px;padding:5px 12px}
+.gcard{background:var(--glass2);border:.5px solid var(--edge);border-radius:20px;padding:16px 18px}
+.gcard h3,.gside h3{margin:0;font-size:15px;font-weight:650;line-height:1.3}
+.gmut{color:var(--muted);font-size:12.5px}
+.gdot{flex:none;display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gc)}
+/* the three workouts of the week */
+.gdays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.gday{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 16px;border-radius:18px;background:var(--glass);border:.5px solid var(--edge);color:var(--ink);transition:background .15s}
+.gday:hover{background:var(--glass2)}
+.gday b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650}
+.gday b small{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
+.gday span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gday[aria-pressed=true]{background:var(--glass2);box-shadow:0 0 0 2px light-dark(rgba(94,92,230,.55),rgba(150,140,255,.7))}
+.gday.none{border-style:dashed;border-width:1px;border-color:light-dark(rgba(60,60,90,.22),rgba(255,255,255,.2));background:transparent}
+.gmain{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.gside{display:grid;gap:14px}
+.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px;padding:12px 18px}
+.ghead h2{margin:0;font-size:19px;font-weight:700;display:flex;align-items:center;gap:9px}
+.ghead .gbw{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;color:var(--muted)}
+.gbw input{width:72px;height:36px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fbfcfd,#23242e);text-align:center;font-size:15px;color:var(--ink)}.gbw input::placeholder{color:var(--muted);opacity:.55}
+.ghead .btn{height:36px;padding-top:0;padding-bottom:0}
+.gprog{flex:1 0 100%;height:4px;border-radius:9px;background:var(--line);overflow:hidden}.gprog i{display:block;height:100%;border-radius:9px;background:var(--fade);transition:width .3s}
+.gexs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.gex.main{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.gex.main .gexh{grid-column:1/-1}
+.gexh{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:0 0 10px}
+.gexh h3{flex:1 1 auto}.gex.main h3{font-size:17px}
+.gkind{font-size:11px;font-weight:600;color:var(--muted);padding:2px 8px;border-radius:999px;background:var(--line)}
+.gkind.main{background:var(--fade);color:#fff}
+.gexp{flex:1 0 100%;font-size:13px;color:var(--muted)}
+.gexp b{color:var(--ink);font-weight:600}
+.glab{margin:0 0 6px;font-size:11.5px;color:var(--muted)}
+.gwarm{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.gwarm button{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:12.5px;color:var(--ink)}
+.gwarm button[aria-pressed=true]{background:rgba(52,199,89,.16);border-color:transparent;color:light-dark(#1d7a38,#7fe39b)}
+.gset{display:grid;grid-template-columns:16px minmax(0,1.25fr) minmax(0,1fr) 40px;gap:8px;align-items:center;padding:5px 0}
+.gset>em{font-style:normal;font-size:13px;color:var(--muted);text-align:center}
+.gstep{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;height:40px;border-radius:13px;background:light-dark(rgba(118,118,128,.1),rgba(118,118,128,.22))}
+.gstep button{height:40px;border:0;background:transparent;font-size:19px;line-height:1;color:var(--muted);padding:0;border-radius:13px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.gstep button:hover{color:var(--ink)}
+.gstep label{display:flex;align-items:baseline;justify-content:center;gap:3px;font-size:11px;color:var(--muted)}
+.gstep input{width:42px;max-width:64px;border:0;background:transparent;text-align:right;font-size:16px;font-weight:600;padding:0;color:var(--muted);outline:none}
+.gstep:focus-within{box-shadow:0 0 0 2px rgba(10,132,255,.45)}
+.gset.ok .gstep input{color:var(--ink)}
+.gok{width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid light-dark(rgba(60,60,90,.25),rgba(255,255,255,.28));background:transparent;color:transparent;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.gok:hover{color:var(--muted)}
+.gset.ok .gok{border-color:transparent;background:#34c759;color:#fff}
+.gset.ok.miss .gok{background:#ff9f0a}
+.gdiff{grid-column:2/-1;font-size:12px;color:var(--muted);margin:-3px 0 2px 2px}
+.gset.miss .gdiff{color:light-dark(#8a5300,#ffc46b)}
+.gladder{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.gladder span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.gladder span.on{background:light-dark(rgba(94,92,230,.12),rgba(150,140,255,.2));border-color:transparent;color:var(--ink);font-weight:600}
+.gnote{grid-column:1/-1}
+.gnote textarea{display:block;width:100%;min-height:44px;border:0;background:transparent;resize:vertical;font-size:14px;line-height:1.45;outline:none;padding:0;color:var(--ink)}
+/* recommendations */
+.grec{display:grid;gap:12px;margin:12px 0 0;padding:0;list-style:none}
+.grec li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 10px}
+.grec i{grid-row:1/4;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;background:var(--line);color:var(--muted)}
+.grec .up i{background:rgba(52,199,89,.18);color:light-dark(#1d7a38,#7fe39b)}.grec .down i{background:rgba(255,159,10,.18);color:light-dark(#8a5300,#ffc46b)}
+.grec b{font-size:13.5px;font-weight:600}.grec span{font-size:13px}.grec s{text-decoration:none;white-space:nowrap}.grec small{font-size:12.5px;line-height:1.4;color:var(--muted)}
+.gweeks{display:flex;gap:8px;margin:14px 0 0}
+.gweeks div{flex:1;display:grid;gap:4px;text-align:center;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.gweeks div{grid-template-columns:minmax(0,1fr)}.gweeks span{display:flex;justify-content:center}
+.gweeks u{height:12px;border-radius:5px;background:var(--line);text-decoration:none}.gweeks u.on{background:var(--gc)}
+.gweeks div.now{color:var(--ink);font-weight:600}
+.gleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:12px;color:var(--muted)}.gleg span{display:inline-flex;align-items:center;gap:6px}
+/* history */
+.ghist{display:grid;gap:10px}
+.ghi{padding:0;overflow:hidden}
+.ghb{display:grid;grid-template-columns:170px minmax(0,1fr) 110px 90px 80px 16px;gap:14px;align-items:center;width:100%;padding:14px 18px;border:0;background:transparent;text-align:left;color:var(--ink)}
+.ghb b{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:650}.ghb b small{font-size:12.5px;font-weight:400;color:var(--muted)}
+.ghb .l{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ghb .m{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.ghb .m.part{color:light-dark(#8a5300,#ffc46b)}
+.ghb svg{color:var(--muted);transition:transform .2s}.ghi.open .ghb svg{transform:rotate(90deg)}
+.ghd{padding:4px 18px 18px;border-top:1px solid var(--line)}
+.ghg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px 28px;margin:14px 0 0}
+.ghg h4{margin:0 0 2px;font-size:14px;font-weight:650}
+.gt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}
+.gt th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;padding:4px 8px 4px 0}.gt td{padding:5px 8px 5px 0;border-top:1px solid var(--line)}
+.gt .bad{color:light-dark(#8a5300,#ffc46b)}
+.ghf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.ghf p{flex:1 1 200px;margin:0;font-size:13px;color:var(--muted);white-space:pre-wrap}
+.ghf .btn{height:34px}
+/* progress */
+.gkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.gkpi{padding:12px 16px;border-radius:18px;text-align:center}.gkpi b{display:block;font-size:22px;font-weight:700;line-height:1.2}.gkpi span{font-size:12px;color:var(--muted)}
+.gch{position:relative;margin:0 0 14px}
+.gchh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 8px}.gchh h3{margin-right:auto}
+.gtog{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;height:32px}
+.gtog input{appearance:none;-webkit-appearance:none;width:30px;height:18px;margin:0;border-radius:99px;background:light-dark(rgba(120,120,128,.24),rgba(120,120,128,.4));position:relative;cursor:pointer;transition:background .2s}
+.gtog input::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.gtog input:checked{background:var(--tc,#0a84ff)}.gtog input:checked::after{transform:translateX(12px)}
+.gch svg{display:block;width:100%;overflow:visible}
+.gtogs{display:inline-flex;gap:16px}
+.gch text.v{paint-order:stroke;stroke:light-dark(rgba(255,255,255,.95),#2a2a40);stroke-width:4px;stroke-linejoin:round}
+.gch text{font-size:11.5px;fill:var(--muted)}.gch text.v{font-size:12.5px;font-weight:650;fill:var(--ink)}
+.gtip{position:absolute;pointer-events:none;z-index:2;min-width:150px;padding:9px 12px;border-radius:13px;background:light-dark(#fff,#2a2b37);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.14);font-size:12.5px;line-height:1.5;display:none}
+.gtip b{display:block}
+.gtab{overflow-x:auto}
+/* edit dialog */
+.gdlg{width:min(760px,100%)}
+.gee{border:1px solid var(--line);border-radius:18px;padding:12px 14px 2px;margin:0 0 12px}
+.geh{display:flex;gap:8px;align-items:end;margin:0 0 2px}.geh .f{flex:1}
+.gib{flex:none;width:36px;height:40px;margin-bottom:12px;border:0;border-radius:12px;background:light-dark(rgba(118,118,128,.1),rgba(118,118,128,.24));color:var(--muted);font-size:16px;padding:0}.gib:hover{color:var(--ink)}.gib:disabled{opacity:.35}
+.geg{display:grid;grid-template-columns:1.35fr .6fr 1.1fr .9fr .6fr .7fr .8fr;gap:0 8px}
+.gee .f{font-size:12.5px}
+.gdone .grec{gap:14px}
+/* rest timer */
+.grest{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);translate:0 calc(-1*var(--stroom,0px));z-index:9;display:none;align-items:center;gap:12px;width:min(400px,calc(100vw - 32px));padding:8px 10px 8px 18px;border-radius:999px;overflow:hidden;
+  background:light-dark(rgba(255,255,255,.92),rgba(38,39,52,.94));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:.5px solid var(--edge);box-shadow:0 12px 34px rgba(40,40,90,.24)}
+.grest.on{display:flex}
+.grest i{position:absolute;left:0;bottom:0;height:3px;background:var(--fade)}
+.grest b{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;min-width:62px}
+.grest span{flex:1;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grest button{height:36px;border:0;border-radius:999px;padding:0 13px;font-size:13px;background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.28));color:var(--ink)}
+.grest.over b{color:light-dark(#1d7a38,#7fe39b)}
+@media(max-width:1180px){.gmain{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.gex.main .gpre{order:-1;margin-bottom:14px}.gex.main .gexh{order:-2}.gex.main,.gexs{grid-template-columns:minmax(0,1fr)}.gkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ghb{grid-template-columns:minmax(0,1fr) auto 16px;gap:4px 12px}.ghb .l{grid-column:1;grid-row:2}.ghb .h2{display:none}.ghb svg{grid-column:3;grid-row:1/3}.ghb .m.s{grid-column:2;grid-row:1/3}}
+@media(max-width:600px){#gymView{padding-left:20px!important;padding-right:20px!important}
+  .gdays{gap:8px}.gday{padding:10px 12px}.gday b{font-size:14px;gap:6px}.gday b small{display:none}
+  .ghead .gbw{margin-left:0;order:3}.ghead .gacts{margin-left:auto}.gcard{padding:14px 16px}.ghi{padding:0}
+  .gset{grid-template-columns:16px minmax(0,1.2fr) minmax(0,1fr) 48px}.gstep,.gstep button{height:46px}.gstep{grid-template-columns:42px minmax(0,1fr) 42px}.gok{width:46px;height:46px}.gwarm button{height:38px;padding:0 14px;font-size:14px}.gstep input{font-size:18px}
+  .gsub .seg,.gbar .seg{order:0}.gdemo{margin-left:auto}.ghg{grid-template-columns:minmax(0,1fr)}
+  .geg{grid-template-columns:repeat(4,minmax(0,1fr))}.geg .f:first-child{grid-column:span 2}
+  .grest{bottom:calc(84px + env(safe-area-inset-bottom))}}
+.gacts{display:flex;gap:8px}
+@media(prefers-reduced-motion:reduce){.gprog i,.ghb svg{transition:none}}
+</style>
 <style id="mobile">
 /* Phone layout only: nothing here applies above 600px */
 @media(max-width:600px){
@@ -949,7 +1084,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
-<div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><button class="tab" role="tab" data-tab="feed">Feed</button><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
+<div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><button class="tab" role="tab" data-tab="feed">Feed</button><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="gym">Gym</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
 <div class="tabrow toolrow">
   <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn" id="add">+ New task</button></div></div>
 <div class="jobsub" id="jobSub" style="display:none"></div>
@@ -970,6 +1105,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <div id="shopList"></div>
 </section>
 <section id="feedView" aria-label="Feed"></section>
+<section id="gymView" aria-label="Gym"></section>
 <div class="pfill" aria-hidden="true"></div>
 <p class="note" id="dbNote">Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.</p>
 <p class="note acct" id="acct"></p>
@@ -1025,6 +1161,15 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <label class="f">Notes<textarea id="vNotes"></textarea></label>
   <p class="cmmsg" id="vMsg" style="color:var(--red);margin:0 0 6px"></p>
 </form></div>
+<div class="veil" id="gveil"><form class="dlg gdlg" id="gform" novalidate>
+  <div class="dhead"><h2 id="gTitle">Edit plan</h2><div class="dhb"><button type="button" class="btn danger" id="gDel">Delete</button><button type="button" class="btn ghost" id="gCancel">Cancel</button><button class="btn" type="submit">Save</button></div></div>
+  <div id="gBody"></div>
+</form></div>
+<div class="veil" id="gdveil"><div class="dlg gdone" role="dialog" aria-labelledby="gdTitle">
+  <div class="dhead"><h2 id="gdTitle"></h2><div class="dhb"><button type="button" class="btn ghost" id="gdEdit">Edit plan</button><button type="button" class="btn" id="gdOk">OK</button></div></div>
+  <div id="gdBody"></div>
+</div></div>
+<div class="grest" id="gRest" role="timer"><b id="grT"></b><span id="grL"></span><button type="button" id="grP">+30 s</button><button type="button" id="grX">Skip</button><i id="grB"></i></div>
 <div class="veil" id="qveil"><form class="dlg qdlg" id="qform">
   <div class="dhead"><h2>Quick add</h2><div class="dhb"><button type="button" class="btn ghost" id="qEdit">Edit details</button><button type="button" class="btn ghost" id="qCancel">Cancel</button><button class="btn" type="submit" id="qGo">Create</button></div></div>
   <div class="qin"><textarea id="qText" rows="3" placeholder="работа, парсинг, проверить выгрузку, до пятницы, срочно" aria-label="Task phrase" autocomplete="off"></textarea><button type="button" class="qmic" id="qMic" aria-label="Dictate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
@@ -1086,13 +1231,13 @@ const KEY=t=>{if(!t)return'';if(!keyMap.has(t.id))buildKeys();return keyMap.get(
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=new Date();today.setHours(0,0,0,0);
 const BIG=new Date('2026-12-07T00:00');
-const TABS=['daily','work','personal','job','focus','calendar','shop','fin','ach','feed'];
+const TABS=['daily','work','personal','job','focus','calendar','shop','fin','ach','feed','gym'];
 let achs=[],achType='work',achOpen=false;
 let calSpace='all',calDrag=null;
 let shop=[];
 /* ===== Settings (gear in the header): theme, language, quote strip, which tabs are shown.
    Synced in settings/ui so the laptop and the phone match; a copy in localStorage applies them instantly at start. ===== */
-const TAB_ORDER=['focus','daily','work','calendar','feed','personal','job','shop','fin','ach'];
+const TAB_ORDER=['focus','daily','work','calendar','feed','personal','job','shop','fin','gym','ach'];
 const SET_DEF={theme:'light',lang:'en',ticker:true,tabs:{}};
 const setNorm=v=>{v=v&&typeof v==='object'?v:{};const t={};for(const k of TAB_ORDER)if(v.tabs&&v.tabs[k]===false)t[k]=false;
   return {theme:['light','dark','system'].includes(v.theme)?v.theme:SET_DEF.theme,lang:v.lang==='ru'?'ru':'en',ticker:v.ticker!==false,tabs:t}};
@@ -1117,7 +1262,7 @@ const LOC=RU?'ru-RU':'en-GB';
 const ruN=(n,a,b,c)=>{n=Math.abs(n)%100;const d=n%10;return n>10&&n<20?c:d>1&&d<5?b:d===1?a:c};
 const I18N={
 'My tasks':'Мои задачи','Focus':'Фокус','Daily':'День','Work':'Работа','Calendar':'Календарь','Feed':'Лента','Personal':'Личное','Job Search':'Поиск работы',
-'Shopping':'Покупки','Financial':'Финансы','Achievements':'Ачивки','Settings':'Настройки',
+'Shopping':'Покупки','Financial':'Финансы','Achievements':'Ачивки','Gym':'Зал','Plan, log and progress':'План, запись и прогресс','Settings':'Настройки',
 'What matters right now':'Что важно прямо сейчас','Morning and evening digest':'Утро и вечер','Current work at X5 Digital':'Работа в X5 Digital','Details. Paste or drop screenshots right into the text.':'Подробности. Скриншоты можно вставить или перетащить прямо в текст.',
 'Due dates: this week and the next two':'Сроки: эта неделя и две следующие','Notes and thoughts':'Заметки и мысли','Health and personal growth':'Здоровье и личный рост',
 'Resume and applications':'Резюме и отклики','Shopping list':'Список покупок','Loan payments, income and balance forecast':'Платежи по кредитам, доходы и прогноз баланса',
@@ -1889,13 +2034,13 @@ function render(){
   const days=Math.round((BIG-today)/864e5);
   $('#count').innerHTML=days>0?`<b>${days}</b> ${days===1?'day':'days'} to the meeting`:(days===0?'Meeting is <b>today</b>':'Meeting is over');
   const match=t=>(!area||t.area===area)&&(!q||(t.title+' '+t.desc+' '+(t.tags||[]).join(' ')+' '+t.area+' '+KEY(t)).toLowerCase().includes(q));
-  const isA=tab==='ach'||tab==='fin'||tab==='feed';
+  const isA=tab==='ach'||tab==='fin'||tab==='feed'||tab==='gym';
   const isD=tab==='daily';const dk=darkUI();document.body.classList.toggle('mood-morning',!dk&&isD&&daySub==='morning');document.body.classList.toggle('mood-evening',dk);
   {/* the strip behind the clock / battery takes the tab's background colour */const tc=$('#themeColor'),c=getComputedStyle(document.documentElement).backgroundColor;if(tc&&c&&tc.content!==c)tc.content=c}const isC=tab==='calendar'||isD||isA;const isF=tab==='focus',isS=tab==='shop'||isC;
   $('#nDaily').textContent=renderDaily()||'';$('#dailyView').style.display=isD?'block':'none';
   const inTab=isF||isS?tasks:tasks.filter(t=>spaceOf(t)===tab);
-  $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFeed();$('#feedView').style.display=tab==='feed'?'block':'none';renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
-  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS||isF?'none':'';$('#dbNote').style.display=isF||tab==='feed'?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||tab==='focus'||isA?'none':'';
+  $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFeed();$('#feedView').style.display=tab==='feed'?'block':'none';$('#gymView').style.display=tab==='gym'?'block':'none';renderGym();renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
+  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS||isF?'none':'';$('#dbNote').style.display=isF||tab==='feed'||tab==='gym'?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||tab==='focus'||isA?'none':'';
   $('#nFocus').textContent=renderFocus();
   const isV=tab==='job'&&jobSub==='vac',isCo=tab==='job'&&jobSub==='co';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';renderCo();$('#coView').style.display=isCo?'block':'none';
   $('#focusView').style.display=isF?'block':'none';$('#board').style.display=isF||isS?'none':'';document.querySelector('.bar').style.display=isF||isS?'none':'';$('#q').style.display=isF||isS?'none':'';
@@ -1914,8 +2059,8 @@ function render(){
   let sl=Math.max(...bs.filter(b=>b<=want+1));if(aR>sl+cw){const nx=bs.filter(b=>b>sl).sort((a,b)=>a-b).find(b=>aR<=b+cw);if(nx!=null)sl=nx}
   /* at the far end allow a little extra room so the first visible tab is still whole */
   tb.style.paddingRight=sl>mx?(4+sl-mx)+'px':'';tb.scrollLeft=sl}}}
-  $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements',feed:'Feed'}[tab]||'My tasks';
-  $('#tagline').textContent=tab==='feed'?'Notes and thoughts':tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
+  $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements',feed:'Feed',gym:'Gym'}[tab]||'My tasks';
+  $('#tagline').textContent=tab==='gym'?'Plan, log and progress':tab==='feed'?'Notes and thoughts':tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
   $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b><span>open</span></span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b><span>in progress</span></span><span class="stat mute"><b>${open.filter(t=>openBlockers(t).length).length}</b><span>blocked</span></span><span class="stat bad"><b>${leaf.filter(overdue).length}</b><span>overdue</span></span>`;
   const areas=[...new Set(inTab.map(t=>t.area).filter(Boolean))];
@@ -2944,6 +3089,316 @@ addEventListener('focus',newDayCheck);
       await sleep(400);finish(ok)})()}
 })();
 
+/* ===== Gym =====
+   One doc per workout: gym/<id> = {id, day chest|back|legs, date, status plan|active|done, bw (body weight), note, started, finished (ms),
+   from (id of the workout the plan was built from), edited (plan changed by hand), demo,
+   ex:[{id, name, kind main|base|acc, unit kg|pl, step, rest (s), warm:[{id,w,r,ok}], sets:[{id,w,r (plan), aw,ar (actual, null = as planned), ok, at (ms)}],
+        rec:{c (reason code), fw, fr (weights and reps done last time), …}}]}.
+   Finishing a workout builds the next plan for the same day (gNext), a week later. The rules live in gAdvance, no AI. */
+const G=(en,ru)=>RU?ru:en;
+const GD={chest:{n:G('Chest','Грудь'),c:'#0a84ff'},back:{n:G('Back','Спина'),c:'#e8710a'},legs:{n:G('Legs','Ноги'),c:'#bf5af2'}};
+const GK={main:G('Main','Главное'),base:G('Base','Базовое'),acc:G('Finisher','Добивка')};
+const GU={kg:G('kg','кг'),pl:G('plates','пл.')};
+const G_LADDER=[10,8,6,4];
+/* starting point when there is no history for a day; weights are deliberately light, to be edited */
+const G_TPL={chest:[['Жим лёжа','main','kg',5,50],['Жим вверх','base','kg',2.5,30],['Жим на наклонной','base','kg',2.5,40],['Бабочка','acc','pl',1,4],['Разгибание на трицепс','acc','pl',1,3]],
+  back:[['Становая тяга','main','kg',5,70],['Тяга штанги в наклоне','base','kg',2.5,40],['Тяга верхнего блока','base','kg',2.5,45],['Тяга к лицу','acc','pl',1,3],['Сгибание на бицепс','acc','pl',1,3]],
+  legs:[['Присед','main','kg',5,60],['Жим ногами','base','kg',10,100],['Разгибание ног','acc','pl',1,4],['Сгибание ног','acc','pl',1,3]]};
+let gymW=[],gymReady=false,gSel='',gEdit=null,gOpen='',gFix='',gPress=false,gDirty=false,gHF='all';
+let gSub=(()=>{try{const v=localStorage.getItem('tb-gym-view');return ['plan','hist','prog'].includes(v)?v:'plan'}catch(e){return 'plan'}})();
+let gP=(()=>{try{return Object.assign({ex:'',max:true,bw:false,per:'all'},JSON.parse(localStorage.getItem('tb-gym-prog')||'{}'))}catch(e){return {ex:'',max:true,bw:false,per:'all'}}})();
+const gId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const gN=v=>{const s=String(v??'').replace(/\s/g,'').replace(',','.');if(!s)return null;const n=parseFloat(s);return isFinite(n)&&n>=0?Math.round(n*100)/100:null};
+const gF=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
+const gBig=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
+const gT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const gIW=v=>(Math.max(1,String(v).length)*.62+.12).toFixed(2)+'em'; /* the number and its unit stay centred together */
+const gKey=s=>String(s||'').trim().toLowerCase();
+const gPlus=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
+const gWk=d=>gPlus(d,-((new Date(d+'T12:00').getDay()+6)%7)); /* Monday of the week */
+const gDay=d=>{const n=Math.round((new Date(d+'T00:00')-new Date(TODAY+'T00:00'))/864e5);return n===0?G('Today','Сегодня'):n===1?G('Tomorrow','Завтра'):new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})};
+const gAW=s=>s.aw??s.w,gAR=s=>s.ar??s.r;
+const gSame=a=>a.every(x=>x===a[0]);
+const gHit=s=>s.ok&&gAW(s)>=s.w&&gAR(s)>=s.r;
+const gDone=()=>gymW.filter(w=>w.status==='done').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.finished||0)-(b.finished||0));
+const gGet=id=>gymW.find(w=>w.id===id);
+const gUp=day=>gymW.filter(w=>w.day===day&&w.status!=='done').sort((a,b)=>(b.status==='active')-(a.status==='active')||(a.date<b.date?-1:1))[0];
+const gMain=w=>w.ex.find(x=>x.kind==='main')||w.ex[0];
+/* «70 × 10» if all sets are alike, «6 / 7 / 8 × 10» if not */
+const gSetsTxt=(sets,W,R,u)=>{const U=u===''?'':' '+(GU[u]||GU.kg);const ws=sets.map(W),rs=sets.map(R);return `${gSame(ws)?gF(ws[0]):ws.map(gF).join(' / ')}${U} × ${gSame(rs)?rs[0]:rs.join(' / ')}`};
+const gPlanTxt=x=>x.sets.length?`${x.sets.length} ${RU?ruN(x.sets.length,'подход','подхода','подходов'):x.sets.length===1?'set':'sets'}: ${gSetsTxt(x.sets,s=>s.w,s=>s.r,x.unit)}`:'';
+const gShort=x=>x.sets.length?gSetsTxt(x.sets,s=>s.w,s=>s.r,x.unit):'';
+const gFactTxt=x=>{const d=x.sets.filter(s=>s.ok);return d.length?gSetsTxt(d,gAW,gAR,x.unit):G('not done','не сделано')};
+
+/* warm-up up to the working weight: 70 → 20×20, 40×10, 50×6, 60×3 */
+function gWarm(w){if(!(w>20))return [];const r5=x=>Math.round(x/5)*5,out=[];let last=0;
+  for(const [v,r] of [[Math.max(20,Math.floor(w*.3/10)*10),20],[r5(w*.55),10],[Math.floor(w*.75/5)*5,6],[r5(w*.86),3]])if(v>last&&v<w){out.push({id:'w'+(out.length+1),w:v,r,ok:false});last=v}
+  return out}
+const gMkSets=(ws,rs)=>ws.map((w,i)=>({id:'s'+(i+1),w,r:rs[i]??rs[rs.length-1],aw:null,ar:null,ok:false,at:0}));
+
+/* The next plan for one exercise, from how it went.
+   Main and base: 10 → 8 → 6 → 4 reps, +step each time; after 4 the cycle restarts half a step heavier.
+   Finishers: every set one step heavier. A miss repeats the plan, a big miss (under 3/4 of the volume) makes it about 5% lighter, two misses in a row go one rung back. */
+function gAdvance(x,prev){
+  const S=x.sets,n=S.length,step=x.step||(x.unit==='pl'?1:2.5),ws=S.map(s=>s.w),rs=S.map(s=>s.r);
+  const res=(c,W,R,o)=>({sets:gMkSets(W,R),rec:Object.assign({c,fw:S.filter(s=>s.ok).map(gAW),fr:S.filter(s=>s.ok).map(gAR)},o||{})});
+  if(!n||!S.some(s=>s.ok))return res('none',ws,rs);
+  const all=S.every(gHit),reps=S.reduce((a,s)=>a+(s.ok?Math.min(gAR(s),s.r):0),0),plan=rs.reduce((a,b)=>a+b,0);
+  const vol=S.reduce((a,s)=>a+(s.ok?gAW(s)*gAR(s):0),0),pv=S.reduce((a,s)=>a+s.w*s.r,0),score=pv?vol/pv:reps/plan;
+  if(x.kind==='acc'||!gSame(ws)||!gSame(rs)){
+    if(all)return res('acc',S.map(s=>gAW(s)+step),rs,{step});
+    return res('rep',ws,rs,{reps,plan})}
+  const r=rs[0],w=all?Math.min(...S.map(gAW)):ws[0],up=G_LADDER.filter(k=>k>r),nx=G_LADDER.find(k=>k<r),fill=v=>S.map(()=>v);
+  const g=step>=10?5:2.5,q=v=>Math.max(0,Math.round(v/g)*g);
+  if(all){if(nx)return res('up',fill(w+step),fill(nx),{step,r:nx});
+    const st=q(w-step*up.length+step/2);return res('cycle',fill(st),fill(G_LADDER[0]),{r:G_LADDER[0]})}
+  const again=prev&&prev.sets.length&&prev.sets[0].w===ws[0]&&prev.sets[0].r===r&&!prev.sets.every(gHit);
+  if(again)return res('back',fill(Math.max(step,ws[0]-step)),fill(up.length?up[up.length-1]:r),{step});
+  if(score<.75)return res('down',fill(Math.min(q(ws[0]*.95),Math.max(g,ws[0]-g))),rs,{reps,plan});
+  return res('rep',ws,rs,{reps,plan})}
+const gPrevEx=(name,before)=>{const L=gDone().filter(w=>w.id!==before.id&&(w.date<before.date||(w.date===before.date&&(w.finished||0)<(before.finished||0))));
+  for(let i=L.length-1;i>=0;i--){const x=L[i].ex.find(e=>gKey(e.name)===gKey(name));if(x)return x}return null};
+function gNext(w){return {id:gId('g'),day:w.day,date:gPlus(w.date,7),status:'plan',bw:null,note:'',started:0,finished:0,from:w.id,edited:false,...(w.demo?{demo:true}:{}),
+  ex:w.ex.map(x=>{const a=gAdvance(x,gPrevEx(x.name,w));return {id:x.id,name:x.name,kind:x.kind,unit:x.unit,step:x.step,rest:x.rest,warm:x.kind==='acc'?[]:gRewarm(x,a.sets[0]),sets:a.sets,rec:a.rec}})}}
+/* a warm-up edited by hand is kept as long as the working weight doesn't change */
+const gRewarm=(x,s)=>s&&x.sets[0]&&s.w===x.sets[0].w?x.warm.map(v=>({...v,ok:false})):gWarm(s?s.w:0);
+function gStarter(day){return {id:gId('g'),day,date:TODAY,status:'plan',bw:null,note:'',started:0,finished:0,from:'',edited:false,
+  ex:G_TPL[day].map(([name,kind,unit,step,w],i)=>{const acc=kind==='acc';return {id:'e'+(i+1),name,kind,unit,step,rest:acc?90:210,warm:acc?[]:gWarm(w),sets:gMkSets(acc?[w,w+1,w+2]:[w,w,w],[10])}})}}
+
+/* reasons, in plain words */
+function gWhy(x){const c=x.rec;if(!c)return null;const s=gF(c.step),u=GU[x.unit]||'';
+  switch(c.c){
+    case 'up':return ['up','↑',G(`All sets done: +${s} ${u}, ${c.r} reps`,`Все подходы сделаны: +${s} ${u}, по ${c.r} повторений`)];
+    case 'acc':return ['up','↑',G(`All sets done: +${s} in every set`,`Все подходы сделаны: +${s} в каждом подходе`)];
+    case 'cycle':return ['up','↻',G(`Cycle finished: back to ${c.r} reps, starting a bit heavier than the last cycle did`,`Цикл закрыт: снова по ${c.r} повторений, старт чуть тяжелее, чем в прошлом цикле`)];
+    case 'rep':return ['','=',c.reps>=c.plan?G('Lighter than planned: same plan once more','Вес был меньше плана: повторить тот же план'):G(`${c.reps} of ${c.plan} reps: same plan once more`,`${c.reps} из ${c.plan} повторений: повторить тот же план`)];
+    case 'down':return ['down','↓',G(`${c.reps} of ${c.plan} reps, far from the plan: about 5% lighter`,`${c.reps} из ${c.plan} повторений, далеко от плана: примерно на 5% легче`)];
+    case 'back':return ['down','↓',G('Second miss in a row: one step back, then up again','Второй промах подряд: шаг назад и снова вверх')];
+    default:return ['','=',G('Not done last time: same plan','В прошлый раз не делал: план тот же')]}}
+const gFrom=x=>(x.rec.fw||[]).length?gSetsTxt(x.rec.fw.map((w,i)=>({w,r:x.rec.fr[i]})),s=>s.w,s=>s.r,''):G('not done','не сделано');
+const gRecHTML=w=>{const L=w.ex.map(x=>[x,gWhy(x)]).filter(a=>a[1]);
+  return L.length?`<ul class="grec">${L.map(([x,[c,ic,t]])=>`<li class="${c}"><i aria-hidden="true">${ic}</i><b>${esc(x.name)}</b><span><s>${esc(gFrom(x))} →</s> <s>${esc(gShort(x))}</s></span><small>${esc(t)}</small></li>`).join('')}</ul>`:''};
+
+async function gSave(w){if(!db){toast('Storage unavailable: this change won’t be saved');return}const v=JSON.parse(JSON.stringify(w));try{await db.doc('gym/'+w.id).set(v)}catch(e){toast('Couldn’t save. Try again.')}}
+const gPut=w=>{const i=gymW.findIndex(x=>x.id===w.id);if(i<0)gymW.push(w);else gymW[i]=w;gSave(w)};
+const gRemove=id=>{gymW=gymW.filter(w=>w.id!==id);if(db)db.doc('gym/'+id).delete().catch(()=>toast('Couldn’t delete'))};
+
+/* ----- drawing ----- */
+const gCheck='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const gChev='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function gExHTML(w,x,main){
+  const ss=x.sets.map((s,i)=>{const d=s.ok&&!gHit(s),ch=gAW(s)!==s.w||gAR(s)!==s.r,pr=i&&x.sets[i-1],rest=s.ok&&pr&&pr.ok&&s.at&&pr.at&&s.at>pr.at?(s.at-pr.at)/1000:0;
+    const info=[ch?`${G('plan','план')} ${gF(s.w)} × ${s.r}`:'',rest>=5&&rest<3600?`${G('rest','отдых')} ${gT(rest)}`:''].filter(Boolean).join(' · ');
+    const step=(k,v,lab,st)=>`<div class="gstep ${k}"><button type="button" data-gst="${k}" data-d="${-st}" aria-label="${G('Less','Меньше')}" tabindex="-1">−</button><label><input data-gin="${k}" inputmode="${k==='w'?'decimal':'numeric'}" value="${gF(v)}" style="width:${gIW(gF(v))}" aria-label="${esc(x.name)}, ${G('set','подход')} ${i+1}, ${lab}" autocomplete="off">${lab}</label><button type="button" data-gst="${k}" data-d="${st}" aria-label="${G('More','Больше')}" tabindex="-1">+</button></div>`;
+    return `<div class="gset${s.ok?' ok':''}${d?' miss':''}" data-gs="${esc(s.id)}"><em>${i+1}</em>${step('w',gAW(s),x.unit==='pl'?GU.pl:GU.kg,x.unit==='pl'?1:2.5)}${step('r',gAR(s),G('reps','повт.'),1)}<button type="button" class="gok" data-gok aria-pressed="${s.ok}" aria-label="${G('Set done','Подход сделан')}: ${i+1}">${gCheck}</button>${info?`<div class="gdiff">${info}</div>`:''}</div>`}).join('');
+  const warm=x.warm.length?`<p class="glab">${G('Warm-up','Разминка')}</p><div class="gwarm">${x.warm.map(v=>`<button type="button" data-gw="${esc(v.id)}" aria-pressed="${!!v.ok}">${gF(v.w)} × ${v.r}</button>`).join('')}</div>`:'';
+  const last=gPrevEx(x.name,{id:w.id,date:w.status==='done'?w.date:'9999',finished:w.finished||0});
+  const lastT=last?`${G('Last time','В прошлый раз')}: <b>${esc(gFactTxt(last))}</b>`:'';
+  let ladder='';if(main&&x.sets.length&&gSame(x.sets.map(s=>s.w))&&G_LADDER.includes(x.sets[0].r)){const i=G_LADDER.indexOf(x.sets[0].r),b=x.sets[0].w;
+    ladder=`<p class="glab">${G('This cycle','Этот цикл')}</p><div class="gladder">${G_LADDER.map((r,k)=>`<span class="${k===i?'on':''}">${gF(b+(k-i)*(x.step||5))} × ${r}</span>`).join('<i aria-hidden="true" style="font-style:normal">→</i>')}</div>`}
+  const head=`<div class="gexh"><h3>${esc(x.name)}</h3><span class="gkind ${x.kind}">${GK[x.kind]||''}</span><div class="gexp">${esc(gPlanTxt(x))} · ${G('rest','отдых')} ${gT(x.rest)}${lastT&&!main?'<br>'+lastT:''}</div></div>`;
+  const work=`<p class="glab">${G('Working sets','Рабочие подходы')}</p>${ss}`;
+  return `<article class="gcard gex${main?' main':''}" data-gx="${esc(x.id)}">${head}${main?`<div>${work}</div><div class="gpre">${warm}${ladder}${lastT?`<p class="gmut" style="margin:0">${lastT}</p>`:''}</div>`:warm+work}</article>`}
+function gWeeksHTML(){const cur=gWk(TODAY),ds=Object.keys(GD),D=gDone(),cols=[];
+  for(let i=7;i>=0;i--){const a=gPlus(cur,-7*i),got=new Set(D.filter(w=>gWk(w.date)===a).map(w=>w.day));
+    cols.push(`<div class="${i?'':'now'}">${ds.map(k=>`<u class="${got.has(k)?'on':''}" style="--gc:${GD[k].c}" title="${GD[k].n}"></u>`).join('')}<span>${i%2&&i!==1||!i?(i?fmt(a):G('now','сейчас')):'&nbsp;'}</span></div>`)}
+  const n=new Set(D.filter(w=>gWk(w.date)===cur).map(w=>w.day)).size;
+  return `<section class="gcard"><h3>${G('This week','Эта неделя')}: ${n} ${G('of','из')} 3</h3><div class="gweeks">${cols.join('')}</div><div class="gleg">${ds.map(k=>`<span><i class="gdot" style="--gc:${GD[k].c}"></i>${GD[k].n}</span>`).join('')}</div></section>`}
+function gPlanHTML(){
+  const ds=Object.keys(GD),ups=ds.map(k=>[k,gUp(k)]).sort((a,b)=>!a[1]-!b[1]||(a[1]&&a[1].date<b[1].date?-1:a[1]&&a[1].date>b[1].date?1:0));
+  if(!ups.some(u=>u[0]===gSel&&u[1]))gSel=((ups.find(u=>u[1]&&u[1].status==='active')||ups.find(u=>u[1])||[''])[0]);
+  const cards=`<div class="gdays">${ups.map(([k,w])=>w?`<button type="button" class="gday" style="--gc:${GD[k].c}" data-gday="${k}" aria-pressed="${k===gSel}"><b><i class="gdot"></i>${GD[k].n}<small>${w.status==='active'?G('In progress','Идёт'):gDay(w.date)}</small></b><span>${gMain(w)?esc(gMain(w).name)+' '+esc(gShort(gMain(w))):''}</span></button>`
+    :`<button type="button" class="gday none" style="--gc:${GD[k].c}" data-gmk="${k}"><b><i class="gdot"></i>${GD[k].n}</b><span>${G('+ Create a plan','+ Создать план')}</span></button>`).join('')}</div>`;
+  const w=gUp(gSel);if(!w)return cards+`<p class="fempty">${gymReady?G('No plan yet. Pick a day above to get a starting plan, then edit it.','Плана пока нет. Выберите день выше, появится стартовый план, его можно поправить.'):G('Loading…','Загрузка…')}</p>`;
+  const S=w.ex.flatMap(x=>x.sets),ok=S.filter(s=>s.ok).length,act=w.status==='active',lastBw=[...gDone()].reverse().find(x=>x.bw),mi=w.ex.findIndex(x=>x.kind==='main');
+  const src=w.from&&gGet(w.from),rec=gRecHTML(w);
+  return cards+`<div class="gmain" data-gwid="${esc(w.id)}"><div>
+    <div class="gcard ghead" style="--gc:${GD[w.day].c}"><h2><i class="gdot"></i>${GD[w.day].n}</h2><span class="gmut">${gDay(w.date)}${act||ok?` · ${ok} ${G('of','из')} ${S.length} ${G('sets','подходов')}`:''}</span>
+      <label class="gbw">${G('Body weight','Мой вес')}<input id="gBw" inputmode="decimal" autocomplete="off" value="${gF(w.bw)}" placeholder="${lastBw?gF(lastBw.bw):'—'}">${GU.kg}</label>
+      <div class="gacts"><button type="button" class="btn ghost" data-gedit>${G('Edit plan','Изменить план')}</button>${act?`<button type="button" class="btn" data-gfin>${G('Finish','Завершить')}</button>`:`<button type="button" class="btn" data-ggo>${G('Start','Начать')}</button>`}</div>
+      ${act?`<div class="gprog"><i style="width:${S.length?ok/S.length*100:0}%"></i></div>`:''}</div>
+    <div class="gexs">${w.ex.map((x,i)=>gExHTML(w,x,i===mi)).join('')}
+      <div class="gcard gnote"><p class="glab">${G('How it went','Как прошло')}</p><textarea id="gNote" rows="2" placeholder="${G('Sleep, mood, what felt heavy…','Сон, настроение, что шло тяжело…')}" aria-label="${G('How it went','Как прошло')}">${esc(w.note||'')}</textarea></div></div>
+  </div><aside class="gside"><section class="gcard"><h3>${G('What changed in the plan','Что изменилось в плане')}</h3>${rec?`${src?`<p class="gmut" style="margin:4px 0 0">${G('After the workout on','По итогам тренировки')} ${fmt(src.date)}${w.edited?G(', then edited by hand',', потом изменён вручную'):''}</p>`:''}${rec}`:`<p class="gmut" style="margin:6px 0 0">${G('Recommendations appear after the first finished workout.','Рекомендации появятся после первой завершённой тренировки.')}</p>`}</section>${gWeeksHTML()}</aside></div>`}
+const gVol=w=>w.ex.filter(x=>x.unit!=='pl').reduce((a,x)=>a+x.sets.reduce((b,s)=>b+(s.ok?gAW(s)*gAR(s):0),0),0);
+function gHistHTML(){
+  const L=gDone().reverse().filter(w=>gHF==='all'||w.day===gHF);
+  const bar=`<div class="gbar"><span class="seg" role="group">${[['all',G('All','Все')],...Object.entries(GD).map(([k,v])=>[k,v.n])].map(([k,n])=>`<button type="button" data-ghf="${k}" aria-pressed="${gHF===k}">${n}</button>`).join('')}</span></div>`;
+  if(!L.length)return bar+`<p class="fempty">${G('No finished workouts yet.','Завершённых тренировок пока нет.')}</p>`;
+  return bar+`<div class="ghist">${L.map(w=>{const S=w.ex.flatMap(x=>x.sets),hit=S.filter(gHit).length,m=gMain(w),op=gOpen===w.id,fix=gFix===w.id,min=w.started&&w.finished>w.started?Math.round((w.finished-w.started)/6e4):0;
+    const body=!op?'':fix?`<div class="ghd" data-gwid="${esc(w.id)}"><div class="gexs" style="margin-top:14px">${w.ex.map(x=>gExHTML(w,x,false)).join('')}</div><div class="ghf"><p></p><button type="button" class="btn" data-gfixok>${G('Done','Готово')}</button></div></div>`
+    :`<div class="ghd" data-gwid="${esc(w.id)}"><div class="ghg">${w.ex.map(x=>`<div><h4>${esc(x.name)}</h4>${x.warm.some(v=>v.ok)?`<span class="gmut">${G('Warm-up','Разминка')}: ${x.warm.filter(v=>v.ok).map(v=>gF(v.w)+' × '+v.r).join(', ')}</span>`:''}
+      <table class="gt"><thead><tr><th>${G('Set','Подход')}</th><th>${G('Plan','План')}, ${GU[x.unit]}</th><th>${G('Actual','Факт')}</th><th>${G('Rest','Отдых')}</th></tr></thead><tbody>${x.sets.map((s,i)=>{const p=i&&x.sets[i-1],r=p&&s.ok&&p.ok&&s.at>p.at?(s.at-p.at)/1000:0;return `<tr><td>${i+1}</td><td>${gF(s.w)} × ${s.r}</td><td class="${gHit(s)?'':'bad'}">${s.ok?gF(gAW(s))+' × '+gAR(s):G('not done','не сделан')}</td><td>${r&&r<3600?gT(r):'—'}</td></tr>`}).join('')}</tbody></table></div>`).join('')}</div>
+      <div class="ghf"><p>${esc(w.note||'')}</p><button type="button" class="btn ghost" data-gfix>${G('Correct','Исправить')}</button><button type="button" class="btn danger" data-ghdel>${G('Delete','Удалить')}</button></div></div>`;
+    return `<article class="gcard ghi${op?' open':''}" style="--gc:${GD[w.day].c}"><button type="button" class="ghb" data-gop="${esc(w.id)}" aria-expanded="${op}"><b><i class="gdot"></i>${GD[w.day].n}<small>${fmt(w.date)}</small></b><span class="l">${m?esc(m.name)+' '+esc(gFactTxt(m)):''}</span><span class="m s${hit<S.length?' part':''}">${hit} ${G('of','из')} ${S.length} ${G('sets','подх.')}</span><span class="m h2">${w.bw?gF(w.bw)+' '+GU.kg:''}</span><span class="m h2">${min?min+' '+G('min','мин'):''}</span>${gChev}</button>${body}</article>`}).join('')}</div>`}
+/* Progress: the best set of every workout for one exercise. Estimated max = Epley: w × (1 + reps / 30) */
+const gE1=(w,r)=>r>1?w*(1+r/30):w;
+function gSeries(){const out=[];for(const w of gDone()){const x=w.ex.find(e=>gKey(e.name)===gKey(gP.ex));if(!x)continue;const d=x.sets.filter(s=>s.ok);if(!d.length)continue;
+    const top=Math.max(...d.map(gAW)),at=d.filter(s=>gAW(s)===top),reps=at.map(gAR);
+    out.push({d:w.date,bw:w.bw,top,reps,unit:x.unit,plan:gShort(x),fact:gFactTxt(x),hit:x.sets.every(gHit),max:Math.max(...d.map(s=>gE1(gAW(s),gAR(s))))})}
+  if(gP.per!=='all'){const from=gPlus(TODAY,-30*+gP.per);return out.filter(p=>p.d>=from)}return out}
+function gProgHTML(){
+  const seen=new Map();for(const w of [...gDone()].reverse())for(const x of w.ex){const k=gKey(x.name);if(!seen.has(k))seen.set(k,{n:x.name,k:x.kind,d:w.day})}
+  if(!seen.size)return `<p class="fempty">${G('The chart appears after the first finished workout.','График появится после первой завершённой тренировки.')}</p>`;
+  if(!seen.has(gKey(gP.ex)))gP.ex=([...seen.values()].find(v=>v.k==='main'&&v.d==='chest')||[...seen.values()].find(v=>v.k==='main')||[...seen.values()][0]).n;
+  const opt=Object.entries(GD).map(([d,v])=>{const L=[...seen.values()].filter(x=>x.d===d).sort((a,b)=>'mba'.indexOf(a.k[0])-'mba'.indexOf(b.k[0]));return L.length?`<optgroup label="${v.n}">${L.map(x=>`<option${gKey(x.n)===gKey(gP.ex)?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`:''}).join('');
+  const P=gSeries(),u=P.length?P[0].unit:'kg',kg=u!=='pl',lift=P.length?P.reduce((a,p)=>p.top>a.top?p:a):null,f=P[0],l=P[P.length-1],dm=P.length>1?l.max-f.max:0;
+  const k=(b,s)=>`<div class="gcard gkpi"><b>${b}</b><span>${s}</span></div>`;
+  return `<div class="gbar"><select class="vsel" id="gEx" aria-label="${G('Exercise','Упражнение')}" style="height:36px;font-size:13px;border:.5px solid var(--edge)">${opt}</select>
+    <span class="seg" role="group">${[['1',G('1 month','Месяц')],['3',G('3 months','3 месяца')],['all',G('All time','Всё время')]].map(([v,n])=>`<button type="button" data-gper="${v}" aria-pressed="${gP.per===v}">${n}</button>`).join('')}</span></div>
+  ${P.length?`<div class="gkpis">${k(`${gF(lift.top)} × ${Math.max(...lift.reps)}`,G('Heaviest set','Самый тяжёлый подход')+', '+GU[u])}${kg?k(gF(Math.round(l.max)),G('Estimated one-rep max, kg','Расчётный максимум на 1 раз, кг')):k(P.length,G('Workouts','Тренировок'))}${kg?k((dm>0?'+':dm<0?'−':'')+gF(Math.abs(Math.round(dm*2)/2)),G('Max: change over the period, kg','Максимум: изменение за период, кг')):k((l.top-f.top>0?'+':l.top<f.top?'−':'')+gF(Math.abs(l.top-f.top)),G('Change over the period, plates','Изменение за период, пл.'))}${k(`${P.filter(p=>p.hit).length} ${G('of','из')} ${P.length}`,G('Workouts fully to plan','Тренировок точно по плану'))}</div>
+  <section class="gcard gch"><div class="gchh"><h3>${G('Working weight and reps','Рабочий вес и повторения')}</h3><span class="gtogs">${kg?`<label class="gtog" style="--tc:#e8710a"><input type="checkbox" data-gtg="max"${gP.max?' checked':''}>${G('Estimated max','Расчётный максимум')}</label>`:''}<label class="gtog" style="--tc:#5e5ce6"><input type="checkbox" data-gtg="bw"${gP.bw?' checked':''}>${G('Body weight','Мой вес')}</label></span></div><div id="gChart"></div><div class="gtip" id="gTip"></div></section>
+  <section class="gcard gtab"><table class="gt" style="margin:0"><thead><tr><th>${G('Date','Дата')}</th><th>${G('Plan','План')}</th><th>${G('Actual','Факт')}</th>${kg?`<th>${G('Est. max','Расч. макс.')}</th>`:''}<th>${G('Body weight','Мой вес')}</th></tr></thead><tbody>${[...P].reverse().map(p=>`<tr><td>${fmt(p.d)}</td><td>${esc(p.plan)}</td><td class="${p.hit?'':'bad'}">${esc(p.fact)}</td>${kg?`<td>${gF(Math.round(p.max))}</td>`:''}<td>${gF(p.bw)||'—'}</td></tr>`).join('')}</tbody></table></section>`
+  :`<p class="fempty">${G('No workouts in this period.','За этот период тренировок нет.')}</p>`}`}
+function gChart(){const box=$('#gChart');if(!box)return;const P=gSeries(),W=box.clientWidth;if(!P.length||!W)return;
+  const kg=P[0].unit!=='pl',mx=kg&&gP.max,B=gP.bw?P.filter(p=>p.bw):[],H=300,L=38,R=22,T=26,b1=H-28,bh=B.length?104:0,tot=H+bh;
+  const t=p=>+new Date(p.d+'T12:00'),t0=t(P[0]),t1=t(P[P.length-1]),X=p=>P.length<2||t1===t0?(L+W-R)/2:L+14+(t(p)-t0)/(t1-t0)*(W-L-R-28);
+  const scale=(v,n)=>{let lo=Math.min(...v),hi=Math.max(...v);const raw=(hi-lo||Math.max(1,hi*.1))/n,m=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw);lo=Math.floor((lo-st*.35)/st)*st;hi=Math.ceil((hi+st*.35)/st)*st;return {lo:Math.max(0,lo),hi,st}};
+  const S=scale([...P.map(p=>p.top),...(mx?P.map(p=>p.max):[])],4),Y=v=>b1-(v-S.lo)/(S.hi-S.lo)*(b1-T);
+  const path=(A,y)=>A.map((p,i)=>(i?'L':'M')+X(p).toFixed(1)+' '+y(p).toFixed(1)).join('');
+  let g='';for(let v=S.lo;v<=S.hi+1e-6;v+=S.st)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${gF(v)}</text>`;
+  let lx=-99;const xl=P.map(p=>{const x=X(p);if(x-lx<58)return '';lx=x;return `<text x="${x.toFixed(1)}" y="${b1+20}" text-anchor="middle">${fmt(p.d)}</text>`}).join('');
+  const gap=P.length>1?Math.min(...P.slice(1).map((p,i)=>X(p)-X(P[i]))):99,lab=gap>=50;
+  /* the label goes to the side the line doesn't: above a peak, below a dip; never onto the estimated max */
+  const below=(p,i)=>{const a=P[i-1],b=P[i+1],n=[a,b].filter(Boolean).map(q=>q.top);return (mx&&Y(p.top)-Y(p.max)<34)||(n.length&&p.top<n.reduce((x,y)=>x+y,0)/n.length)};
+  const pt=(p,i)=>`<circle cx="${X(p).toFixed(1)}" cy="${Y(p.top).toFixed(1)}" r="5" fill="${p.hit?'#0a84ff':'light-dark(#fff,#23242e)'}" stroke="${p.hit?'light-dark(#fff,#23242e)':'#0a84ff'}" stroke-width="2"/>`+(lab?`<text class="v" x="${X(p).toFixed(1)}" y="${(Y(p.top)+(below(p,i)?21:-12)).toFixed(1)}" text-anchor="middle">${gF(p.top)} × ${gSame(p.reps)?p.reps[0]:gap<90?Math.min(...p.reps)+'–'+Math.max(...p.reps):p.reps.join('/')}</text>`:'');
+  let bwp='';if(B.length){const V=B.map(p=>p.bw),s=scale(V,2),y0=H+30,y1=tot-8,y=v=>y1-(v-s.lo)/(s.hi-s.lo)*(y1-y0);
+    bwp=`<text x="${L}" y="${H+14}" style="font-weight:600">${G('Body weight, kg','Мой вес, кг')}</text>`;for(const v of [s.lo,s.hi])bwp+=`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end">${gF(v)}</text>`;
+    bwp+=`<path d="${path(B,p=>y(p.bw))}" fill="none" stroke="#5e5ce6" stroke-width="2" stroke-linejoin="round"/>`+B.map(p=>`<circle cx="${X(p).toFixed(1)}" cy="${y(p.bw).toFixed(1)}" r="4" fill="#5e5ce6" stroke="light-dark(#fff,#23242e)" stroke-width="2"/>`).join('')}
+  const key=(c,n,dash)=>`<span><svg width="20" height="8" style="width:20px" aria-hidden="true"><line x1="1" x2="19" y1="4" y2="4" stroke="${c}" stroke-width="2.5"${dash?' stroke-dasharray="5 4"':''}/></svg>${n}</span>`;
+  const miss=P.some(p=>!p.hit);
+  box.innerHTML=`<svg width="${W}" height="${tot}" viewBox="0 0 ${W} ${tot}" role="img" aria-label="${esc(gP.ex)}">${g}${xl}${mx?`<path d="${path(P,p=>Y(p.max))}" fill="none" stroke="#e8710a" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`+P.map(p=>`<circle cx="${X(p).toFixed(1)}" cy="${Y(p.max).toFixed(1)}" r="3.5" fill="#e8710a"/>`).join(''):''}<path d="${path(P,p=>Y(p.top))}" fill="none" stroke="#0a84ff" stroke-width="2.5" stroke-linejoin="round"/>${P.map(pt).join('')}${bwp}<line id="gCx" y1="${T}" y2="${tot-8}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" style="display:none"/></svg>
+    <div class="gleg">${mx?key('#0a84ff',G('Working weight','Рабочий вес'))+key('#e8710a',G('Estimated max','Расчётный максимум'),1):''}${miss?`<span><svg width="12" height="12" style="width:12px" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#0a84ff" stroke-width="2"/></svg>${G('Below the plan','План не выполнен')}</span>`:''}</div>`;
+  const svg=box.firstElementChild,tip=$('#gTip'),cx=svg.querySelector('#gCx');
+  const show=e=>{const rc=svg.getBoundingClientRect(),z=rc.width/W||1,x=(e.clientX-rc.left)/z,p=P.reduce((a,q)=>Math.abs(X(q)-x)<Math.abs(X(a)-x)?q:a);
+    cx.setAttribute('x1',X(p));cx.setAttribute('x2',X(p));cx.style.display='';
+    tip.innerHTML=`<b>${esc(p.fact)}</b>${fmt(p.d)}${p.hit?'':`<br>${G('Plan','План')}: ${esc(p.plan)}`}${mx?`<br>${G('Estimated max','Расчётный максимум')}: ${gF(Math.round(p.max))} ${GU.kg}`:''}${p.bw?`<br>${G('Body weight','Мой вес')}: ${gF(p.bw)} ${GU.kg}`:''}`;
+    tip.style.display='block';const pw=box.offsetLeft,tw=tip.offsetWidth;let lft=pw+X(p)+14;if(lft+tw>pw+W)lft=pw+X(p)-tw-14;tip.style.left=Math.max(4,lft)+'px';tip.style.top=(box.offsetTop+T)+'px'};
+  svg.onpointermove=svg.onpointerdown=show;svg.onpointerleave=e=>{if(e.pointerType==='touch')return;tip.style.display='none';cx.style.display='none'}}
+
+function renderGym(force){
+  if(tab!=='gym')return;const el=$('#gymView'),a=document.activeElement;
+  /* never redraw under a finger or a field being typed in: a click would be lost, the phone keyboard would close */
+  if(!force&&(gPress||(a&&el.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='checkbox'))){gDirty=true;return}
+  gDirty=false;
+  const sub=`<div class="gbar gsub"><span class="seg" role="group">${[['plan',G('Workout','Тренировка')],['hist',G('History','История')],['prog',G('Progress','Прогресс')]].map(([k,n])=>`<button type="button" data-gsub="${k}" aria-pressed="${gSub===k}">${n}</button>`).join('')}</span>${gymW.some(w=>w.demo)?`<span class="gdemo">${G('Sample data','Пробные данные')}</span>`:''}</div>`;
+  el.innerHTML=sub+(gSub==='hist'?gHistHTML():gSub==='prog'?gProgHTML():gPlanHTML());
+  if(gSub==='prog')gChart()}
+let gRz=0;addEventListener('resize',()=>{cancelAnimationFrame(gRz);gRz=requestAnimationFrame(()=>{if(tab==='gym'&&gSub==='prog')gChart()})});
+
+/* ----- rest timer: counts from a timestamp, so it survives a reload and a locked phone ----- */
+let gRest=(()=>{try{const r=JSON.parse(localStorage.getItem('tb-gym-rest')||'null');return r&&r.end>Date.now()-12e4?r:null}catch(e){return null}})(),gAC=null,gWL=null,gTick=0;
+const gBeep=()=>{try{if(!gAC)return;const t=gAC.currentTime;[0,.22,.44].forEach((d,i)=>{const o=gAC.createOscillator(),v=gAC.createGain();o.frequency.value=i===2?1175:880;v.gain.setValueAtTime(.0001,t+d);v.gain.exponentialRampToValueAtTime(.25,t+d+.02);v.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(v).connect(gAC.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}};
+function gRestSet(r){gRest=r;try{r?localStorage.setItem('tb-gym-rest',JSON.stringify(r)):localStorage.removeItem('tb-gym-rest')}catch(e){}
+  if(r){try{gAC=gAC||new (window.AudioContext||window.webkitAudioContext)();gAC.resume&&gAC.resume()}catch(e){}
+    /* keep the screen on while resting, otherwise the phone locks and the signal is not heard */
+    if(navigator.wakeLock&&!gWL)navigator.wakeLock.request('screen').then(l=>{gWL=l;l.addEventListener('release',()=>{gWL=null});if(!gRest)l.release()}).catch(()=>{})}
+  else if(gWL)gWL.release().catch(()=>{});
+  gRestDraw()}
+function gRestDraw(){const el=$('#gRest');clearTimeout(gTick);el.classList.toggle('on',!!gRest);if(!gRest)return;
+  const left=(gRest.end-Date.now())/1000,over=left<=0;if(left<-120){gRestSet(null);return}
+  if(over&&!gRest.rang){gRest.rang=true;try{localStorage.setItem('tb-gym-rest',JSON.stringify(gRest))}catch(e){}if(left>-3)gBeep()}
+  el.classList.toggle('over',over);$('#grT').textContent=over?'+'+gT(-left):gT(Math.ceil(left));$('#grL').textContent=over?G('Time for the next set','Пора делать подход'):gRest.label;
+  $('#grX').textContent=over?'OK':G('Skip','Пропустить');$('#grP').style.display=over?'none':'';$('#grB').style.width=over?'100%':(100-left/gRest.total*100)+'%';gTick=setTimeout(gRestDraw,250)}
+$('#grP').textContent=G('+30 s','+30 с');
+$('#grP').addEventListener('click',()=>{if(gRest)gRestSet({...gRest,end:gRest.end+3e4,total:gRest.total+30})});
+$('#grX').addEventListener('click',()=>gRestSet(null));
+gRestDraw();
+
+/* ----- actions ----- */
+const gCtx=e=>{const a=e.target.closest('[data-gwid]'),w=a&&gGet(a.dataset.gwid),xe=e.target.closest('[data-gx]'),x=w&&xe&&w.ex.find(v=>v.id===xe.dataset.gx),se=e.target.closest('[data-gs]'),s=x&&se&&x.sets.find(v=>v.id===se.dataset.gs);return {w,x,s}};
+const gBegin=w=>{if(w.status!=='plan')return;w.status='active';w.started=Date.now();w.date=dayNow()};
+function gFinish(w){w.status='done';w.finished=Date.now();gPut(w);gRestSet(null);
+  let n=null;if(!gUp(w.day)){n=gNext(w);gPut(n)}
+  gSel=w.day;const S=w.ex.flatMap(x=>x.sets),hit=S.filter(gHit).length;renderGym(true);
+  if(hit===S.length)fireworks();
+  $('#gdTitle').textContent=`${GD[w.day].n}: ${hit} ${G('of','из')} ${S.length} ${G('sets to plan','подходов по плану')}`;
+  $('#gdEdit').style.display=n?'':'none';$('#gdEdit').textContent=G('Edit plan','Изменить план');$('#gdEdit').onclick=()=>{$('#gdveil').classList.remove('open');gForm(n)};
+  $('#gdBody').innerHTML=n?`<p class="gmut" style="margin:0">${G('Plan for the next one,','План на следующую,')} ${gDay(n.date)}:</p>${gRecHTML(n)}`:'';
+  $('#gdveil').classList.add('open')}
+/* results corrected later: rebuild the plan that came from them, unless it was edited or already started */
+const gRebuild=w=>{const n=gymW.find(v=>v.from===w.id&&v.status==='plan'&&!v.edited);if(!n)return false;const f=gNext(w);gPut({...f,id:n.id,date:n.date});return true};
+{const V=$('#gymView');
+V.addEventListener('pointerdown',()=>{gPress=true});
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>{if(gPress)setTimeout(()=>{gPress=false;if(gDirty)renderGym()},60)});
+V.addEventListener('focusout',()=>setTimeout(()=>{if(gDirty)renderGym()},60));
+V.addEventListener('click',async e=>{
+  const d=e.target.closest('button');if(!d)return;const D=d.dataset,{w,x,s}=gCtx(e);
+  const draw=()=>{const a=document.activeElement;if(a&&V.contains(a)&&a.tagName!=='BUTTON')a.blur();renderGym(true)};
+  if(D.gsub){gSub=D.gsub;gFix='';try{localStorage.setItem('tb-gym-view',gSub)}catch(_){}draw();return}
+  if(D.gday){gSel=D.gday;draw();return}
+  if(D.gmk){const L=gDone().filter(v=>v.day===D.gmk),n=L.length?gNext(L[L.length-1]):gStarter(D.gmk);if(n.date<TODAY)n.date=TODAY;gPut(n);gSel=D.gmk;draw();return}
+  if(D.ghf){gHF=D.ghf;draw();return}
+  if(D.gop){gOpen=gOpen===D.gop?'':D.gop;gFix='';draw();return}
+  if(D.gper){gP.per=D.gper;gPSave();draw();return}
+  if(!w)return;
+  if('gfix' in D){gFix=w.id;draw();return}
+  if('gfixok' in D){gFix='';const r=gRebuild(w);draw();if(r)toast(G('Next plan updated','Следующий план пересчитан'));return}
+  if('ghdel' in D){if(await askConfirm({title:G('Delete this workout?','Удалить тренировку?'),text:G('It will disappear from history and charts.','Она исчезнет из истории и графиков.'),ok:G('Delete','Удалить'),no:G('Cancel','Отмена')})){gRemove(w.id);gOpen='';renderGym(true)}return}
+  if('ggo' in D){gBegin(w);gPut(w);draw();return}
+  if('gedit' in D){gForm(w);return}
+  if('gfin' in D){const left=w.ex.flatMap(v=>v.sets).filter(v=>!v.ok).length;
+    if(left&&!(await askConfirm({title:G('Finish the workout?','Завершить тренировку?'),text:G(`Sets not marked: ${left}. They will count as not done.`,`Не отмечено подходов: ${left}. Они попадут в историю как не сделанные.`),ok:G('Finish','Завершить'),no:G('Cancel','Отмена')})))return;
+    const c=gGet(w.id);if(c)gFinish(c);return}
+  if(D.gw&&x){const v=x.warm.find(q=>q.id===D.gw);if(v){v.ok=!v.ok;if(v.ok)gBegin(w);gPut(w);draw()}return}
+  if(!s)return;
+  if(D.gst){const k=D.gst==='w'?'aw':'ar',cur=k==='aw'?gAW(s):gAR(s);s[k]=Math.max(0,Math.round((cur+ +D.d)*100)/100);gPut(w);draw();return}
+  if('gok' in D){s.ok=!s.ok;if(s.ok){const live=w.status!=='done';if(live){s.at=Date.now();gBegin(w)}
+      const all=w.ex.flatMap(v=>v.sets);if(live&&all.some(v=>!v.ok)){const nx=x.sets.find(v=>!v.ok);gRestSet({end:Date.now()+x.rest*1000,total:x.rest,label:nx?`${G('Rest','Отдых')} · ${x.name}`:`${G('Next','Дальше')}: ${(w.ex.find(q=>q.sets.some(v=>!v.ok))||x).name}`})}else if(live)gRestSet(null)}
+    else{s.at=0;if(w.status!=='done')gRestSet(null)}
+    gPut(w);draw()}});
+/* typed values are saved on every change, without a redraw */
+V.addEventListener('input',e=>{const t=e.target,{w,s}=gCtx(e);if(!w)return;
+  if(t.dataset.gin&&s){t.style.width=gIW(t.value);const v=gN(t.value);s[t.dataset.gin==='w'?'aw':'ar']=v===null?null:t.dataset.gin==='r'?Math.round(v):v;gDirty=true;gSave(w)}
+  else if(t.id==='gBw'){w.bw=gN(t.value);gDirty=true;gSave(w)}
+  else if(t.id==='gNote'){w.note=t.value;gSave(w)}});
+V.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.gin)setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
+V.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}});
+V.addEventListener('change',e=>{const t=e.target;if(t.id==='gEx'){gP.ex=t.value;gPSave();renderGym(true)}else if(t.dataset.gtg){gP[t.dataset.gtg]=t.checked;gPSave();gChart()}})}
+const gPSave=()=>{try{localStorage.setItem('tb-gym-prog',JSON.stringify(gP))}catch(e){}};
+
+/* ----- plan editor ----- */
+let gFx=[],gSnap='';
+const gWS=x=>{const a=x.sets.map(s=>s.w);return a.length?(gSame(a)?gF(a[0]):a.map(gF).join(' / ')):''},gRS=x=>{const a=x.sets.map(s=>s.r);return a.length?(gSame(a)?String(a[0]):a.join(' / ')):''};
+const gWarmS=a=>a.map(v=>gF(v.w)+'×'+v.r).join('; ');
+function gForm(w){gEdit=w;gFx=w.ex.map(x=>({id:x.id,name:x.name,kind:x.kind,unit:x.unit,n:String(x.sets.length),w:gWS(x),r:gRS(x),rest:gT(x.rest),step:gF(x.step),warm:gWarmS(x.warm),w0:gWS(x)}));
+  const b=$('#gDel');b.dataset.sure='';b.textContent=G('Delete','Удалить');$('#gCancel').textContent=G('Cancel','Отмена');$('#gform button[type=submit]').textContent=G('Save','Сохранить');$('#gTitle').textContent=GD[w.day].n+': '+G('plan','план');
+  gFormDraw(w.date);gSnap=JSON.stringify([gFx,w.date]);$('#gveil').classList.add('open');$('#gveil').scrollTop=0}
+function gFormDraw(date){const names=[...new Set([...gymW.flatMap(w=>w.ex.map(x=>x.name)),...Object.values(G_TPL).flat().map(t=>t[0])])].sort();
+  const f=(k,l,v,o)=>`<label class="f">${l}<input data-gf="${k}" value="${esc(v)}" autocomplete="off" ${o||''}></label>`;
+  $('#gBody').innerHTML=`<label class="f" style="max-width:220px">${G('Date','Дата')}<input type="date" id="gDate" value="${date}"></label><datalist id="gNames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  ${gFx.map((x,i)=>`<div class="gee" data-gi="${i}"><div class="geh">${f('name',G('Exercise','Упражнение'),x.name,'list="gNames"')}<button type="button" class="gib" data-gmv="-1"${i?'':' disabled'} aria-label="${G('Move up','Выше')}">↑</button><button type="button" class="gib" data-gmv="1"${i<gFx.length-1?'':' disabled'} aria-label="${G('Move down','Ниже')}">↓</button><button type="button" class="gib" data-grm aria-label="${G('Remove','Убрать')}">×</button></div>
+    <div class="geg"><label class="f">${G('Type','Тип')}<select data-gf="kind">${Object.entries(GK).map(([k,n])=>`<option value="${k}"${k===x.kind?' selected':''}>${n}</option>`).join('')}</select></label>${f('n',G('Sets','Подходы'),x.n,'inputmode="numeric"')}${f('w',G('Weight','Вес'),x.w,`placeholder="5 / 6 / 7"`)}<label class="f">${G('Unit','Единица')}<select data-gf="unit">${Object.entries(GU).map(([k,n])=>`<option value="${k}"${k===x.unit?' selected':''}>${n}</option>`).join('')}</select></label>${f('r',G('Reps','Повт.'),x.r)}${f('rest',G('Rest','Отдых'),x.rest)}${f('step',G('Step, +','Шаг, +'),x.step,'inputmode="decimal"')}</div>
+    ${x.kind==='acc'?'':f('warm',G('Warm-up (follows the weight)','Разминка (считается от веса)'),x.warm,'placeholder="20×20; 40×10"')}</div>`).join('')}
+  <button type="button" class="btn ghost" data-gadd>${G('+ Exercise','+ Упражнение')}</button><p class="cmmsg" id="gMsg" style="color:var(--red);margin:10px 0 0"></p>`}
+const gList=s=>String(s).split('/').map(gN).filter(v=>v!==null);
+const gRestP=s=>{const m=String(s).trim().match(/^(\d+)\s*[:.,]\s*(\d{2})$/);if(m)return +m[1]*60+ +m[2];const n=gN(s);return n===null?null:n<=15?Math.round(n*60):Math.round(n)};
+const gWarmP=s=>{const out=[];for(const m of String(s).matchAll(/(\d+(?:[.,]\d+)?)\s*[×xх*]\s*(\d+)/gi))out.push({id:'w'+(out.length+1),w:gN(m[1]),r:+m[2],ok:false});return out};
+async function gFormClose(ask){if(ask&&JSON.stringify([gFx,$('#gDate').value])!==gSnap&&!(await askConfirm({title:G('Discard changes?','Отменить изменения?'),text:G('The plan stays as it was.','План останется прежним.'),ok:G('Discard','Не сохранять'),no:G('Keep editing','Продолжить')})))return;$('#gveil').classList.remove('open');gEdit=null;renderGym(true)}
+$('#gBody').addEventListener('input',e=>{const k=e.target.dataset.gf,c=e.target.closest('[data-gi]');if(!k||!c)return;const x=gFx[+c.dataset.gi];x[k]=e.target.value;
+  if(k==='w'&&x.kind!=='acc'){const l=gList(x.w);x.warm=gWarmS(gWarm(l.length&&x.unit==='kg'?l[0]:0));const i=c.querySelector('[data-gf=warm]');if(i)i.value=x.warm}
+  if(k==='kind'){const d=$('#gDate').value;if(x.kind==='acc')x.warm='';else if(!x.warm&&x.unit==='kg'){const l=gList(x.w);x.warm=gWarmS(gWarm(l[0]||0))}gFormDraw(d)}});
+$('#gBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('[data-gi]'),i=c?+c.dataset.gi:-1,d=$('#gDate').value;
+  if('gadd' in b.dataset)gFx.push({id:gId('e'),name:'',kind:'acc',unit:'pl',n:'3',w:'3 / 4 / 5',r:'10',rest:'1:30',step:'1',warm:'',w0:''});
+  else if(b.dataset.gmv){const j=i+ +b.dataset.gmv;[gFx[i],gFx[j]]=[gFx[j],gFx[i]]}
+  else if('grm' in b.dataset)gFx.splice(i,1);else return;gFormDraw(d);if('gadd' in b.dataset){const L=$('#gBody').querySelectorAll('[data-gf=name]');L[L.length-1].focus()}});
+$('#gform').addEventListener('submit',e=>{e.preventDefault();const w=gEdit&&gGet(gEdit.id);if(!w)return;const msg=t=>{$('#gMsg').textContent=t;$('#gMsg').scrollIntoView({block:'nearest'})};
+  const date=$('#gDate').value||w.date,ex=[];if(!gFx.length)return msg(G('Add at least one exercise','Добавьте хотя бы одно упражнение'));
+  for(const f of gFx){const nm=f.name.trim(),n=Math.round(gN(f.n)||0),W=gList(f.w),R=gList(f.r).map(Math.round),rest=gRestP(f.rest),old=w.ex.find(x=>x.id===f.id);
+    if(!nm)return msg(G('Enter the exercise name','Введите название упражнения'));if(n<1||n>12)return msg(nm+': '+G('from 1 to 12 sets','от 1 до 12 подходов'));if(!W.length)return msg(nm+': '+G('enter the weight','введите вес'));if(!R.length||R.some(r=>r<1))return msg(nm+': '+G('enter the reps','введите повторения'));if(!rest)return msg(nm+': '+G('rest like 3:30','отдых в виде 3:30'));
+    /* sets already marked today keep their results */
+    const sets=Array.from({length:n},(_,i)=>{const o=old&&old.sets[i],p={id:'s'+(i+1),w:W[i]??W[W.length-1],r:R[i]??R[R.length-1]};return o?{...p,aw:o.ok?gAW(o):null,ar:o.ok?gAR(o):null,ok:o.ok,at:o.at}:{...p,aw:null,ar:null,ok:false,at:0}});
+    const warm=f.kind==='acc'?[]:gWarmP(f.warm).map(v=>({...v,ok:!!(old&&old.warm.find(o=>o.w===v.w&&o.r===v.r&&o.ok))}));
+    ex.push({id:f.id,name:nm,kind:f.kind,unit:f.unit,step:gN(f.step)||1,rest,warm,sets,...(old&&old.rec&&gKey(old.name)===gKey(nm)?{rec:old.rec}:{})})}
+  const n={...w,date,ex,edited:w.edited||JSON.stringify(ex)!==JSON.stringify(w.ex)};gPut(n);$('#gveil').classList.remove('open');gEdit=null;renderGym(true)});
+$('#gCancel').addEventListener('click',()=>gFormClose(false));
+$('#gDel').addEventListener('click',()=>{const b=$('#gDel');if(!gEdit)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=G('Delete?','Удалить?');return}const id=gEdit.id;gRemove(id);$('#gveil').classList.remove('open');gEdit=null;renderGym(true)});
+$('#gveil').addEventListener('click',e=>{if(e.target.id==='gveil')gFormClose(true)});
+$('#gdOk').addEventListener('click',()=>$('#gdveil').classList.remove('open'));
+$('#gdveil').addEventListener('click',e=>{if(e.target.id==='gdveil')$('#gdveil').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#confveil').classList.contains('open'))return;if($('#gveil').classList.contains('open')){e.stopImmediatePropagation();gFormClose(true)}else if($('#gdveil').classList.contains('open')){e.stopImmediatePropagation();$('#gdveil').classList.remove('open')}},true);
+
+
 render();
 (async()=>{
   const conn=sbConnect();db=makeStore(conn);
@@ -2965,6 +3420,7 @@ render();
   try{db.doc('hhsync/state').onSnapshot(sn=>{vsync=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;render()},()=>{})}catch(e){}
   try{db.doc('settings/ui').onSnapshot(sn=>{if(sn.exists)setMerge(sn.data())},()=>{})}catch(e){}
   db.collection('notes').onSnapshot(snap=>{notes=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(n=>n&&n.id&&typeof n.text==='string');if(!$('#veil').classList.contains('open'))render()},()=>{});
+  db.collection('gym').onSnapshot(snap=>{gymW=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(w=>w&&w.id&&GD[w.day]&&Array.isArray(w.ex));gymReady=true;renderGym()},()=>{gymReady=true;renderGym()});
   db.collection('shopping').onSnapshot(snap=>{shop=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(x=>x&&x.id&&x.title);render()},()=>{});
 })();
 }
