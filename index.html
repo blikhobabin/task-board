@@ -708,6 +708,11 @@ html,body{overscroll-behavior-y:none}  /* takes all the free height, so nothing 
 #acct{padding-bottom:12px}
 @media(max-width:600px){#acct{padding-right:110px!important}}
 .sbset svg{vertical-align:-2px;margin-right:4px}  /* plain inline text, so it sits on the same baseline as Sign out */
+/* tab title in the header: the buttons' blue-purple gradient, slowly shimmering (same as the clock); the tagline is a still, quiet purple */
+#htitle{width:fit-content;max-width:100%;background:linear-gradient(90deg,light-dark(#0a6fe8,#5eb0ff),light-dark(#a63fe0,#d58cff) 50%,light-dark(#0a6fe8,#5eb0ff));background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;animation:clkShine 6s linear infinite}
+#tagline{color:light-dark(#74499b,#c9b3ea)!important}
+@media(prefers-reduced-motion:reduce){#htitle{animation:none}}
 /* quote strip: draggable */
 .ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
 @media(max-width:600px){
