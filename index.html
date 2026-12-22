@@ -1092,7 +1092,13 @@ const firstTab=()=>TAB_ORDER.find(tabOn)||'focus';
 const darkUI=()=>settings.theme==='dark'||(settings.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
 function applyTheme(){const d=darkUI(),h=document.documentElement;h.classList.toggle('th-dark',d);h.classList.toggle('th-light',!d)}
 applyTheme();
-{const fh=()=>{const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;document.documentElement.style.setProperty('--fullh',Math.floor(innerHeight/z)+'px')};fh();addEventListener('resize',fh);addEventListener('orientationchange',()=>setTimeout(fh,300))}
+/* iPhone home-screen app, iOS 26+ (WebKit bugs 301108, 301994): while the page is not taller than the window, iOS reports a window
+   shorter than the screen by the status bar (~59px) and leaves a bare strip at the bottom; on long pages it is right. So the strip came and
+   went from tab to tab. Making the page as tall as the real screen gets the full window back. Never size it by innerHeight there. */
+{const fh=()=>{const R=document.documentElement,z=parseFloat(getComputedStyle(R).zoom)||1;let h=innerHeight;
+  if(navigator.standalone===true&&matchMedia('(orientation:portrait)').matches){const S=Math.max(screen.height,screen.width),gap=S-h;
+    if(gap>0&&gap<=100)h=S;else if(gap>100&&fh.last)h=fh.last;fh.last=h} /* a big gap = the keyboard: keep the height */
+  R.style.setProperty('--fullh',(h/z).toFixed(3)+'px')};fh();addEventListener('resize',fh);addEventListener('pageshow',fh);addEventListener('orientationchange',()=>{fh.last=0;setTimeout(fh,300)})}
 /* ===== Interface language. The board is written in English; with Settings → Language → Русский every piece of interface text
    is swapped as it is drawn (a MutationObserver over the page). Only whole interface strings and known patterns change,
    so task titles, notes and names stay exactly as typed. Dates and plurals are formatted in code (LOC, ruN). ===== */
