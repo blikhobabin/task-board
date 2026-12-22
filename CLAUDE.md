@@ -10,7 +10,7 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 
 ## Storage
 - Table `public.docs(owner uuid, path text, col text generated, data jsonb, updated_at)`, PK `(owner, path)`, RLS: only the signed-in owner. Realtime publication on `docs`. One user in `auth.users` (Boris). Sign-up is off.
-- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `notes/<id>`, `vacancies/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `hhsync/state`, `gym/<id>`.
+- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `notes/<id>`, `vacancies/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `finance/project`, `hhsync/state`, `gym/<id>`.
 - To write data via SQL: `insert into public.docs(owner,path,data) values ((select id from auth.users limit 1),'tasks/92','{...}'::jsonb) on conflict (owner,path) do update set data=excluded.data, updated_at=now();` The open board updates by realtime.
 - Images: public bucket `images` (random names). Legacy image ids map to `img/<id>.<ext>` via `LEGACY_IMG`.
 - Startup: `vendor/supabase.js` (refreshed by the `Vendor supabase-js` GitHub Action; CDN is only a fallback) loads with `defer`. `makeStore(conn)` shows the copy saved on the device (`localStorage` `tb-cache-<uid>`, `tb-last-uid`) at once, then replaces it with fresh data; network calls retry on Safari "Load failed".
@@ -27,8 +27,10 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 - `finance/schedule`: `loans` [{k, bank, name, term, rate, color, ink, short, logo, total}], `rows` [{d, pay:{k:amount}, mark:{k:"Х"}, inc, xl}] sorted by date (currently to 2027-03-31). `finance/params`: `daily` spend, `ov` {date, amount} = balance today, `hide`.
 - Balance forecast: start at `ov`, each next day minus `daily`, minus payments, plus `inc`. To extend the schedule, append rows (one per day is not required; missing days are filled).
 
+- `finance/project` (Financial → second sub-tab): `title` (sub-tab name), `hide`, `loans` [{k, own (person or company), bank, name, rate, total (thousands of ₽), color, ink, short, logo}] in display order, the same `own` side by side; `rows` [{d, pay:{k:amount}}] sorted by date. No income, spend or forecast. To extend it, append rows. The project's name and people stay in the data only: the repo is public.
+
 ## Tabs (order)
-Focus, Daily, Work, Calendar, Feed | Personal, Job Search (Tasks / Vacancy tracker / Company tracker), Shopping, Financial, Gym, Achievements. A thin separator between work and personal tabs.
+Focus, Daily, Work, Calendar, Feed | Personal, Job Search (Tasks / Vacancy tracker / Company tracker), Shopping, Financial (Personal / project schedule), Gym, Achievements. A thin separator between work and personal tabs.
 
 ## Design the user likes
 - Apple-like "liquid glass": translucent blurred panels, rounded corners (header 26px, inner blocks concentric), soft gradients blue→purple (#0a84ff → #bf5af2) on primary buttons and accents.
@@ -49,6 +51,10 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - Voice: Web Speech API (`webkitSpeechRecognition`, ru-RU) on desktop and Android. On iPhone/iPad it is not used at all (in the home-screen app it asks for the mic, then never returns text; WebKit bugs 225298, 321436): the card opens with the keyboard up and the hint points to the keyboard's 🎤 key.
 - Parsing is local, no AI. `QA.any(text, qaCtx())` picks the target: note («заметка …», «запиши в заметки …»; on the Feed tab any phrase that isn't a purchase, task, vacancy, money or company check) → company check («проверил Озон») → vacancy («вакансия …», «откликнулся на вакансию …») → achievement («ачивка …», «получил ачивку …»; default on the Achievements tab) → money (needs an amount: «доход/зарплата/премия …» = income, «расход/потратил …» = expense, both added to that day's `inc` in finance/schedule; «баланс/остаток …» = today's balance in finance/params) → otherwise `QA.parse` (tasks / shopping).
 - `QA.parse`: keywords for board, area (existing areas + ALIAS), epic, due, priority, who, status, focus, tags, description; leftover words become the title. Shopping: «купить …» or any phrase on the Shopping tab.
+
+## Financial sub-tabs
+- `#finSub` switches `finSub` ('me' | 'prj', remembered in `localStorage` `finSub`); it is shown only when `finance/project` exists. Personal = `renderFin()`, project = `renderPrj()` (Next 7 days + table, styles under `.prj`).
+- Cell editing is shared: `finCommit()` works on `fin` or `prj` depending on `onPrj()`, `saveSched(true)` saves the project. Quick add and Focus → Money today use Personal only.
 
 ## Tables with a fixed first column (Vacancies, Financial)
 - Do NOT use `position:sticky` on table cells: on iPhone the sticky cells are drawn on their own layer and row lines drift by half a pixel.

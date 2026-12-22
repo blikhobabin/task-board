@@ -508,6 +508,14 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 .tag.area{background:linear-gradient(135deg,rgba(191,90,242,.18),rgba(10,132,255,.06));color:light-dark(#7a2fb0,#d7a6ff)}
 
 .jobsub{max-width:1400px;margin:auto;padding:14px max(4vw,16px) 0}
+#finSub{max-width:1300px;padding-bottom:8px}
+/* Financial → project schedule: many narrow columns grouped by owner */
+.prj .ftab{font-size:13px}.prj .ftab th,.prj .ftab td{padding:8px 5px}.prj .ftab-l th{padding-left:12px;padding-right:12px}
+.prj .vscroll .ftab{min-width:1080px}
+.prj .ftab thead th{position:static;font-size:11.5px}.prj .ftab thead tr.fown th{padding:9px 5px 7px;color:var(--ink);text-align:center;vertical-align:middle}
+.prj .ftab thead small{font-size:11px}.prj .ftab thead .bank{min-width:28px;height:28px;padding:0 4px;border-radius:8px;font-size:14px}
+.prj .ftab .g1{border-left:1px solid var(--line)}.prj .ftab tr>.fn:last-child{text-align:center}
+.prj .ftot{padding-left:0;padding-right:0}.prj .fcards .fpay{flex-basis:300px}
 .jseg{background:var(--glass);border:.5px solid var(--edge);box-shadow:none;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
 .jseg button{height:32px;padding:0 14px;font-size:13px}
 .jseg button span{font-size:11px;color:var(--muted);margin-left:2px}
@@ -698,7 +706,7 @@ body.mood-evening .dpanel.sun .cloud{background:rgba(255,220,235,.16)}
 body{display:flex;flex-direction:column;min-height:var(--fullh,100vh)}
 /* in a flex column a block with margin:auto shrinks to its content and gets centred; full width keeps rows left-aligned as before.
    Not for the header and the ticker: they have real side margins and would stick out */
-body>:where(section,main,.tabrow,.bar,.note,#jobSub,#strips,#dailyView,#focusView,#cal,#finView,#achView){width:100%}
+body>:where(section,main,.tabrow,.bar,.note,#jobSub,#finSub,#strips,#dailyView,#focusView,#cal,#finView,#achView){width:100%}
 body>.pfill{flex:1 0 0;min-height:0}
 /* no rubber-band bounce at the page edges: on iPhone it uncovered a pale strip of bare page under the content,
    of a different height on every swipe. Pull to refresh is our own, so it keeps working. */
@@ -1088,6 +1096,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
 <div class="tabrow toolrow">
   <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn" id="add">+ New task</button></div></div>
 <div class="jobsub" id="jobSub" style="display:none"></div>
+<div class="jobsub" id="finSub" style="display:none"></div>
 <div class="bar">
   <div class="chips" id="chips"></div>
 </div>
@@ -1302,6 +1311,7 @@ const I18N={
 'Add an item and press Enter':'Добавьте товар и нажмите Enter','To order':'Заказать','Ordered':'Заказано','Bought':'Куплено','Clear bought':'Убрать купленное','New item':'Новый товар',
 'Nothing to order':'Заказывать нечего','Nothing on the way':'Ничего не едет','Nothing bought yet':'Пока ничего не куплено','What to buy?':'Что купить?',
 'Next 7 days':'Ближайшие 7 дней','Balance':'Баланс','Balance today':'Баланс сегодня','Balance today, rubles':'Баланс сегодня, ₽','Daily spend':'Расход в день','Daily spend, rubles':'Расход в день, ₽',
+'Loan payment schedule':'График платежей по кредитам','Hide days without payments':'Скрыть дни без платежей','Past days are hidden.':'Прошедшие дни скрыты.','Total debt':'Общий долг',
 'Balance forecast':'Прогноз баланса','Hide days without payments or income':'Скрыть дни без платежей и доходов','Day':'День','Total':'Итого','Income':'Доход','Expense':'Расход','Money':'Деньги',
 'Money today':'Деньги сегодня','Financial plan':'Финансовый план','No loan payments in the next 7 days.':'В ближайшие 7 дней платежей по кредитам нет.','Payment due, amount not set':'Платёж, сумма не указана',
 'Payment, rubles':'Платёж, ₽','Delete payment':'Удалить платёж','Delete this payment?':'Удалить платёж?','Payment deleted':'Платёж удалён','Loan':'Кредит',
@@ -1391,6 +1401,7 @@ const I18N_RX=[
  [/^Imported (\d+) records$/,'Импортировано записей: $1'],[/^Import (\d+) records\? Records with the same path are overwritten\.$/,'Импортировать записей: $1? Записи с тем же путём будут перезаписаны.'],
  [/^Not synced yet: (\d+) changes? · saved on this device$/,(m,n)=>`Ещё не отправлено: ${n} ${ruN(+n,'изменение','изменения','изменений')} · сохранено на этом устройстве`],
  [/^Saving (\d+) changes?…$/,(m,n)=>`Сохраняю ${n} ${ruN(+n,'изменение','изменения','изменений')}…`],
+ [/^(.+)\. It will disappear from the schedule\.$/s,'$1. Он исчезнет из графика.'],
  [/^Loan$/,'Кредит']
 ];
 function tr(s){if(!RU||typeof s!=='string')return s;const k=s.trim();if(!k)return s;let r=I18N[k];
@@ -1501,7 +1512,7 @@ function strip(t,i,n){const [w,c]=when(t);
   <span class="sact">${ep&&!w?`<span class="fwhen fw-m sprog">${segBar(eks,true)}<span class="ec">${edn} of ${eks.length} done</span></span>`:`<span class="fwhen fw-m ${c}">${w}</span>`}${act}</span><button class="ftog on" data-unfocus="${t.id}" role="switch" aria-checked="true" aria-label="Remove from Focus" title="Remove from Focus"><i></i></button></li>`}
 function rstrip(t){const [w,c]=when(t);return `<li class="strip review" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="rv">⟳</span></span><div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div><div class="fwhen fw-d ${c}">${w}</div></div><span class="sact"><span class="fwhen fw-m ${c}">${w}</span><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Back to work</button><button class="btn" data-fdo="done" data-f="${t.id}">Done</button></span></li>`}
 function dstrip(t){return `<li class="strip done" data-fid="${t.id}" tabindex="0"><span class="lead"><span class="ckd">✓</span></span><div class="sx"><div class="stt">${esc(t.title)}</div><div class="smeta">${KEY(t)} · ${meta(t)}</div></div><span class="sact"><button class="btn ghost" data-fdo="doing" data-f="${t.id}">Reopen</button></span></li>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-gofin]')){const b=document.querySelector('.tab[data-tab="fin"]');if(b)b.click()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-gofin]')){setFinSub('me');const b=document.querySelector('.tab[data-tab="fin"]');if(b)b.click()}});
 function renderFocus(){const D=focusList(),F=tasks.filter(t=>t.focus&&t.status==='done'&&t.doneAt===TODAY);
   const fr=fin&&fin.rows?fin.rows.find(r=>r.d===TODAY):null,MI=[];
   if(fr){for(const l of (fin.loans||[])){const v=(fr.pay||{})[l.k];if(v)MI.push(`<li class="mstrip" data-gofin>${badge(l)}<span class="mnm"><b>${esc(l.bank)}</b>${esc(l.name)}</span><span class="mamt out">−${rub(v)} ₽</span></li>`)}
@@ -1746,8 +1757,46 @@ function finSplit(){const t=document.querySelector('#finView .ftab');if(!t||t.cl
   const fx=document.createElement('div');fx.className='vfix';fx.appendChild(lt);
   const sc=document.createElement('div');sc.className='vscroll';sc.appendChild(t);
   wrap.classList.add('vsplit');wrap.append(fx,sc)}
+/* Second sub-tab: a payment schedule of a separate project (doc finance/project), no income, spend or forecast.
+   Its name and people live only in the data (prj.title, loans[].own), never in the code. */
+let prj=null,prjOpen=null,finSub=(()=>{try{return localStorage.getItem('finSub')==='prj'?'prj':'me'}catch(e){return'me'}})();
+const onPrj=()=>!!prj&&finSub==='prj';
+function setFinSub(k){finSub=k;finEdit=null;try{localStorage.setItem('finSub',k)}catch(e){}}
+function renderFinSub(){const el=$('#finSub');el.style.display=tab==='fin'&&prj?'':'none';if(tab!=='fin'||!prj)return;
+  const h=`<div class="seg jseg" role="tablist"><button type="button" data-fsub="me" aria-pressed="${!onPrj()}">Personal</button><button type="button" data-fsub="prj" aria-pressed="${onPrj()}">${esc(prj.title||'Project')}</button></div>`;
+  if(el.__h!==h){el.__h=h;el.innerHTML=h}}
+$('#finSub').addEventListener('click',e=>{const b=e.target.closest('[data-fsub]');if(b){setFinSub(b.dataset.fsub);render()}});
+function renderPrj(){
+  const L=prj.loans||[],map=new Map(prj.rows.map(r=>[r.d,r])),last=prj.rows.length?prj.rows[prj.rows.length-1].d:TODAY,days=[];
+  /* whole months: up to the last day of the last month in the schedule */
+  const end=isoOf(new Date(+last.slice(0,4),+last.slice(5,7),0));
+  for(const d=new Date(TODAY+'T00:00');isoOf(d)<=end;d.setDate(d.getDate()+1)){const iso=isoOf(d),r=map.get(iso)||{d:iso,pay:{}};days.push({iso,r,sum:L.reduce((a,l)=>a+(+(r.pay||{})[l.k]||0),0)})}
+  const rel=iso=>{const n=Math.round((new Date(iso+'T00:00')-today)/864e5);return n===0?'Today':n===1?'Tomorrow':`In ${n} days`};
+  const up=[];for(const x of days.slice(0,7))for(const l of L){const v=(x.r.pay||{})[l.k];if(v)up.push({x,l,v})}
+  const byM=[];for(const x of days){const m=x.iso.slice(0,7);let g=byM.find(g=>g.m===m);if(!g){g={m,days:[]};byM.push(g)}g.days.push(x)}
+  if(!prjOpen)prjOpen=new Set(byM.slice(0,2).map(g=>g.m));
+  const cell=v=>v?rub(v):'',g1=i=>!i||L[i-1].own!==L[i].own?' g1':'';
+  const mname=m=>{const s=new Date(m+'-01T00:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).replace(' г.','');return s[0].toUpperCase()+s.slice(1)};
+  const own=[];for(const l of L){const o=own[own.length-1];if(o&&o.n===l.own)o.c++;else own.push({n:l.own,c:1})}
+  const td=(x,l,i)=>{const v=(x.r.pay||{})[l.k];
+    if(finEdit&&finEdit.iso===x.iso&&finEdit.k===l.k)return `<td class="fn fed${g1(i)}"><input class="fein" id="finEd" inputmode="numeric" value="${v?rub(v):''}" aria-label="Payment, rubles"></td>`;
+    return `<td class="fn fcell${v?' paid':''}${g1(i)}" data-fe="${x.iso}|${esc(l.k)}" title="${esc([l.own,l.name,l.bank].filter(Boolean).join(' · '))}">${cell(v)}</td>`};
+  const rows=byM.map(g=>{const open=prjOpen.has(g.m);
+    return `<tr class="fmon" data-fm="${g.m}"><th scope="row"><span class="chev">${open?'▾':'▸'}</span>${mname(g.m)}</th><td class="fn">${cell(g.days.reduce((a,x)=>a+x.sum,0))}</td>${L.map((l,i)=>`<td class="fn${g1(i)}">${cell(g.days.reduce((a,x)=>a+(+(x.r.pay||{})[l.k]||0),0))}</td>`).join('')}</tr>`+
+    (open?g.days.filter(x=>!prj.hide||x.iso===TODAY||x.sum).map(x=>{const dd=new Date(x.iso+'T00:00');
+      return `<tr class="fday${x.iso===TODAY?' today':''}${dd.getDay()%6===0?' wk':''}"><th scope="row">${dd.getDate()} <small>${dd.toLocaleDateString('ru-RU',{weekday:'short'})}</small></th><td class="fn">${cell(x.sum)}</td>${L.map((l,i)=>td(x,l,i)).join('')}</tr>`}).join(''):'')}).join('');
+  $('#finView').innerHTML=`<div class="prj">
+  <section class="fup"><h2>Next 7 days</h2>
+    ${up.length?`<div class="fcards">${up.map(u=>`<div class="fpay${u.x.iso===TODAY?' now':''}">${badge(u.l)}<div class="fpx"><div class="fpn">${esc([u.l.own,u.l.name].filter(Boolean).join(' · '))}</div><div class="fpd"><span>${rel(u.x.iso)}</span> · ${fmt(u.x.iso)} · ${esc(u.l.bank)}</div></div><div class="fpa">${rub(u.v)} ₽</div></div>`).join('')}</div>`:'<p class="fempty">No loan payments in the next 7 days.</p>'}</section>
+  <label class="fhide"><input type="checkbox" id="pHide"${prj.hide?' checked':''}> Hide days without payments</label>
+  <div class="ftable scroll"><table class="ftab"><thead><tr class="fown"><th></th><th></th>${own.map(o=>`<th class="g1" colspan="${o.c}">${esc(o.n||'')}</th>`).join('')}</tr>
+    <tr><th>Day</th><th class="fn" title="Total debt"><span class="ln">Total</span><b class="ftot">${rub(L.reduce((a,l)=>a+(+l.total||0),0))}к ₽</b></th>${L.map((l,i)=>`<th class="fn lh${g1(i)}">${badge(l)}<span class="ln">${esc(l.name)}</span><small>${esc(l.bank)}</small><small${parseFloat(l.rate)>30?' class="neg"':''}>${esc(l.rate)}</small>${finEdit&&finEdit.tot===l.k?`<input class="fein ftotin" id="finEd" inputmode="numeric" value="${l.total?rub(+l.total):''}" aria-label="Total for ${esc(l.name)}, rubles">`:`<button type="button" class="ftot" data-ft="${esc(l.k)}" title="Total for this loan. Click to edit"><b>${rub(+l.total||0)}к ₽</b></button>`}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="fhint" style="margin-top:22px">Past days are hidden.</p></div>`;
+  finSplit()}
 function renderFin(){
+  renderFinSub();
   if(tab!=='fin')return'';
+  if(onPrj()){renderPrj();return''}
   if(!fin){$('#finView').innerHTML='<p class="fempty">Loading the schedule…</p>';return''}
   const L=fin.loans,days=finDays();
   const in7=days.filter(x=>x.iso<=isoOf(new Date(today.getTime()+6*864e5)));
@@ -2060,7 +2109,7 @@ function render(){
   /* at the far end allow a little extra room so the first visible tab is still whole */
   tb.style.paddingRight=sl>mx?(4+sl-mx)+'px':'';tb.scrollLeft=sl}}}
   $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements',feed:'Feed',gym:'Gym'}[tab]||'My tasks';
-  $('#tagline').textContent=tab==='gym'?'Plan, log and progress':tab==='feed'?'Notes and thoughts':tab==='fin'?'Loan payments, income and balance forecast':tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
+  $('#tagline').textContent=tab==='gym'?'Plan, log and progress':tab==='feed'?'Notes and thoughts':tab==='fin'?(onPrj()?'Loan payment schedule':'Loan payments, income and balance forecast'):tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
   $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b><span>open</span></span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b><span>in progress</span></span><span class="stat mute"><b>${open.filter(t=>openBlockers(t).length).length}</b><span>blocked</span></span><span class="stat bad"><b>${leaf.filter(overdue).length}</b><span>overdue</span></span>`;
   const areas=[...new Set(inTab.map(t=>t.area).filter(Boolean))];
@@ -2566,7 +2615,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qveil').classLi
 {const tl=today.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});$('#todayLbl').textContent=tl;
  const ck=$('#clock'),tick=()=>{const d=new Date();ck.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};tick();setInterval(tick,1000)}
 const finN=v=>{const n=Math.round(+String(v).replace(/[\s\u00a0\u202f]/g,'').replace(',','.').replace(/[^\d.]/g,'')||0);return n>0?n:0};const finS=v=>{const t=String(v).trim(),n=finN(t);return /^[-−]/.test(t)?-n:n};
-async function saveSched(){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc('finance/schedule').set(JSON.parse(JSON.stringify(fin)))}catch(e){toast('Couldn’t save the schedule')}}
+async function saveSched(p){if(!db){toast('Storage unavailable: this change won’t be saved');return}try{await db.doc(p?'finance/project':'finance/schedule').set(JSON.parse(JSON.stringify(p?prj:fin)))}catch(e){toast('Couldn’t save the schedule')}}
 /* askConfirm({title,text,ok}) → Promise<boolean>: the red button = yes; Esc / Cancel / tap outside = no. Cancel has the focus, so Enter cancels. */
 document.addEventListener('scroll',e=>{const v=e.target;if(v&&v.classList&&v.classList.contains('veil'))v.classList.toggle('scrolled',v.scrollTop>8)},true);
 function askConfirm(o){return new Promise(res=>{const v=$('#confveil');$('#confT').textContent=o.title||'Are you sure?';$('#confM').textContent=o.text||'';$('#confYes').textContent=o.ok||'Delete';$('#confNo').textContent=o.no||'Cancel';
@@ -2574,26 +2623,27 @@ function askConfirm(o){return new Promise(res=>{const v=$('#confveil');$('#confT
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();done(false)}};
   $('#confYes').onclick=()=>done(true);$('#confNo').onclick=()=>done(false);v.onclick=e=>{if(e.target===v)done(false)};
   document.addEventListener('keydown',key,true);v.classList.add('open');setTimeout(()=>$('#confNo').focus(),30)})}
-function finCommit(val){const ed=finEdit;finEdit=null;if(!ed||!fin){render();return}const n=finN(val);
-  if(ed.tot){const l=fin.loans.find(x=>x.k===ed.tot);if(l)l.total=n}
-  else if(ed.inc){let r=fin.rows.find(x=>x.d===ed.inc);if(!r){r={d:ed.inc,inc:0,mark:{},pay:{}};fin.rows.push(r);fin.rows.sort((a,b)=>a.d<b.d?-1:1)}r.inc=finS(val)}
-  else{let r=fin.rows.find(x=>x.d===ed.iso);
+function finCommit(val){const ed=finEdit,P=onPrj(),S=P?prj:fin;finEdit=null;if(!ed||!S){render();return}const n=finN(val);
+  if(ed.tot){const l=S.loans.find(x=>x.k===ed.tot);if(l)l.total=n}
+  else if(ed.inc){let r=S.rows.find(x=>x.d===ed.inc);if(!r){r={d:ed.inc,inc:0,mark:{},pay:{}};S.rows.push(r);S.rows.sort((a,b)=>a.d<b.d?-1:1)}r.inc=finS(val)}
+  else{let r=S.rows.find(x=>x.d===ed.iso);
     const had=r&&((r.pay&&r.pay[ed.k])||(r.mark&&r.mark[ed.k]));
-    if(!n&&had){/* clearing a loan payment: ask first */render();const l=(fin.loans||[]).find(x=>x.k===ed.k)||{};const amt=r.pay&&r.pay[ed.k];
-      askConfirm({title:'Delete this payment?',text:`${l.bank||l.name||'Loan'}${l.name&&l.bank&&l.name!==l.bank?' · '+l.name:''}, ${fmt(ed.iso)}${amt?': '+rub(amt)+' ₽':''}. It will disappear from the schedule and the balance forecast.`,ok:'Delete payment'})
-        .then(ok=>{if(!ok)return;r.pay=r.pay||{};r.mark=r.mark||{};delete r.pay[ed.k];delete r.mark[ed.k];render();saveSched();toast('Payment deleted')});return}
-    if(!r){r={d:ed.iso,inc:0,mark:{},pay:{}};fin.rows.push(r);fin.rows.sort((a,b)=>a.d<b.d?-1:1)}
+    if(!n&&had){/* clearing a loan payment: ask first */render();const l=(S.loans||[]).find(x=>x.k===ed.k)||{};const amt=r.pay&&r.pay[ed.k];
+      askConfirm({title:'Delete this payment?',text:`${l.bank||l.name||'Loan'}${l.name&&l.bank&&l.name!==l.bank?' · '+l.name:''}, ${fmt(ed.iso)}${amt?': '+rub(amt)+' ₽':''}. It will disappear from the schedule${P?'':' and the balance forecast'}.`,ok:'Delete payment'})
+        .then(ok=>{if(!ok)return;r.pay=r.pay||{};r.mark=r.mark||{};delete r.pay[ed.k];delete r.mark[ed.k];render();saveSched(P);toast('Payment deleted')});return}
+    if(!r){r={d:ed.iso,inc:0,mark:{},pay:{}};S.rows.push(r);S.rows.sort((a,b)=>a.d<b.d?-1:1)}
     r.pay=r.pay||{};r.mark=r.mark||{};if(n)r.pay[ed.k]=n;else delete r.pay[ed.k];delete r.mark[ed.k]}
-  render();saveSched()}
+  render();saveSched(P)}
 $('#finView').addEventListener('keydown',e=>{if(e.target.id!=='finEd')return;if(e.key==='Enter'){e.preventDefault();finCommit(e.target.value)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finEdit=null;render()}});
 $('#finView').addEventListener('focusout',e=>{if(e.target.id==='finEd'&&finEdit)finCommit(e.target.value)});
 $('#finView').addEventListener('input',e=>{if(e.target.id!=='finEd'||e.target.type==='number')return;const neg=finEdit&&finEdit.inc&&/^\s*[-−]/.test(e.target.value),n=finN(e.target.value),f=(neg?'−':'')+(n?rub(n):'');if(e.target.value!==f){e.target.value=f;e.target.setSelectionRange(f.length,f.length)}});
 $('#finView').addEventListener('click',e=>{if(e.target.id==='finEd')return;const fe=e.target.closest('[data-fe]');if(fe){const [iso,k]=fe.dataset.fe.split('|');finEdit={iso,k};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
   const fi=e.target.closest('[data-fi]');if(fi){finEdit={inc:fi.dataset.fi};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
   const ft=e.target.closest('[data-ft]');if(ft){finEdit={tot:ft.dataset.ft};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
-  const m=e.target.closest('[data-fm]');if(m){finOpen.has(m.dataset.fm)?finOpen.delete(m.dataset.fm):finOpen.add(m.dataset.fm);render();return}
+  const m=e.target.closest('[data-fm]');if(m){const O=onPrj()?prjOpen:finOpen;O.has(m.dataset.fm)?O.delete(m.dataset.fm):O.add(m.dataset.fm);render();return}
 });
 $('#finView').addEventListener('change',e=>{if(e.target.id==='fHide'){fp.hide=e.target.checked;render();saveFin();return}
+  if(e.target.id==='pHide'&&prj){prj.hide=e.target.checked;render();saveSched(true);return}
 });
 let fpT=null;const fpNum=v=>{v=String(v).replace(/−/g,'-').replace(/[^\d-]/g,'');const neg=v.startsWith('-');v=v.replace(/-/g,'');return v===''?null:(neg?-1:1)*+v};
 $('#finView').addEventListener('input',e=>{const el=e.target;if(el.id!=='fBal'&&el.id!=='fDaily')return;
@@ -3414,6 +3464,7 @@ render();
   try{db.doc('daily/'+TODAY).onSnapshot(sn=>{const v=sn.exists?sn.data():null;dailyChecks=v&&v.checks?JSON.parse(JSON.stringify(v.checks)):{};render()},()=>{});}catch(e){}
   db.collection('achievements').onSnapshot(snap=>{achs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(a=>a&&a.id&&a.title);if(!$('#veil').classList.contains('open'))render()},()=>{});
   try{db.doc('finance/schedule').onSnapshot(sn=>{fin=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;if(fin)fin.rows.sort((a,b)=>a.d<b.d?-1:1);render()},()=>{})}catch(e){}
+  try{db.doc('finance/project').onSnapshot(sn=>{prj=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;if(prj){prj.rows=(prj.rows||[]).sort((a,b)=>a.d<b.d?-1:1)}render()},()=>{})}catch(e){}
   try{db.doc('finance/params').onSnapshot(sn=>{if(sn.exists){const v=sn.data();fp={daily:v.daily??4000,ov:v.ov||null,hide:!!v.hide};if(tab==='fin'&&!(document.activeElement&&/^f(Daily|Bal)$/.test(document.activeElement.id)))render()}},()=>{})}catch(e){}
   db.collection('companies').onSnapshot(snap=>{cos=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.name==='string');coReady=true;render()},()=>{coReady=true;render()});
   db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string').map(v=>v.status==='replied'?{...v,status:'contacted'}:v.status==='declined'?{...v,status:'rejected'}:v);vacReady=true;render()},()=>{vacReady=true;render()});
