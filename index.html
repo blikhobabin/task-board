@@ -700,7 +700,10 @@ body.mood-evening .dpanel.sun .cloud{background:rgba(255,220,235,.16)}
 /* the footer (Settings · account · export) and the db note sit at the very bottom of the screen on every tab, even on short pages.
    --fullh = the window height in page pixels (the page is scaled to .78 on phones, so 100vh isn't reliable there) */
 body{display:flex;flex-direction:column;min-height:var(--fullh,100vh)}
-body>.pfill{flex:1 0 0;min-height:0}  /* takes all the free height, so nothing else stretches */
+body>.pfill{flex:1 0 0;min-height:0}
+/* no rubber-band bounce at the page edges: on iPhone it uncovered a pale strip of bare page under the content,
+   of a different height on every swipe. Pull to refresh is our own, so it keeps working. */
+html,body{overscroll-behavior-y:none}  /* takes all the free height, so nothing else stretches */
 #dbNote{padding-bottom:10px}
 #acct{padding-bottom:12px}
 @media(max-width:600px){#acct{padding-right:110px!important}}
@@ -1074,7 +1077,7 @@ const firstTab=()=>TAB_ORDER.find(tabOn)||'focus';
 const darkUI=()=>settings.theme==='dark'||(settings.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
 function applyTheme(){const d=darkUI(),h=document.documentElement;h.classList.toggle('th-dark',d);h.classList.toggle('th-light',!d)}
 applyTheme();
-{const fh=()=>{const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;document.documentElement.style.setProperty('--fullh',Math.round(innerHeight/z)+'px')};fh();addEventListener('resize',fh);addEventListener('orientationchange',()=>setTimeout(fh,300))}
+{const fh=()=>{const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;document.documentElement.style.setProperty('--fullh',Math.floor(innerHeight/z)+'px')};fh();addEventListener('resize',fh);addEventListener('orientationchange',()=>setTimeout(fh,300))}
 /* ===== Interface language. The board is written in English; with Settings → Language → Русский every piece of interface text
    is swapped as it is drawn (a MutationObserver over the page). Only whole interface strings and known patterns change,
    so task titles, notes and names stay exactly as typed. Dates and plurals are formatted in code (LOC, ruN). ===== */
