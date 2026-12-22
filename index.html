@@ -720,6 +720,8 @@ header .stat{display:flex;align-items:baseline}header .stat b{flex:none}header .
 /* the clock has no card of its own: plain text at the right edge, mirroring the title and tagline on the left */
 body .clockbox,body.mood-evening .clockbox{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-right:14px;align-items:flex-end}
 body .clockbox .tdate{opacity:1}
+/* footer links: the title's purple, without the shimmer, since they are secondary */
+#acct button,#acct .imp{color:light-dark(#8a3fc4,#c79bf5)}
 /* quote strip: draggable */
 .ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
 @media(max-width:600px){
