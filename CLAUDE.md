@@ -35,7 +35,7 @@ Focus, Daily, Work, Calendar, Feed | Personal, Job Search (Tasks / Vacancy track
 - One theme for all tabs, chosen in Settings (Light / Dark / Auto = system): dark means `body.mood-evening` on every tab plus `html.th-dark`. Morning Daily keeps its warm look only in the light theme (dark theme: a dark dawn card). Use `light-dark()` so colors work in both; check new views in both themes.
 - Small, muted secondary text; numbers with thin spaces (70 000), `₽`, thousands on the chart as "−42,8к".
 - Subtle controls: barely visible ×/+ for Daily goals; destructive actions need a second click ("Delete?"). Save/Cancel/Delete in the sticky top-right of cards.
-- Clock block in the header: same height as the header text, Inter 300; white on dark tabs, shimmering blue→purple text on light tabs.
+- Clock block in the header: same height as the header text, Inter 300; shimmering blue→purple text in both themes (lighter shades in dark), same as the tab title and tagline.
 - The user checks details closely (alignment, centering, spacing): verify visually with a screenshot before saying it's done.
 - Desktop first (~90% of use). Phone layout lives only in `<style id="mobile">` under `@media(max-width:600px)`; never change desktop styles for phone fixes.
 - Loading: `makeStore` keeps a copy of all docs in localStorage (`tb-cache-<uid>`), shows it at once and retries the Supabase load with growing timeouts (the network to Supabase from Russia is flaky, especially on mobile).
