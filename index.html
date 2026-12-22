@@ -254,7 +254,7 @@ header .row{max-width:none}
 .ck{width:18px;height:18px;flex:none;border-radius:50%;border:1.5px solid var(--muted);background:transparent;font-size:11px;line-height:1;padding:0;color:#fff;display:inline-flex;align-items:center;justify-content:center}
 .ok .ck{background:var(--fade);border-color:transparent}
 .tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge)}
-.tsep{flex:none;align-self:center;width:1px;height:18px;margin:0 6px;background:currentColor;color:var(--muted);opacity:.35} .tab{border:0;background:transparent;border-radius:999px;padding:0 16px;height:36px;font-size:14px;font-weight:500;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+ .tab{border:0;background:transparent;border-radius:999px;padding:0 16px;height:36px;font-size:14px;font-weight:500;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
 .tab[aria-selected=true]{background:var(--fade);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.3)}
 .tab span{font-size:11px;opacity:.85}
 .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:none}
@@ -660,7 +660,7 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 <style id="settings-css">
 /* Settings */
 html.th-light{color-scheme:light}html.th-dark{color-scheme:dark;background:#141836}
-.tab[hidden],.tsep[hidden]{display:none!important}
+.tab[hidden]{display:none!important}
 .hgear{flex:none;align-self:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
   box-shadow:inset 0 1px 0 var(--edge);transition:color .15s,transform .3s}
 .hgear:hover{color:var(--ink)}.hgear:active{transform:rotate(30deg)}
@@ -937,7 +937,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
   <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
-<div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><button class="tab" role="tab" data-tab="feed">Feed</button><span class="tsep" aria-hidden="true"></span><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
+<div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><button class="tab" role="tab" data-tab="feed">Feed</button><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
 <div class="tabrow toolrow">
   <div class="tools"><input class="search" id="q" type="search" placeholder="Search tasks" aria-label="Search"><button class="btn" id="add">+ New task</button></div></div>
 <div class="jobsub" id="jobSub" style="display:none"></div>
@@ -1881,7 +1881,6 @@ function render(){
   const cnt=sp=>tasks.filter(t=>!t.epic&&t.status!=='done'&&spaceOf(t)===sp).length;
   $('#nWork').textContent=cnt('work');$('#nPers').textContent=cnt('personal');$('#nJob').textContent=cnt('job');
   document.querySelectorAll('.tab').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);b.hidden=!tabOn(b.dataset.tab)});
-  {const sp=document.querySelector('.tsep');if(sp)sp.hidden=!(['focus','daily','work','calendar','feed'].some(tabOn)&&['personal','job','shop','fin','ach'].some(tabOn))}
   if(matchMedia('(max-width:600px)').matches){const at=document.querySelector('.tab[aria-selected=true]'),tb=at&&at.parentElement;if(tb&&tb.__last!==tab){tb.__last=tab;{/* roughly centre the active tab, but start the bar on a whole tab so the leftmost one is never cut */
   tb.style.paddingRight='';const cw=tb.clientWidth,mx=tb.scrollWidth-cw,z=(tb.getBoundingClientRect().width/tb.offsetWidth)||1,r0=tb.getBoundingClientRect().left,L=x=>(x.getBoundingClientRect().left-r0)/z+tb.scrollLeft,aL=L(at),aR=aL+at.offsetWidth;
   const want=Math.min(mx,Math.max(0,aL-cw/2+at.offsetWidth/2)),bs=[0,...[...tb.querySelectorAll('.tab:not([hidden])')].map(x=>Math.max(0,L(x)-4))];
