@@ -718,6 +718,11 @@ body .clockbox,body.mood-evening .clockbox{background:none;border-color:transpar
 body .clockbox .tdate{opacity:1}
 /* footer links: the title's purple, without the shimmer, since they are secondary */
 #acct button,#acct .imp{color:light-dark(#8a3fc4,#c79bf5)}
+/* date fields with a clear button */
+.dw{display:flex;align-items:center;gap:6px;position:relative}.dw input{flex:1;width:100%}
+.dwx{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.26));color:var(--muted);font-size:18px;line-height:1;padding:0;cursor:pointer}
+.dwx:hover{color:var(--ink)}.dw.nodate .dwx{display:none}
+@media(pointer:coarse){.dw.nodate input:not(:focus){color:transparent}.dw.nodate:not(:focus-within)::after{content:attr(data-ph);position:absolute;left:12px;color:var(--muted);font-size:14px;pointer-events:none}}
 /* quote strip: draggable */
 .ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
 @media(max-width:600px){
@@ -1159,7 +1164,7 @@ const I18N={
 'Applied → reply':'Отклик → ответ','Applied → interview':'Отклик → интервью','Time to follow up':'Пора напомнить о себе',
 'No answer yet: marked “No answer” plus applications still waiting for a reply':'Без ответа: отмеченные «Нет ответа» и отклики, которые ещё ждут ответа',
 'Vacancy':'Вакансия','New vacancy':'Новая вакансия','Add vacancy':'Добавить вакансию','Link to the vacancy':'Ссылка на вакансию','Applied on':'Дата отклика','Salary range':'Вилка',
-'Gross':'До налогов','Net':'На руки','Gross or net':'До налогов или на руки','Next step date':'Дата следующего шага','Contact':'Контакт','Recruiter, Telegram or email':'Рекрутер, Telegram или email',
+'Gross':'До налогов','Net':'На руки','Gross or net':'До налогов или на руки','No date':'Без даты','Clear date':'Убрать дату','Next step date':'Дата следующего шага','Contact':'Контакт','Recruiter, Telegram or email':'Рекрутер, Telegram или email',
 'e.g. 500 000 or 450–550k':'например, 500 000 или 450–550k','e.g. follow up, do the test task':'например, напомнить о себе, сделать тестовое','No vacancies yet':'Вакансий пока нет',
 'A · dream: tailored resume, cover letter, referral':'A · мечта: резюме под вакансию, сопроводительное, рекомендация','B · solid: generic resume, short cover letter':'B · хорошая: общее резюме, короткое сопроводительное',
 'C · backup: one-click apply':'C · запасная: отклик в один клик','A — dream company':'A — компания мечты','B — solid option':'B — хороший вариант','C — backup':'C — запасной вариант',
@@ -1767,6 +1772,15 @@ $('#vacView').addEventListener('click',e=>{
   const r=e.target.closest('[data-vid]');if(r){const v=vacs.find(x=>x.id===r.dataset.vid);if(v)openVac(v)}});
 $('#vacView').addEventListener('change',e=>{if(e.target.id==='vfSt'){vf.st=e.target.value;render()}if(e.target.id==='vfCh'){vf.ch=e.target.value;render()}});
 $('#vform').addEventListener('submit',saveVac);
+/* every date field can be empty: a × next to it clears the date (the iPhone picker fills in today by itself and hides its own reset);
+   on touch screens an empty field says "No date", since iOS shows it blank or with a grey today */
+for(const id of ['fDue','vApp','vNd','cChk']){const el=$('#'+id),w=document.createElement('span'),x=document.createElement('button');
+  w.className='dw';w.dataset.ph='No date';x.type='button';x.className='dwx';x.textContent='×';x.title='Clear date';x.setAttribute('aria-label','Clear date');
+  el.replaceWith(w);w.append(el,x);
+  const base=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),upd=()=>w.classList.toggle('nodate',!base.get.call(el));
+  Object.defineProperty(el,'value',{configurable:true,get(){return base.get.call(el)},set(v){base.set.call(el,v);upd()}});
+  el.addEventListener('input',upd);el.addEventListener('change',upd);upd();
+  x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();el.value='';el.blur();el.dispatchEvent(new Event('change',{bubbles:true}))})}
 $('#vCancel').addEventListener('click',closeVac);
 $('#vDel').addEventListener('click',delVac);
 $('#vveil').addEventListener('click',e=>{if(e.target.id==='vveil')closeVac()});
