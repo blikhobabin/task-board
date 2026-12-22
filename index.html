@@ -700,6 +700,9 @@ body.mood-evening .dpanel.sun .cloud{background:rgba(255,220,235,.16)}
 /* the footer (Settings · account · export) and the db note sit at the very bottom of the screen on every tab, even on short pages.
    --fullh = the window height in page pixels (the page is scaled to .78 on phones, so 100vh isn't reliable there) */
 body{display:flex;flex-direction:column;min-height:var(--fullh,100vh)}
+/* in a flex column a block with margin:auto shrinks to its content and gets centred; full width keeps rows left-aligned as before.
+   Not for the header and the ticker: they have real side margins and would stick out */
+body>:where(section,main,.tabrow,.bar,.note,#jobSub,#strips,#dailyView,#focusView,#cal,#finView,#achView){width:100%}
 body>.pfill{flex:1 0 0;min-height:0}
 /* no rubber-band bounce at the page edges: on iPhone it uncovered a pale strip of bare page under the content,
    of a different height on every swipe. Pull to refresh is our own, so it keeps working. */
@@ -708,11 +711,10 @@ html,body{overscroll-behavior-y:none}  /* takes all the free height, so nothing 
 #acct{padding-bottom:12px}
 @media(max-width:600px){#acct{padding-right:110px!important}}
 .sbset svg{vertical-align:-2px;margin-right:4px}  /* plain inline text, so it sits on the same baseline as Sign out */
-/* tab title in the header: the buttons' blue-purple gradient, slowly shimmering (same as the clock); the tagline is a still, quiet purple */
-#htitle{width:fit-content;max-width:100%;background:linear-gradient(90deg,light-dark(#0a6fe8,#5eb0ff),light-dark(#a63fe0,#d58cff) 50%,light-dark(#0a6fe8,#5eb0ff));background-size:200% auto;
+/* tab title in the header: the buttons' blue-purple gradient, slowly shimmering (same as the clock); the tagline shimmers with it */
+#htitle,#tagline{width:fit-content;max-width:100%;background:linear-gradient(90deg,light-dark(#0a6fe8,#5eb0ff),light-dark(#a63fe0,#d58cff) 50%,light-dark(#0a6fe8,#5eb0ff));background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent!important;animation:clkShine 6s linear infinite}
-#tagline{color:light-dark(#74499b,#c9b3ea)!important}
-@media(prefers-reduced-motion:reduce){#htitle{animation:none}}
+@media(prefers-reduced-motion:reduce){#htitle,#tagline{animation:none}}
 /* quote strip: draggable */
 .ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
 @media(max-width:600px){
