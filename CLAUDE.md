@@ -83,3 +83,4 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - Body is a flex column: a new top-level block with `margin:auto` must be in the `body>:where(…){width:100%}` list, otherwise it shrinks and gets centred (header and ticker must not be there).
 - While the status bar (`#status`) is visible, `statusRoom()` sets `--stroom`: the page gets taller and the mic steps up, so the bar covers neither the footer nor the buttons.
 - iPhone home-screen app: iOS 26+ reports `innerHeight` ~59px short when the page isn't taller than the window (WebKit 301108/301994), leaving a bare strip at the bottom. `--fullh` therefore uses `screen.height` there; don't size anything by `innerHeight`/`100dvh`.
+- Outlines of cards, bars, tags, filters: `border:.5px solid var(--edge)` (thin white), no inset highlight line. Dashed borders only mean "empty / not yet" (add-tag button, locked achievements).
