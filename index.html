@@ -717,8 +717,8 @@ html,body{overscroll-behavior-y:none}  /* takes all the free height, so nothing 
 @media(prefers-reduced-motion:reduce){#htitle,#tagline{animation:none}}
 /* header counters: the number is always at the left edge, the status name is centred in the rest */
 header .stat{display:flex;align-items:baseline}header .stat b{flex:none}header .stat>span{flex:1;text-align:center}
-/* the clock has no card of its own: plain text at the right edge, mirroring the title and tagline on the left */
-body .clockbox,body.mood-evening .clockbox{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-right:14px;align-items:flex-end}
+/* the clock has no card of its own: plain text, the time centred over the date */
+body .clockbox,body.mood-evening .clockbox{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-right:14px}
 body .clockbox .tdate{opacity:1}
 /* footer links: the title's purple, without the shimmer, since they are secondary */
 #acct button,#acct .imp{color:light-dark(#8a3fc4,#c79bf5)}
