@@ -636,10 +636,6 @@ tr:hover .cmore,.cmore[aria-expanded=true]{opacity:1;background:var(--line)}
 .vdate.over{background:rgba(255,69,58,.18);color:light-dark(#c4352b,#ff8a80);font-weight:700}
 .vdate.soon{background:rgba(255,214,10,.2);color:light-dark(#8a5a00,#ffd60a);font-weight:700}
 .vrem{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-right:6px;border-radius:999px;font-size:11px;font-weight:700;background:var(--pink);color:var(--pink-ink)}
-.vclh{display:flex;align-items:baseline;gap:8px;margin:26px 0 0;padding:0;border:0;background:none;color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
-.vclh>span:not(.chev){font-size:13px;font-weight:500;color:var(--muted)}
-.vclh small{font-size:12px;font-weight:400;color:var(--muted);opacity:.8}
-.vclh .chev{font-size:13px;color:var(--muted);width:12px}
 .vsalrow{display:flex;gap:6px}.vsalrow input{flex:1;min-width:0}.vsalrow select{width:92px;flex:none}
 #vveil .dlg textarea{height:90px;padding:8px 10px}
  .mlist{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px} .mstrip{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 8px 22px rgba(0,0,0,.05);cursor:pointer;transition:transform .12s} .mstrip:hover{transform:translateY(-1px)} .mnm{display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--muted);min-width:0} .mnm b{font-size:14px;color:var(--ink);font-weight:600} .mamt{margin-left:auto;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap} .mamt.out{color:light-dark(#c4352b,#ff8a80)} .mamt.in{color:light-dark(#1f8f43,#5ed886)} .mic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;font-size:18px;font-weight:700;flex:none} .mic.in{background:rgba(52,199,89,.18);color:light-dark(#1f8f43,#5ed886)} .mic.out{background:rgba(255,69,58,.16);color:light-dark(#c4352b,#ff8a80)} .fcell{cursor:text;transition:background .12s} .fcell:hover{background:light-dark(rgba(10,132,255,.07),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px light-dark(rgba(10,132,255,.25),rgba(255,255,255,.14));border-radius:8px} .ftab td.fed{padding:3px 4px} .fein{width:100%;min-width:76px;height:28px;padding:0 8px;border-radius:8px;border:1px solid #0a84ff;background:light-dark(#fff,#262833);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;text-align:center;outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.2)} .ftot{display:block;margin:2px auto 0;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:smaller;font-weight:400;cursor:text;white-space:nowrap} .ftot b{font-weight:400;color:inherit} .ftot:hover{text-decoration:underline dotted;text-underline-offset:3px} .ftotin{display:block;margin:6px auto 0;width:110px} .acct{margin-top:-6px!important;font-size:12px!important} .acct button,.acct .imp{border:0;background:none;padding:0;color:var(--em-ink);font:inherit;cursor:pointer} .acct button:hover,.acct .imp:hover{text-decoration:underline} .acct .imp input{display:none} .login{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:light-dark(rgba(240,242,248,.6),rgba(10,10,20,.6));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)} .login.open{display:flex} .lgcard{width:min(360px,100%);display:grid;gap:10px;padding:26px;border-radius:26px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 20px 60px rgba(0,0,0,.18)} .lgcard h2{margin:0;font-size:22px} .lgcard p{margin:0 0 6px;color:var(--muted);font-size:13px} .lgcard input{height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fff,#262833);color:var(--ink);font:inherit;font-size:15px} .lgcard .btn{height:42px;margin-top:4px} .lgmsg{color:var(--red)!important;min-height:16px;margin:0!important} .lgcard .btn.busy{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:progress;opacity:.92} .lgspin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:lgspin .8s linear infinite} @keyframes lgspin{to{transform:rotate(360deg)}} .lghint{margin:0!important;min-height:0;font-size:12px!important;line-height:1.4;color:var(--muted);text-align:center} .lghint:empty{display:none}</style>
@@ -1133,7 +1129,7 @@ const I18N={
 'New task':'Новая задача','Title':'Название','Space':'Пространство','Save':'Сохранить','Cancel':'Отмена','Delete':'Удалить','Delete?':'Удалить?','Close':'Закрыть','Create':'Создать',
 'Edit':'Изменить','Edit details':'Подробнее','Remove':'Убрать','Reopen':'Открыть снова','Back to work':'Вернуть в работу','Reset':'Сбросить','Start':'Начать','Add':'Добавить',
 'Are you sure?':'Точно?','Click again to delete':'Нажмите ещё раз, чтобы удалить','Discard':'Не сохранять','Discard changes?':'Не сохранять изменения?','Keep editing':'Продолжить',
-'What you typed in this task will be lost.':'Всё, что вы ввели в этой задаче, пропадёт.','Closed':'Закрыта',
+'What you typed in this task will be lost.':'Всё, что вы ввели в этой задаче, пропадёт.','Closed':'Закрытые','Loading vacancies…':'Загружаю вакансии…','Nothing here.':'Здесь пусто.','No vacancies yet. Add the first one.':'Вакансий пока нет. Добавьте первую.',
 'Images are saved with the task when you click Save.':'Картинки сохранятся вместе с задачей, когда вы нажмёте «Сохранить».','Images must be under 20 MB.':'Картинка должна быть меньше 20 МБ.',
 'Image upload isn’t available in this window.':'Загрузка картинок в этом окне недоступна.','Uploading…':'Загружаю…','Wait for the image upload to finish.':'Дождитесь загрузки картинки.',
 'Wait for the upload to finish.':'Дождитесь окончания загрузки.','Write something or add an image first.':'Сначала напишите что-нибудь или добавьте картинку.',
@@ -1160,7 +1156,7 @@ const I18N={
 'Final interview set':'Финал назначен','Final interview done':'Финал пройден','Offer':'Оффер','Rejected':'Отказ','No answer':'Нет ответа','To apply':'Откликнуться',
 'Company site':'Сайт компании','Recruiter direct':'Рекрутер напрямую','Headhunter':'Хедхантер','Referral':'Рекомендация','Habr Career':'Хабр Карьера','Other':'Другое',
 'All channels':'Все каналы','All statuses':'Все статусы','Channel filter':'Фильтр по каналу','Status filter':'Фильтр по статусу','By channel':'По каналам','Applied this week':'Откликов за неделю',
-'Applied → reply':'Отклик → ответ','Applied → interview':'Отклик → интервью','Offer, rejected, no answer':'Оффер, отказ, нет ответа','Time to follow up':'Пора напомнить о себе',
+'Applied → reply':'Отклик → ответ','Applied → interview':'Отклик → интервью','Time to follow up':'Пора напомнить о себе',
 'No answer yet: marked “No answer” plus applications still waiting for a reply':'Без ответа: отмеченные «Нет ответа» и отклики, которые ещё ждут ответа',
 'Vacancy':'Вакансия','New vacancy':'Новая вакансия','Add vacancy':'Добавить вакансию','Link to the vacancy':'Ссылка на вакансию','Applied on':'Дата отклика','Salary range':'Вилка',
 'Gross':'До налогов','Net':'На руки','Gross or net':'До налогов или на руки','Next step date':'Дата следующего шага','Contact':'Контакт','Recruiter, Telegram or email':'Рекрутер, Telegram или email',
@@ -1635,7 +1631,7 @@ const VCOLS=[166,320,52,52,76,70,172,98,166,88],VCOLS_M=[136,310,44,44,56,64,172
 const VCHI={hh:'https://hh.ru/favicon.ico',getmatch:'https://getmatch.ru/favicon.ico'};
 const vChan=k=>VCHI[k]?`<img class="vchi" src="${VCHI[k]}" alt="${esc(VCHN[k])}" title="${esc(VCHN[k])}" width="20" height="20" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(VCHN[k]||'—');
 const VCAT={A:'A · dream: tailored resume, cover letter, referral',B:'B · solid: generic resume, short cover letter',C:'C · backup: one-click apply'};
-let vacs=[],vacReady=false,vf={cat:'',st:'',ch:''},vsort={k:'next',dir:1},vClosedOpen=false,vEdit=null;
+let vacs=[],vacReady=false,vf={cat:'',st:'',ch:''},vsort={k:'next',dir:1},vEdit=null;
 let jobSub=(()=>{try{const j=localStorage.getItem('jobSub');return j==='vac'||j==='co'?j:'tasks'}catch(e){return'tasks'}})();
 const vIso=n=>isoOf(new Date(today.getTime()+n*864e5));
 const vD=iso=>iso?new Date(iso+'T00:00').toLocaleDateString(LOC,{day:'numeric',month:'short'}):'';
@@ -1715,7 +1711,6 @@ function renderVac(){
   const sk=vsort.k==='next'?'next':vsort.k;
   const srt=l=>[...l].sort((a,b)=>{const x=vSortKey(a,sk),y=vSortKey(b,sk);return (x<y?-1:x>y?1:0)*vsort.dir||String(a.company).localeCompare(String(b.company))});
   const A=srt(act.filter(okF)),C=srt(vacs.filter(v=>VCLOSED.has(v.status)).filter(okF));
-  const showC=vClosedOpen||VCLOSED.has(vf.st);
   const bar=`<div class="vbar"><div class="seg" role="group" aria-label="Category">${[['','All'],['A','A'],['B','B'],['C','C']].map(([k,n])=>`<button type="button" data-vcat="${k}" aria-pressed="${vf.cat===k}">${n}</button>`).join('')}</div>
     <select class="vsel" id="vfSt" aria-label="Status filter"><option value="">All statuses</option>${VST.map(([k,n])=>`<option value="${k}"${vf.st===k?' selected':''}>${n}</option>`).join('')}</select>
     <select class="vsel" id="vfCh" aria-label="Channel filter"><option value="">All channels</option>${VCH.map(([k,n])=>`<option value="${k}"${vf.ch===k?' selected':''}>${n}</option>`).join('')}</select>
@@ -1724,7 +1719,7 @@ function renderVac(){
   const emp=`<p class="fempty">${!vacReady?'Loading vacancies…':vacs.length?'Nothing here.':'No vacancies yet. Add the first one.'}</p>`;
   const activeH=`<div class="fh"><h2>Applied<span>${AP.length}</span></h2></div>`+(AP.length?vTable(AP):emp)
     +`<div class="fh"><h2>To apply<span>${FD.length}</span></h2></div>`+(FD.length?vTable(FD):emp);
-  const closedH=C.length?`<button type="button" class="vclh" id="vClosed" aria-expanded="${showC}"><span class="chev">${showC?'▾':'▸'}</span>Closed<span>${C.length}</span><small>Offer, rejected, no answer</small></button>${showC?vTable(C):''}`:'';
+  const closedH=C.length?`<div class="fh"><h2>Closed<span>${C.length}</span></h2></div>`+vTable(C):'';
   $('#vacView').innerHTML=fun+vSyncBar()+bar+activeH+closedH;
 }
 function openVac(v){
@@ -1769,7 +1764,6 @@ $('#vacView').addEventListener('click',e=>{
   const c=e.target.closest('[data-vcat]');if(c){vf.cat=c.dataset.vcat;render();return}
   const s=e.target.closest('[data-vs]');if(s){const k=s.dataset.vs==='next_date'?'next':s.dataset.vs;if(vsort.k===k)vsort.dir*=-1;else vsort={k,dir:1};render();return}
   if(e.target.closest('#vAdd')){openVac(null);return}
-  if(e.target.closest('#vClosed')){vClosedOpen=!vClosedOpen;render();return}
   const r=e.target.closest('[data-vid]');if(r){const v=vacs.find(x=>x.id===r.dataset.vid);if(v)openVac(v)}});
 $('#vacView').addEventListener('change',e=>{if(e.target.id==='vfSt'){vf.st=e.target.value;render()}if(e.target.id==='vfCh'){vf.ch=e.target.value;render()}});
 $('#vform').addEventListener('submit',saveVac);
