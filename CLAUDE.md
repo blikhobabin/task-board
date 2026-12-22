@@ -98,3 +98,4 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - Texts of this tab are written in both languages in the code with `G(en, ru)`, not in `I18N`.
 - `renderGym()` does not redraw while a field is focused or a finger is down (`gDirty`), otherwise clicks and the phone keyboard are lost; actions call `renderGym(true)`.
 - Rest timer `#gRest`: end time in `localStorage` `tb-gym-rest`, screen kept awake while it runs. Progress: weight and reps on one axis, estimated max (Epley) on the same axis, body weight in a separate strip below (never a second axis).
+- No task counters in the header (same header on every tab: title, tagline, clock). Overdue / blocked are chips at the right of the tag row (`#flags`, state `flag`): counted within the chosen tag and search, tap filters the board.

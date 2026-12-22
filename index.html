@@ -41,10 +41,6 @@ header{background:var(--em);color:#04140d;padding:22px max(4vw,16px) 18px}
 header .row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;max-width:1400px;margin:auto}
 h1{margin:0;font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.05}
 header p{margin:4px 0 0;font-size:15px}
-.stats{display:flex;flex-wrap:wrap;gap:8px}
-.stat{background:#ffffff;color:#0b0b0b;padding:6px 12px;font-size:14px;white-space:nowrap}
-.stat b{font-size:18px;margin-right:4px}
-.stat.bad{background:#ffd6e0;color:#8a1538}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px max(4vw,16px);max-width:1400px;margin:auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);padding:5px 10px 5px 5px;min-height:40px}
@@ -113,7 +109,6 @@ body{font-size:14px}
 header{padding:18px max(4vw,16px) 16px;border-radius:0 0 20px 20px}
 h1{font-size:17px;font-weight:700;letter-spacing:.01em}
 header p{font-size:13px}
-.stat{border-radius:999px;font-size:12px;padding:5px 12px}.stat b{font-size:14px}
 .chip{border-radius:999px;font-size:13px;min-height:36px;padding:3px 12px 3px 3px}
 .chip .av{width:26px;height:26px;font-size:12px}
 .search{border-radius:12px;height:38px;font-size:14px}
@@ -175,13 +170,9 @@ body.mood-evening .dsub-tabs{background:rgba(255,255,255,.12)}body.mood-evening 
 body.mood-evening header,body.mood-evening .tabs{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 body.mood-evening header,body.mood-evening header h1{color:#f2f2f7}body.mood-evening .tab{color:rgba(255,255,255,.7)}body.mood-evening .tab[aria-selected=true]{color:#fff}
 body.mood-evening .dpanel.moon{background:linear-gradient(175deg,rgba(27,32,80,.85) 0%,rgba(42,40,96,.85) 50%,rgba(58,45,107,.85) 100%);border-color:rgba(255,255,255,.14)}
-header,.col,.chip,.search,.stat,.btn.ghost,.dlg,.toast{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--edge);box-shadow:0 8px 28px rgba(0,0,0,.07)}
+header,.col,.chip,.search,.btn.ghost,.dlg,.toast{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--edge);box-shadow:0 8px 28px rgba(0,0,0,.07)}
 header{color:var(--ink);margin:24px max(4vw,16px) 0;border-radius:26px;padding:18px 22px}
 header .row{max-width:none}
-.stat{color:var(--ink)}
-.stat.bad{background:linear-gradient(135deg,rgba(255,55,95,.22),rgba(255,55,95,.04));color:var(--pink-ink)}
-.stat.mute{background:light-dark(rgba(142,142,147,.16),rgba(142,142,147,.2));color:light-dark(#5f5f66,#b9b9c2)}
-.stat.bad,.stat.mute{background:var(--glass)} /* header counters: same plain tile for all, only the text color differs */
 .chip[aria-pressed=true]{background:linear-gradient(135deg,rgba(10,132,255,.22),rgba(191,90,242,.14));border-color:rgba(10,132,255,.45);box-shadow:none}
 .btn{background:var(--fade);color:#fff;border:0;box-shadow:0 6px 18px rgba(10,132,255,.32),inset 0 1px 0 rgba(255,255,255,.35)}
 .btn.ghost{color:var(--ink)}
@@ -453,10 +444,9 @@ header .row{max-width:none}
 .acard:hover .adel{opacity:.85}@media(hover:none){.adel{opacity:.5}}
 @media(prefers-reduced-motion:reduce){.acard,.amedal{transition:none}.acard.got::after,.acard.got .amedal{animation:none}}
 body.mood-evening #achView .fempty{color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)}
-header{position:relative}.hright{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:stretch;gap:12px;margin-left:auto} .hright .stats{align-self:center} header .row{align-items:stretch!important}.clockbox{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:2px 20px;margin:-10px -14px -10px 0;border-radius:18px;background:linear-gradient(160deg,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.16)),light-dark(rgba(255,255,255,.25),rgba(255,255,255,.05)));border:1px solid light-dark(rgba(120,90,220,.18),rgba(255,255,255,.2));box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.28)),0 8px 24px light-dark(rgba(90,60,200,.10),rgba(10,10,40,.18));-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);color:#fff}
+header{position:relative}.hright{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:stretch;gap:12px;margin-left:auto} header .row{align-items:stretch!important}.clockbox{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:2px 20px;margin:-10px -14px -10px 0;border-radius:18px;background:linear-gradient(160deg,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.16)),light-dark(rgba(255,255,255,.25),rgba(255,255,255,.05)));border:1px solid light-dark(rgba(120,90,220,.18),rgba(255,255,255,.2));box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.28)),0 8px 24px light-dark(rgba(90,60,200,.10),rgba(10,10,40,.18));-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);color:#fff}
 .tdate{font-family:Inter,system-ui,sans-serif;font-size:11.5px;font-weight:300;letter-spacing:.01em;opacity:.85;white-space:nowrap}
 .tclock{font-family:Inter,system-ui,sans-serif;font-size:19px;font-weight:300;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:4px}
-header .stats:empty{display:none}
 body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{background:linear-gradient(90deg,light-dark(#1f6fe5,#5eb0ff),light-dark(#9b3bdc,#d58cff) 50%,light-dark(#1f6fe5,#5eb0ff));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:clkShine 6s linear infinite} .clockbox .tdate{opacity:.85} @keyframes clkShine{to{background-position:200% center}} @media (prefers-reduced-motion:reduce){.clockbox .tdate,.clockbox .tclock{animation:none}}
 #finView{display:none;max-width:1300px;margin:auto;padding:6px max(4vw,16px) 40px}
 .fup h2{font-size:18px;margin:6px 0 10px}
@@ -719,8 +709,6 @@ html,body{overscroll-behavior-y:none}  /* takes all the free height, so nothing 
 #htitle,#tagline{width:fit-content;max-width:100%;background:linear-gradient(90deg,light-dark(#0a6fe8,#5eb0ff),light-dark(#a63fe0,#d58cff) 50%,light-dark(#0a6fe8,#5eb0ff));background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent!important;animation:clkShine 6s linear infinite}
 @media(prefers-reduced-motion:reduce){#htitle,#tagline{animation:none}}
-/* header counters: the number is always at the left edge, the status name is centred in the rest */
-header .stat{display:flex;align-items:baseline}header .stat b{flex:none}header .stat>span{flex:1;text-align:center}
 /* the clock has no card of its own: plain text, the time centred over the date */
 body .clockbox,body.mood-evening .clockbox{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-right:14px}
 body .clockbox .tdate{opacity:1}
@@ -738,8 +726,13 @@ body .clockbox .tdate{opacity:1}
 .fempty{border:.5px solid var(--edge)!important;background:var(--glass)}
 /* A/B/C: wide enough for the selected one to be a lying pill, not a standing oval */
 .vbar .seg button{min-width:42px;text-align:center}
-/* narrow window on a computer: the counters become a 2x2 grid (as on the phone) so the header stays one centred row */
-@media(min-width:601px) and (max-width:900px){header .row,.hright{flex-wrap:nowrap!important}header .stats{display:grid;grid-template-columns:auto auto;gap:5px}header .stat{padding:3px 10px;font-size:11.5px}header .stat b{font-size:13px}.clockbox{flex:none}header .row>div:first-child{align-self:center}}
+/* overdue / blocked next to the tags: counted for the chosen tag, tap = show only these tasks, tap again = all; hidden when zero */
+.flags{display:flex;gap:6px;margin-left:auto}.flags:empty{display:none}
+.chip.flag{padding:3px 14px;gap:5px;cursor:pointer}.chip.flag b{font-weight:700}
+.chip.flag.bad{color:var(--red)}.chip.flag.mute{color:var(--muted)}
+.chip.flag.bad[aria-pressed=true]{background:light-dark(rgba(255,55,95,.13),rgba(255,55,95,.24));border-color:var(--red)}
+.chip.flag.mute[aria-pressed=true]{color:var(--ink)}
+@media(max-width:600px){.bar{gap:6px}.bar .chips,.bar .flags:not(:empty){display:contents}.chip.flag{order:-1}}
 /* quote strip: draggable */
 .ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
 @media(max-width:600px){
@@ -921,15 +914,13 @@ html{zoom:.78}
 body{padding-top:calc(env(safe-area-inset-top,0px)/.78 + min(env(safe-area-inset-top,0px),1px)*8)}
 header{margin:14px 20px 0;padding:12px 18px;border-radius:22px}
 header .row{row-gap:8px!important}
-.hright:not(:has(.stats:not(:empty):not([style*="none"]))){display:none}
+.hright{display:none}
 header h1{margin:0}
 header h1{font-size:22px}
 header p{font-size:14px}
 header .row{flex-wrap:nowrap!important;align-items:center!important}header .row>div:first-child{flex:1 1 auto;min-width:0}
 .hright{margin-left:0;flex:none;justify-content:flex-end;gap:6px}
 .clockbox{display:none}
-header .stats{display:grid!important;grid-template-columns:auto auto;gap:5px}
-.stat{padding:3px 9px;font-size:11.5px;text-align:center}.stat b{font-size:13px}
 .tabrow{padding:12px 20px 0;gap:10px}
 .tabs{width:100%}
 .tools{width:100%;display:flex;gap:8px}.tools .search{flex:1;min-width:0;max-width:none}
@@ -1089,7 +1080,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
 <header><div class="row">
   <div><h1 id="htitle">My tasks</h1>
     <div class="sub"><p id="tagline">Main focus: top-management meeting on December 7</p><span class="count" id="count"></span></div></div>
-  <div class="hright"><div class="stats" id="stats"></div><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
+  <div class="hright"><div class="clockbox"><span class="tclock" id="clock"></span><span class="tdate" id="todayLbl"></span></div></div>
 </div></header>
 <div class="ticker" id="ticker" aria-label="Quotes"><div class="tk-track" id="tkTrack"></div></div>
 <div class="tabrow tabbar"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="focus">Focus <span id="nFocus"></span></button><button class="tab" role="tab" data-tab="daily">Daily <span id="nDaily"></span></button><button class="tab" role="tab" data-tab="work">Work <span id="nWork"></span></button><button class="tab" role="tab" data-tab="calendar">Calendar <span id="nCal"></span></button><button class="tab" role="tab" data-tab="feed">Feed</button><button class="tab" role="tab" data-tab="personal">Personal <span id="nPers"></span></button><button class="tab" role="tab" data-tab="job">Job Search <span id="nJob"></span></button><button class="tab" role="tab" data-tab="shop">Shopping <span id="nShop"></span></button><button class="tab" role="tab" data-tab="fin">Financial</button><button class="tab" role="tab" data-tab="gym">Gym</button><button class="tab" role="tab" data-tab="ach">Achievements <span id="nAch"></span></button></div></div>
@@ -1098,7 +1089,7 @@ html.ptr-anim .ptr-in{transition:opacity .35s ease,top .6s cubic-bezier(.4,0,.2,
 <div class="jobsub" id="jobSub" style="display:none"></div>
 <div class="jobsub" id="finSub" style="display:none"></div>
 <div class="bar">
-  <div class="chips" id="chips"></div>
+  <div class="chips" id="chips"></div><div class="flags" id="flags"></div>
 </div>
 <p class="status" id="status">Loading tasks…</p>
 <main class="board" id="board"></main>
@@ -1280,7 +1271,7 @@ const I18N={
 'open':'открыто','in progress':'в работе','blocked':'в блоке','overdue':'просрочено','done':'готово','unlocked':'получено',
 'day to the meeting':'дн. до встречи','days to the meeting':'дн. до встречи','Meeting is':'Встреча','today':'сегодня','Meeting is over':'Встреча прошла','Открыть Focus →':'Открыть Фокус →',
 '+ Add':'+ Добавить','+ New company':'+ Компания','+ New task':'+ Новая задача','+ New vacancy':'+ Вакансия','+ Subtask':'+ Подзадача',
-'Search':'Поиск','Search tasks':'Поиск задач','Search notes':'Поиск по заметкам','All':'Все','Tasks':'Задачи','Vacancy tracker':'Вакансии','Company tracker':'Компании',
+'Search':'Поиск','Search tasks':'Поиск задач','Show only overdue tasks':'Показать только просроченные','Show only blocked tasks':'Показать только заблокированные','Search notes':'Поиск по заметкам','All':'Все','Tasks':'Задачи','Vacancy tracker':'Вакансии','Company tracker':'Компании',
 'To do':'К выполнению','In progress':'В работе','In review / On hold':'На проверке / на паузе','Done':'Готово','Drag a task here':'Перетащите задачу сюда',
 'Highest':'Наивысший','High':'Высокий','Medium':'Средний','Low':'Низкий','Lowest':'Самый низкий',
 'Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.':'Задачи хранятся в вашей базе: изменения видны на всех устройствах. Перетаскивайте карточки между колонками или меняйте статус внутри карточки.',
@@ -1424,7 +1415,7 @@ if(!tabOn(tab))tab=firstTab();
 try{const r=JSON.parse(localStorage.getItem('tb-reload')||'null');localStorage.removeItem('tb-reload');if(r&&TABS.includes(r.tab)&&Date.now()-r.t<15000){tab=r.tab;window.__ptrCont=!!r.pull;history.replaceState(null,'','#'+tab);history.scrollRestoration='manual';scrollTo(0,0)}}catch(e){}
 const spaceOf=t=>{const p=t.parent&&byId(t.parent),v=(p||t).space;return ['personal','job'].includes(v)?v:'work'};
 let comments=[],assets=null,pend=[],cmBusy=0,dBusy=0;
-let tasks=[],db=null,area=null,q='',editing=null,ready=false;
+let tasks=[],db=null,area=null,flag='',q='',editing=null,ready=false;
 const byId=id=>tasks.find(t=>t.id===id);
 const BLK=b=>`${KEY(b)} ${esc(b.title)}`;
 const openBlockers=t=>(t.blockedBy||[]).map(byId).filter(b=>b&&b.status!=='done');
@@ -1455,6 +1446,11 @@ async function remove(id){if(!db)return;try{await db.doc('tasks/'+id).delete()}c
 const kids=id=>tasks.filter(x=>x.parent===id);
 const ord=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.id-b.id;
 let expanded=new Set();
+/* overdue / blocked filter: everything marked so on the board, tasks, subtasks and epics alike. Turning it on unfolds the epics
+   whose subtasks match (they can still be folded by hand); turning it off folds back what it unfolded */
+const FL={overdue:t=>!!overdue(t),blocked:t=>t.status!=='done'&&openBlockers(t).length>0};
+let flagOpen=[];
+function setFlag(f){flagOpen.forEach(id=>expanded.delete(id));flagOpen=[];flag=f;if(f)for(const t of tasks)if(t.parent&&FL[f](t)&&!expanded.has(t.parent)){expanded.add(t.parent);flagOpen.push(t.parent)}}
 const SL={doing:'in progress',review:'in review / on hold'};
 function sub(k){const bl=openBlockers(k);return `<li class="subrow${k.status==='done'?' ok':''}" data-sid="${k.id}"><button class="ck" data-ck="${k.id}" aria-label="Mark done">${k.status==='done'?'✓':''}</button><span class="st">${picon(k.pri)} ${KEY(k)} ${esc(k.title)}${SL[k.status]?` <span class="lbl">· ${SL[k.status]}</span>`:''}${bl.length?` <em>· blocked by ${bl.map(BLK).join(', ')}</em>`:''}</span><span class="due${overdue(k)?' over':''}">${k.due?fmt(k.due):''}</span>${k.status==='todo'?`<button class="sstart" data-sstart="${k.id}">Start</button>`:''}${k.status!=='done'?ftog(k):''}</li>`}
 const segBar=(ks,sm)=>{const n=Math.max(ks.length,1);return `<div class="segbar${sm?' sm':''}" role="img" aria-label="${ks.filter(k=>k.status==='done').length} of ${ks.length} subtasks done">${(()=>{const d=ks.filter(k=>k.status==='done').length;return Array.from({length:n},(_,i)=>`<span class="${i<d?'on':''}"></span>`).join('')})()}</div>`};
@@ -2082,19 +2078,23 @@ function render(){
   buildKeys();
   const days=Math.round((BIG-today)/864e5);
   $('#count').innerHTML=days>0?`<b>${days}</b> ${days===1?'day':'days'} to the meeting`:(days===0?'Meeting is <b>today</b>':'Meeting is over');
-  const match=t=>(!area||t.area===area)&&(!q||(t.title+' '+t.desc+' '+(t.tags||[]).join(' ')+' '+t.area+' '+KEY(t)).toLowerCase().includes(q));
+  const base=t=>(!area||t.area===area)&&(!q||(t.title+' '+t.desc+' '+(t.tags||[]).join(' ')+' '+t.area+' '+KEY(t)).toLowerCase().includes(q));
   const isA=tab==='ach'||tab==='fin'||tab==='feed'||tab==='gym';
   const isD=tab==='daily';const dk=darkUI();document.body.classList.toggle('mood-morning',!dk&&isD&&daySub==='morning');document.body.classList.toggle('mood-evening',dk);
   {/* the strip behind the clock / battery takes the tab's background colour */const tc=$('#themeColor'),c=getComputedStyle(document.documentElement).backgroundColor;if(tc&&c&&tc.content!==c)tc.content=c}const isC=tab==='calendar'||isD||isA;const isF=tab==='focus',isS=tab==='shop'||isC;
   $('#nDaily').textContent=renderDaily()||'';$('#dailyView').style.display=isD?'block':'none';
   const inTab=isF||isS?tasks:tasks.filter(t=>spaceOf(t)===tab);
   $('#nCal').textContent=renderCal()||'';$('#cal').style.display=tab==='calendar'?'block':'none';$('#nAch').textContent=renderAch()||'';$('#achView').style.display=tab==='ach'?'block':'none';renderFeed();$('#feedView').style.display=tab==='feed'?'block':'none';$('#gymView').style.display=tab==='gym'?'block':'none';renderGym();renderFin();$('#finView').style.display=tab==='fin'?'block':'none';if(tab==='fin')layoutEv();
-  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#stats').style.display=isS||isF?'none':'';$('#dbNote').style.display=isF||tab==='feed'||tab==='gym'?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||tab==='focus'||isA?'none':'';
+  renderShop();$('#shopView').style.display=tab==='shop'?'block':'none';$('#dbNote').style.display=isF||tab==='feed'||tab==='gym'?'none':'';$('#add').style.display=tab==='shop'||tab==='calendar'||tab==='focus'||isA?'none':'';
   $('#nFocus').textContent=renderFocus();
   const isV=tab==='job'&&jobSub==='vac',isCo=tab==='job'&&jobSub==='co';renderJobSub();renderVac();$('#vacView').style.display=isV?'block':'none';renderCo();$('#coView').style.display=isCo?'block':'none';
   $('#focusView').style.display=isF?'block':'none';$('#board').style.display=isF||isS?'none':'';document.querySelector('.bar').style.display=isF||isS?'none':'';$('#q').style.display=isF||isS?'none':'';
-  if(isV||isCo){$('#board').style.display='none';document.querySelector('.bar').style.display='none';$('#q').style.display='none';$('#add').style.display='none';$('#stats').style.display='none'}
+  if(isV||isCo){$('#board').style.display='none';document.querySelector('.bar').style.display='none';$('#q').style.display='none';$('#add').style.display='none'}
   $('#qFab').style.display=$('#qHelpB').style.display=tab==='focus'?'none':'';if(tab==='focus')qhClose();
+  if(area&&!inTab.some(t=>t.area===area))area=null;
+  const fn=k=>inTab.filter(t=>FL[k](t)&&base(t)).length;if(flag&&!fn(flag)&&!q)setFlag('');
+  $('#flags').innerHTML=[['overdue','bad','Show only overdue tasks'],['blocked','mute','Show only blocked tasks']].map(([k,c,h])=>{const n=fn(k);return n||flag===k?`<button type="button" class="chip flag ${c}" data-flag="${k}" aria-pressed="${flag===k}" title="${h}"><b>${n}</b><span>${k}</span></button>`:''}).join('');
+  const match=t=>base(t)&&(!flag||FL[flag](t));
   const vis=inTab.filter(t=>!(t.parent&&byId(t.parent))&&(match(t)||(t.epic&&kids(t.id).some(match))));
   $('#board').innerHTML=COLS.map(([k,n])=>{const list=vis.filter(t=>t.status===k).sort(ord);
     return `<section class="col ${k}" data-col="${k}"><h2><span>${n}</span><span>${k==='doing'?doingList().length+' / '+WIP+' mine':list.length}</span></h2>${list.map(card).join('')||`<div class="empty">${ready?'Drag a task here':''}</div>`}</section>`}).join('');
@@ -2111,7 +2111,6 @@ function render(){
   $('#htitle').textContent={focus:'Focus',daily:'Daily',work:'Work',calendar:'Calendar',personal:'Personal',job:'Job Search',shop:'Shopping',fin:'Financial',ach:'Achievements',feed:'Feed',gym:'Gym'}[tab]||'My tasks';
   $('#tagline').textContent=tab==='gym'?'Plan, log and progress':tab==='feed'?'Notes and thoughts':tab==='fin'?(onPrj()?'Loan payment schedule':'Loan payments, income and balance forecast'):tab==='ach'?'Wins worth remembering':isD?'Morning and evening digest':tab==='calendar'?'Due dates: this week and the next two':tab==='shop'?'Shopping list':isF?'What matters right now':tab==='work'?'Current work at X5 Digital':tab==='job'?(isV?'Vacancy tracker: applications, statuses and next steps':isCo?'Company tracker: careers sites to check every week':'Resume and applications'):'Health and personal growth';
   $('#count').style.display=days<0||tab==='personal'||tab==='job'||isS?'none':'';
-  $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b><span>open</span></span><span class="stat"><b>${leaf.filter(t=>t.status==='doing').length}</b><span>in progress</span></span><span class="stat mute"><b>${open.filter(t=>openBlockers(t).length).length}</b><span>blocked</span></span><span class="stat bad"><b>${leaf.filter(overdue).length}</b><span>overdue</span></span>`;
   const areas=[...new Set(inTab.map(t=>t.area).filter(Boolean))];
   if(area&&!areas.includes(area))area=null;
   $('#chips').innerHTML=`<button class="chip area" data-a="" aria-pressed="${!area}">All</button>`+areas.map(a=>`<button class="chip area" data-a="${esc(a)}" aria-pressed="${area===a}">${esc(a)}</button>`).join('');
@@ -2678,7 +2677,7 @@ $('#shopList').addEventListener('click',async e=>{
   const st=e.target.closest('[data-st]');if(st){const x=shop.find(y=>y.id===st.closest('[data-sh]').dataset.sh);if(x&&x.status!==st.dataset.st){x.status=st.dataset.st;render();shopSave(x)}return}
   const d=e.target.closest('[data-sdel]');if(d){const id=d.dataset.sdel;shop=shop.filter(y=>y.id!==id);render();if(db)try{await db.doc('shopping/'+id).delete()}catch(err){toast('Couldn’t delete')}return}
   if(e.target.closest('[data-sclear]')){const gone=shop.filter(y=>y.status==='bought');shop=shop.filter(y=>y.status!=='bought');render();if(db)for(const y of gone){try{await db.doc('shopping/'+y.id).delete()}catch(err){}}}});
-const setTab=v=>{tab=TABS.includes(v)&&tabOn(v)?v:firstTab();area=null;try{if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab)}catch(e){}render()};
+const setTab=v=>{tab=TABS.includes(v)&&tabOn(v)?v:firstTab();area=null;setFlag('');try{if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab)}catch(e){}render()};
 $('#feedView').addEventListener('click',e=>{
   const v=e.target.closest('[data-fv]');if(v){feedView=v.dataset.fv;try{localStorage.setItem('tb-feed-view',feedView)}catch(_){}renderFeed();return}
   if(e.target.closest('a'))return;
@@ -2730,6 +2729,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 window.addEventListener('hashchange',()=>{setTab(location.hash.slice(1));requestAnimationFrame(()=>scrollTo(0,0))});
 if(TABS.includes(location.hash.slice(1)))requestAnimationFrame(()=>scrollTo(0,0));
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#flags').addEventListener('click',e=>{const b=e.target.closest('[data-flag]');if(!b)return;setFlag(flag===b.dataset.flag?'':b.dataset.flag);render()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a||null;render()});
 const board=$('#board');
 $('#focusView').addEventListener('click',e=>{if(Date.now()-fdragClick<450)return;
