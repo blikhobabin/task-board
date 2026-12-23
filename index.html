@@ -1907,7 +1907,7 @@ const vNum=u=>(String(u||'').match(/vacancy\/(\d+)/)||[])[1]||'';
 const picksOn=()=>{const have=new Set(vacs.flatMap(v=>[v.url,vNum(v.url)]).filter(Boolean));
   return picks.filter(p=>!p.state&&!(have.has(p.url)||(vNum(p.url)&&have.has(vNum(p.url))))).sort((a,b)=>String(b.added||'').localeCompare(String(a.added||''))||(a.rank??99)-(b.rank??99))};
 function pickTable(L){
-  const m=matchMedia('(max-width:600px)').matches,W=m?[118,164,40,142,140,290,230,70]:[160,262,50,146,140,258,190,72],H=['Company','Role','Link','','Level, format','Why it fits','Risk','Added'];
+  const m=matchMedia('(max-width:600px)').matches,W=m?[130,152,40,142,140,290,230,70]:[160,262,50,146,140,258,190,72],H=['Company','Role','Link','','Level, format','Why it fits','Risk','Added'];
   const th=n=>`<th><span class="pth">${n}</span></th>`,mut='<span class="vmut">—</span>',rw=W.slice(1).reduce((a,b)=>a+b,0);
   const A=L.map(p=>`<tr data-vid="${esc(p.id)}"><td class="vwrap vco" title="${esc(p.company)}"><div class="vcow">${p.logo?`<img class="vlogo" src="${esc(p.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc(p.company)}</span></div></td></tr>`).join('');
   const B=L.map(p=>`<tr data-vid="${esc(p.id)}"><td class="ptx">${esc(p.role)}${p.liked?' <span class="plike" title="You liked it on hh">♥</span>':''}</td>
