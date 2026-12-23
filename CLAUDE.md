@@ -10,7 +10,7 @@ Everything is in `index.html` (HTML + CSS + JS, no build). Logos of banks live i
 
 ## Storage
 - Table `public.docs(owner uuid, path text, col text generated, data jsonb, updated_at)`, PK `(owner, path)`, RLS: only the signed-in owner. Realtime publication on `docs`. One user in `auth.users` (Boris). Sign-up is off.
-- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `notes/<id>`, `vacancies/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `finance/project`, `hhsync/state`, `gym/<id>`.
+- Paths mirror the old claude.ai collections: `tasks/<id>`, `comments/<id>`, `shopping/<id>`, `achievements/<id>`, `notes/<id>`, `vacancies/<id>`, `picks/<id>`, `companies/<id>`, `daily/<YYYY-MM-DD>`, `dailycfg/goals`, `finance/schedule`, `finance/params`, `finance/project`, `hhsync/state`, `gym/<id>`.
 - To write data via SQL: `insert into public.docs(owner,path,data) values ((select id from auth.users limit 1),'tasks/92','{...}'::jsonb) on conflict (owner,path) do update set data=excluded.data, updated_at=now();` The open board updates by realtime.
 - Images: public bucket `images` (random names). Legacy image ids map to `img/<id>.<ext>` via `LEGACY_IMG`.
 - Startup: `vendor/supabase.js` (refreshed by the `Vendor supabase-js` GitHub Action; CDN is only a fallback) loads with `defer`. `makeStore(conn)` shows the copy saved on the device (`localStorage` `tb-cache-<uid>`, `tb-last-uid`) at once, then replaces it with fresh data; network calls retry on Safari "Load failed".
@@ -99,3 +99,7 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 - `renderGym()` does not redraw while a field is focused or a finger is down (`gDirty`), otherwise clicks and the phone keyboard are lost; actions call `renderGym(true)`.
 - Rest timer `#gRest`: end time in `localStorage` `tb-gym-rest`, screen kept awake while it runs. Progress: weight and reps on one axis, estimated max (Epley) on the same axis, body weight in a separate strip below (never a second axis).
 - No task counters in the header (same header on every tab: title, tagline, clock). Overdue / blocked are chips at the right of the tag row (`#flags`, state `flag`): counted within the chosen tag and search, tap filters the board.
+
+## Picked by Claude (bottom of the Vacancy tracker)
+- `picks/<id>` (id = `hh_<vacancy number>`): `id`, `company`, `role`, `url`, `level` (level and format), `fit` (why it suits him), `risk`, `added` YYYY-MM-DD, `rank` (order within one search, 1 = best); optional `logo` (`logos/…png`), `liked` true (from his hh favourites), `cat` A/B/C (default B), `channel` (default hh). Texts in Russian.
+- To add a new search: insert docs that don't exist yet (`on conflict do nothing`). Never overwrite or delete existing ones: `state:'moved'` (went to Applied) and `state:'hidden'` (not interested) are how a vacancy is kept from coming back. Picks whose hh number is already in `vacancies` are not shown.

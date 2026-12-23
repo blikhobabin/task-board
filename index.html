@@ -733,6 +733,13 @@ body .clockbox .tdate{opacity:1}
 .chip.flag.bad[aria-pressed=true]{background:light-dark(rgba(255,55,95,.13),rgba(255,55,95,.24));border-color:var(--red)}
 .chip.flag.mute[aria-pressed=true]{color:var(--ink)}
 @media(max-width:600px){.bar{gap:6px}.bar .chips,.bar .flags:not(:empty){display:contents}.chip.flag{order:-1}}
+/* vacancies picked by Claude */
+.ptab .vtab tbody tr{cursor:default}.ptab td.ptx{white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.pth{display:block;padding:9px 10px;line-height:17px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.vtab td.pact{padding-left:4px;padding-right:4px;text-overflow:clip}
+.pgo{height:28px;padding:0 13px;border:0;border-radius:999px;background:var(--fade);color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.px{width:28px;height:28px;margin-left:6px;padding:0;border:0;border-radius:50%;background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.26));color:var(--muted);font-size:16px;line-height:1;cursor:pointer;vertical-align:top}.px:hover{color:var(--ink)}
+.plike{color:#ff375f}
 /* quote strip: draggable */
 .ticker{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.ticker.drag{cursor:grabbing}
 @media(max-width:600px){
@@ -1271,7 +1278,7 @@ const I18N={
 'open':'открыто','in progress':'в работе','blocked':'в блоке','overdue':'просрочено','done':'готово','unlocked':'получено',
 'day to the meeting':'дн. до встречи','days to the meeting':'дн. до встречи','Meeting is':'Встреча','today':'сегодня','Meeting is over':'Встреча прошла','Открыть Focus →':'Открыть Фокус →',
 '+ Add':'+ Добавить','+ New company':'+ Компания','+ New task':'+ Новая задача','+ New vacancy':'+ Вакансия','+ Subtask':'+ Подзадача',
-'Search':'Поиск','Search tasks':'Поиск задач','Show only overdue tasks':'Показать только просроченные','Show only blocked tasks':'Показать только заблокированные','Search notes':'Поиск по заметкам','All':'Все','Tasks':'Задачи','Vacancy tracker':'Вакансии','Company tracker':'Компании',
+'Search':'Поиск','Search tasks':'Поиск задач','Picked by Claude':'Подобрано Claude','→ Applied':'→ В отклики','No new picks yet.':'Новых подборок пока нет.','Level, format':'Уровень, формат','Why it fits':'Почему подходит','Risk':'Риск','Added':'Добавлена','Not interested':'Не интересно','You liked it on hh':'В избранном на hh','Move to Applied with today’s date':'Перенести в отклики с сегодняшней датой','Hide this vacancy?':'Скрыть вакансию?','Hide':'Скрыть','Show only overdue tasks':'Показать только просроченные','Show only blocked tasks':'Показать только заблокированные','Search notes':'Поиск по заметкам','All':'Все','Tasks':'Задачи','Vacancy tracker':'Вакансии','Company tracker':'Компании',
 'To do':'К выполнению','In progress':'В работе','In review / On hold':'На проверке / на паузе','Done':'Готово','Drag a task here':'Перетащите задачу сюда',
 'Highest':'Наивысший','High':'Высокий','Medium':'Средний','Low':'Низкий','Lowest':'Самый низкий',
 'Tasks live in your own database: changes show up on all your devices. Drag cards between columns or change the status inside a card.':'Задачи хранятся в вашей базе: изменения видны на всех устройствах. Перетаскивайте карточки между колонками или меняйте статус внутри карточки.',
@@ -1383,7 +1390,7 @@ const I18N_RX=[
  [/^Income (.+)$/,'Доход $1'],[/^Week of (.+)$/,'Неделя с $1'],[/^In (\d+) days$/,(m,n)=>`Через ${n} ${ruN(+n,'день','дня','дней')}`],
  [/^(Expense|Income) (.+) on (.+)$/,(m,k,a,d)=>`${I18N[k]} ${a} · ${d}`],[/^Balance today: (.+)$/,'Баланс на сегодня: $1'],
  [/^Achievement added: (.+)$/s,'Ачивка добавлена: $1'],[/^Achievement unlocked: (.+)$/s,'Ачивка получена: $1'],[/^Added to Shopping: (.+)$/s,'Добавлено в покупки: $1'],
- [/^Vacancy added: (.+)$/s,'Вакансия добавлена: $1'],[/^(.+): checked today$/s,'$1: проверено сегодня'],[/^Created (.+)$/s,'Создано: $1'],[/^Deleted (.+)$/s,'Удалено: $1'],
+ [/^Moved to Applied: (.+)$/s,'Перенесено в отклики: $1'],[/^Vacancy added: (.+)$/s,'Вакансия добавлена: $1'],[/^(.+): checked today$/s,'$1: проверено сегодня'],[/^Created (.+)$/s,'Создано: $1'],[/^Deleted (.+)$/s,'Удалено: $1'],
  [/^(\S+) due (.+)$/,'$1: срок $2'],[/^Can’t close: (\S+) is blocked by (.+)$/,'Нельзя закрыть: $1 ждёт $2'],[/^Heads-up: (\S+) is still blocked by (.+)$/,'Внимание: $1 всё ещё ждёт $2'],
  [/^Close the subtasks of epic (\S+) first$/,'Сначала закройте подзадачи эпика $1'],[/^Epic (\S+) moved to In progress$/,'Эпик $1 переведён в работу'],
  [/^All subtasks done: epic (\S+) can be closed$/,'Все подзадачи готовы: эпик $1 можно закрыть'],[/^Unblocked: (.+)$/,'Разблокировано: $1'],
@@ -1892,6 +1899,34 @@ async function vSyncRun(){
   try{const mcp=await window.claude.use('mcp');if(!mcp)throw new Error('unavailable');
     await mcp.callTool('Claude Code Remote','fire_trigger',{trigger_id:HH_TASK});toast('Update started')}
   catch(e){vsyncAt=0;vsyncErr='Couldn’t start the update. Ask Claude in chat to refresh vacancies.';render()}}
+/* Picked by Claude: picks/<id> = {id, company, role, url, level, fit, risk, logo?, liked?, cat?, channel?, added, rank?, state?}.
+   Claude adds docs here; the user moves one to Applied (becomes a vacancy) or hides it. Both keep the doc with a state,
+   so the next search doesn't bring the same vacancy back. A pick whose hh number is already in the tracker isn't shown. */
+let picks=[];
+const vNum=u=>(String(u||'').match(/vacancy\/(\d+)/)||[])[1]||'';
+const picksOn=()=>{const have=new Set(vacs.flatMap(v=>[v.url,vNum(v.url)]).filter(Boolean));
+  return picks.filter(p=>!p.state&&!(have.has(p.url)||(vNum(p.url)&&have.has(vNum(p.url))))).sort((a,b)=>String(b.added||'').localeCompare(String(a.added||''))||(a.rank??99)-(b.rank??99))};
+function pickTable(L){
+  const m=matchMedia('(max-width:600px)').matches,W=m?[118,164,40,142,140,290,230,70]:[160,262,50,146,140,258,190,72],H=['Company','Role','Link','','Level, format','Why it fits','Risk','Added'];
+  const th=n=>`<th><span class="pth">${n}</span></th>`,mut='<span class="vmut">—</span>',rw=W.slice(1).reduce((a,b)=>a+b,0);
+  const A=L.map(p=>`<tr data-vid="${esc(p.id)}"><td class="vwrap vco" title="${esc(p.company)}"><div class="vcow">${p.logo?`<img class="vlogo" src="${esc(p.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc(p.company)}</span></div></td></tr>`).join('');
+  const B=L.map(p=>`<tr data-vid="${esc(p.id)}"><td class="ptx">${esc(p.role)}${p.liked?' <span class="plike" title="You liked it on hh">♥</span>':''}</td>
+    <td class="vlk">${p.url?`<a class="vlink" href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.url)}">↗</a>`:mut}</td>
+    <td class="pact"><button type="button" class="pgo" data-pgo="${esc(p.id)}" title="Move to Applied with today’s date">→ Applied</button><button type="button" class="px" data-px="${esc(p.id)}" title="Not interested" aria-label="Not interested">×</button></td>
+    <td class="ptx">${esc(p.level)||mut}</td><td class="ptx">${esc(p.fit)||mut}</td><td class="ptx">${esc(p.risk)||mut}</td><td>${p.added?vD(p.added):mut}</td></tr>`).join('');
+  return `<div class="ftable vsplit ptab"><div class="vfix"><table class="vtab" style="width:${W[0]}px;min-width:0"><colgroup><col style="width:${W[0]}px"></colgroup><thead><tr>${th(H[0])}</tr></thead><tbody>${A}</tbody></table></div>`+
+    `<div class="vscroll"><table class="vtab" style="min-width:${rw}px"><colgroup>${W.slice(1).map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${H.slice(1).map(th).join('')}</tr></thead><tbody>${B}</tbody></table></div></div>`}
+async function pickApply(id){const p=picks.find(x=>x.id===id);if(!p)return;
+  if(!db){toast('Storage unavailable: this change won’t be saved');return}
+  const v={id:'v'+Date.now().toString(36),company:p.company,role:p.role||'',url:p.url||'',cat:p.cat||'B',channel:p.channel||'hh',applied:TODAY,status:'applied',contact:'',salary:'',salType:'',next:'',next_date:'',
+    notes:[p.level,p.fit&&'+ '+p.fit,p.risk&&'− '+p.risk].filter(Boolean).join('\n'),statusAt:TODAY,maxStage:1,created:TODAY};
+  if(p.logo)v.logo=p.logo;
+  vacs=[...vacs,v];p.state='moved';render();toast(`Moved to Applied: ${p.company}`);
+  try{await db.doc('vacancies/'+v.id).set(v);await db.doc('picks/'+id).set(JSON.parse(JSON.stringify(p)))}catch(e){toast('Couldn’t save the vacancy')}}
+async function pickHide(id){const p=picks.find(x=>x.id===id);if(!p)return;
+  if(!(await askConfirm({title:'Hide this vacancy?',text:p.company+(p.role?' · '+p.role:''),ok:'Hide'})))return;
+  if(!db){toast('Storage unavailable: this change won’t be saved');return}
+  p.state='hidden';render();try{await db.doc('picks/'+id).set(JSON.parse(JSON.stringify(p)))}catch(e){toast('Couldn’t save the vacancy')}}
 function renderVac(){
   const act=vacs.filter(v=>!VCLOSED.has(v.status));
   const nV=$('#nVac');if(nV)nV.textContent=act.length||'';
@@ -1924,7 +1959,8 @@ function renderVac(){
   const activeH=`<div class="fh"><h2>Applied<span>${AP.length}</span></h2></div>`+(AP.length?vTable(AP):emp)
     +`<div class="fh"><h2>To apply<span>${FD.length}</span></h2></div>`+(FD.length?vTable(FD):emp);
   const closedH=C.length?`<div class="fh"><h2>Closed<span>${C.length}</span></h2></div>`+vTable(C):'';
-  $('#vacView').innerHTML=fun+vSyncBar()+bar+activeH+closedH;
+  const PK=picksOn(),pickH=picks.length?`<div class="fh"><h2>Picked by Claude<span>${PK.length}</span></h2></div>`+(PK.length?pickTable(PK):'<p class="fempty">No new picks yet.</p>'):'';
+  $('#vacView').innerHTML=fun+vSyncBar()+bar+activeH+closedH+pickH;
 }
 function openVac(v){
   vEdit=v||null;const d=v||{company:'',role:'',url:'',cat:'B',channel:'hh',applied:'',status:'found',contact:'',salary:'',salType:'',next:'',next_date:'',notes:''};
@@ -1965,6 +2001,8 @@ $('#jobSub').addEventListener('click',e=>{const b=e.target.closest('[data-jsub]'
 $('#vacView').addEventListener('click',e=>{
   if(e.target.closest('a'))return;
   if(e.target.closest('#vSync')){vSyncRun();return}
+  const pg=e.target.closest('[data-pgo]');if(pg){pickApply(pg.dataset.pgo);return}
+  const px=e.target.closest('[data-px]');if(px){pickHide(px.dataset.px);return}
   const c=e.target.closest('[data-vcat]');if(c){vf.cat=c.dataset.vcat;render();return}
   const s=e.target.closest('[data-vs]');if(s){const k=s.dataset.vs==='next_date'?'next':s.dataset.vs;if(vsort.k===k)vsort.dir*=-1;else vsort={k,dir:1};render();return}
   if(e.target.closest('#vAdd')){openVac(null);return}
@@ -3467,6 +3505,7 @@ render();
   try{db.doc('finance/project').onSnapshot(sn=>{prj=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;if(prj){prj.rows=(prj.rows||[]).sort((a,b)=>a.d<b.d?-1:1)}render()},()=>{})}catch(e){}
   try{db.doc('finance/params').onSnapshot(sn=>{if(sn.exists){const v=sn.data();fp={daily:v.daily??4000,ov:v.ov||null,hide:!!v.hide};if(tab==='fin'&&!(document.activeElement&&/^f(Daily|Bal)$/.test(document.activeElement.id)))render()}},()=>{})}catch(e){}
   db.collection('companies').onSnapshot(snap=>{cos=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(c=>c&&c.id&&typeof c.name==='string');coReady=true;render()},()=>{coReady=true;render()});
+  db.collection('picks').onSnapshot(sn=>{picks=sn.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(p=>p&&p.id&&p.company);render()},()=>{});
   db.collection('vacancies').onSnapshot(snap=>{vacs=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(v=>v&&v.id&&typeof v.company==='string').map(v=>v.status==='replied'?{...v,status:'contacted'}:v.status==='declined'?{...v,status:'rejected'}:v);vacReady=true;render()},()=>{vacReady=true;render()});
   try{db.doc('hhsync/state').onSnapshot(sn=>{vsync=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;render()},()=>{})}catch(e){}
   try{db.doc('settings/ui').onSnapshot(sn=>{if(sn.exists)setMerge(sn.data())},()=>{})}catch(e){}
