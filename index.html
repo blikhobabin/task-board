@@ -499,6 +499,8 @@ body.mood-evening .tdate{color:#fff} .clockbox .tdate,.clockbox .tclock{backgrou
 
 .jobsub{max-width:1400px;margin:auto;padding:14px max(4vw,16px) 0}
 #finSub{max-width:1300px;padding-bottom:8px}
+.fterm{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;cursor:text}.fterm:hover{text-decoration:underline dotted;text-underline-offset:3px}
+.fein.ftermin{display:inline-block;width:76px;height:22px;padding:0 6px;font-size:12px;text-align:center;vertical-align:middle}
 /* Financial → project schedule: many narrow columns grouped by owner */
 .prj .ftab{font-size:13px}.prj .ftab th,.prj .ftab td{padding:8px 5px}.prj .ftab-l th{padding-left:12px;padding-right:12px}
 .prj .vscroll .ftab{min-width:1080px}
@@ -1313,7 +1315,7 @@ const I18N={
 'Balance forecast':'Прогноз баланса','Hide days without payments or income':'Скрыть дни без платежей и доходов','Day':'День','Total':'Итого','Income':'Доход','Expense':'Расход','Money':'Деньги',
 'Money today':'Деньги сегодня','Financial plan':'Финансовый план','No loan payments in the next 7 days.':'В ближайшие 7 дней платежей по кредитам нет.','Payment due, amount not set':'Платёж, сумма не указана',
 'Payment, rubles':'Платёж, ₽','Delete payment':'Удалить платёж','Delete this payment?':'Удалить платёж?','Payment deleted':'Платёж удалён','Loan':'Кредит',
-'Click to edit':'Нажмите, чтобы изменить','Click to edit. Use a minus for an expense':'Нажмите, чтобы изменить. Расход — со знаком минус','Total for this loan. Click to edit':'Итого по кредиту. Нажмите, чтобы изменить',
+'Click to edit':'Нажмите, чтобы изменить','Click to edit. Use a minus for an expense':'Нажмите, чтобы изменить. Расход — со знаком минус','Loan term. Click to edit':'Срок кредита. Нажмите, чтобы изменить','Loan term, months':'Срок кредита, мес.','Total for this loan. Click to edit':'Итого по кредиту. Нажмите, чтобы изменить',
 'Income or expense, rubles (minus for expense)':'Доход или расход, ₽ (расход со знаком минус)','Financial data isn’t loaded yet':'Финансы ещё не загрузились','Financial data isn’t loaded yet.':'Финансы ещё не загрузились.',
 'Past days are hidden. Months without day 30 in your file are filled with empty days so the daily spend counts for every calendar day.':'Прошедшие дни скрыты. Месяцы без 30-го числа в вашем файле дополнены пустыми днями, чтобы расход в день считался за каждый календарный день.',
 'Achievement':'Ачивка','New achievement':'Новая ачивка','Achievement name':'Название ачивки','Add achievement':'Добавить ачивку','Locked':'Не получена','Mark as locked':'Отметить как не полученную',
@@ -1825,7 +1827,7 @@ function renderFin(){
   </section>
   ${finChart(days)}
   <label class="fhide"><input type="checkbox" id="fHide"${fp.hide?' checked':''}> Hide days without payments or income</label>
-  <div class="ftable scroll"><table class="ftab"><thead><tr><th>Day</th><th class="fn">Total</th>${L.map(l=>`<th class="fn lh">${badge(l)}<span class="ln">${esc(l.name)}</span><small>${esc(l.term)} · ${esc(l.rate)}</small>${finEdit&&finEdit.tot===l.k?`<input class="fein ftotin" id="finEd" inputmode="numeric" value="${l.total?rub(+l.total):''}" aria-label="Total for ${esc(l.name)}, rubles">`:`<button type="button" class="ftot" data-ft="${l.k}" title="Total for this loan. Click to edit"><b>${rub(+l.total||0)} ₽</b></button>`}</th>`).join('')}<th class="fn">Income</th><th class="fn">Balance</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+  <div class="ftable scroll"><table class="ftab"><thead><tr><th>Day</th><th class="fn">Total</th>${L.map(l=>`<th class="fn lh">${badge(l)}<span class="ln">${esc(l.name)}</span><small>${finEdit&&finEdit.term===l.k?`<input class="fein ftermin" id="finEd" value="${esc(String(l.term||'').replace(/^(\d+) мес\.$/,'$1'))}" maxlength="20" autocomplete="off" aria-label="Loan term, months">`:`<button type="button" class="fterm" data-fterm="${esc(l.k)}" title="Loan term. Click to edit">${esc(l.term||'—')}</button>`} · ${esc(l.rate)}</small>${finEdit&&finEdit.tot===l.k?`<input class="fein ftotin" id="finEd" inputmode="numeric" value="${l.total?rub(+l.total):''}" aria-label="Total for ${esc(l.name)}, rubles">`:`<button type="button" class="ftot" data-ft="${l.k}" title="Total for this loan. Click to edit"><b>${rub(+l.total||0)} ₽</b></button>`}</th>`).join('')}<th class="fn">Income</th><th class="fn">Balance</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
   <p class="fhint" style="margin-top:22px">Past days are hidden. Months without day 30 in your file are filled with empty days so the daily spend counts for every calendar day.</p>`;
   finSplit();
   return''}
@@ -2661,7 +2663,9 @@ function askConfirm(o){return new Promise(res=>{const v=$('#confveil');$('#confT
   $('#confYes').onclick=()=>done(true);$('#confNo').onclick=()=>done(false);v.onclick=e=>{if(e.target===v)done(false)};
   document.addEventListener('keydown',key,true);v.classList.add('open');setTimeout(()=>$('#confNo').focus(),30)})}
 function finCommit(val){const ed=finEdit,P=onPrj(),S=P?prj:fin;finEdit=null;if(!ed||!S){render();return}const n=finN(val);
-  if(ed.tot){const l=S.loans.find(x=>x.k===ed.tot);if(l)l.total=n}
+  if(ed.term){/* a bare number = months; other text (e.g. no end date) stays as typed; empty or unchanged = nothing to save */
+    const l=S.loans.find(x=>x.k===ed.term),t=String(val).trim(),v=/^\d+$/.test(t)?+t+' мес.':t;if(!l||!v||v===l.term){render();return}l.term=v}
+  else if(ed.tot){const l=S.loans.find(x=>x.k===ed.tot);if(l)l.total=n}
   else if(ed.inc){let r=S.rows.find(x=>x.d===ed.inc);if(!r){r={d:ed.inc,inc:0,mark:{},pay:{}};S.rows.push(r);S.rows.sort((a,b)=>a.d<b.d?-1:1)}r.inc=finS(val)}
   else{let r=S.rows.find(x=>x.d===ed.iso);
     const had=r&&((r.pay&&r.pay[ed.k])||(r.mark&&r.mark[ed.k]));
@@ -2673,9 +2677,10 @@ function finCommit(val){const ed=finEdit,P=onPrj(),S=P?prj:fin;finEdit=null;if(!
   render();saveSched(P)}
 $('#finView').addEventListener('keydown',e=>{if(e.target.id!=='finEd')return;if(e.key==='Enter'){e.preventDefault();finCommit(e.target.value)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finEdit=null;render()}});
 $('#finView').addEventListener('focusout',e=>{if(e.target.id==='finEd'&&finEdit)finCommit(e.target.value)});
-$('#finView').addEventListener('input',e=>{if(e.target.id!=='finEd'||e.target.type==='number')return;const neg=finEdit&&finEdit.inc&&/^\s*[-−]/.test(e.target.value),n=finN(e.target.value),f=(neg?'−':'')+(n?rub(n):'');if(e.target.value!==f){e.target.value=f;e.target.setSelectionRange(f.length,f.length)}});
+$('#finView').addEventListener('input',e=>{if(e.target.id!=='finEd'||e.target.type==='number'||finEdit&&finEdit.term)return;const neg=finEdit&&finEdit.inc&&/^\s*[-−]/.test(e.target.value),n=finN(e.target.value),f=(neg?'−':'')+(n?rub(n):'');if(e.target.value!==f){e.target.value=f;e.target.setSelectionRange(f.length,f.length)}});
 $('#finView').addEventListener('click',e=>{if(e.target.id==='finEd')return;const fe=e.target.closest('[data-fe]');if(fe){const [iso,k]=fe.dataset.fe.split('|');finEdit={iso,k};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
   const fi=e.target.closest('[data-fi]');if(fi){finEdit={inc:fi.dataset.fi};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
+  const fm=e.target.closest('[data-fterm]');if(fm){finEdit={term:fm.dataset.fterm};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
   const ft=e.target.closest('[data-ft]');if(ft){finEdit={tot:ft.dataset.ft};render();const i=$('#finEd');if(i){i.focus();i.select()}return}
   const m=e.target.closest('[data-fm]');if(m){const O=onPrj()?prjOpen:finOpen;O.has(m.dataset.fm)?O.delete(m.dataset.fm):O.add(m.dataset.fm);render();return}
 });

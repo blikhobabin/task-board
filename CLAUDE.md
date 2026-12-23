@@ -55,6 +55,7 @@ Serve `index.html` from file:// in Playwright, route `**/supabase-js@2` to a moc
 ## Financial sub-tabs
 - `#finSub` switches `finSub` ('me' | 'prj', remembered in `localStorage` `finSub`); it is shown only when `finance/project` exists. Personal = `renderFin()`, project = `renderPrj()` (Next 7 days + table, styles under `.prj`).
 - Cell editing is shared: `finCommit()` works on `fin` or `prj` depending on `onPrj()`, `saveSched(true)` saves the project. Quick add and Focus → Money today use Personal only.
+- In the Personal table header both the loan term (`.fterm`) and the total (`.ftot`) are edited on click. Term is text: a bare number is saved as «N мес.», other text as typed, empty = no change.
 
 ## Tables with a fixed first column (Vacancies, Financial)
 - Do NOT use `position:sticky` on table cells: on iPhone the sticky cells are drawn on their own layer and row lines drift by half a pixel.
